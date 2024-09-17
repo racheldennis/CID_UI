@@ -1,0 +1,134 @@
+@use '@angular/material' as mat;
+// @use '@angular/material-experimental' as matx;
+
+@include mat.core();
+
+$my-primary: mat.m2-define-palette(mat.$m2-deep-orange-palette, 500);
+$my-accent: mat.m2-define-palette(mat.$m2-indigo-palette, A200, A100, A400);
+
+$my-theme: mat.m2-define-light-theme((
+ color: (
+   primary: $my-primary,
+   accent: $my-accent,
+ ),
+ typography: mat.m2-define-typography-config(),
+
+//   typography: mat.m2-define-typography-config(
+//     $subtitle-1: mat.m2-define-typography-level($font-size: 14px),
+//     $subtitle-2: mat.m2-define-typography-level($font-size: 14px),
+//     $body-1: mat.m2-define-typography-level($font-size: 14px, $letter-spacing: -0.005em),
+//     $body-2: mat.m2-define-typography-level($font-size: 14px, $letter-spacing: -0.005em),
+//     $button: mat.m2-define-typography-level($font-size: 14px, $letter-spacing: -0.005em),
+      
+//  ),
+
+//  typography: mat.m2-define-typography-config(
+//     $headline-1: mat.m2-define-typography-level($font-size: 112px),
+//     $headline-2: mat.m2-define-typography-level($font-size: 56px),
+//     $headline-3: mat.m2-define-typography-level($font-size: 45px),
+//     $headline-4: mat.m2-define-typography-level($font-size: 34px),
+//     $headline-5: mat.m2-define-typography-level($font-size: 24px),
+//     $headline-6: mat.m2-define-typography-level($font-size: 20px),
+//     $subtitle-1: mat.m2-define-typography-level($font-size: 18px),
+//     $subtitle-2: mat.m2-define-typography-level($font-size: 18px),
+//     $body-1: mat.m2-define-typography-level($font-size: 18px, $font-weight: 300),
+//     $body-2: mat.m2-define-typography-level($font-size: 18px, $font-weight: 300),
+//     $button: mat.m2-define-typography-level($font-size: 18px, $font-weight: 500),
+//   ),
+ density: 0,
+));
+
+*{
+    @include mat.all-component-themes($my-theme);
+}
+
+html {
+  font-size: 16px;
+
+
+}
+  body {
+    height: 99%;
+    width: 99.6%;
+    padding: 0.2em;
+    
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-size: 16px;
+    // font-size: 1rem; 
+    margin: 0;
+    // padding: 0;
+
+    // font-family: "Roboto", sans-serif !important;
+    // font-weight: 400;
+    // font-style: normal;
+    // font-size: 18px;
+
+  }
+
+    //  ::ng-deep .mat-button {
+    //   font-size: 50px;
+    // }
+
+  // ::ng-deep .mat-typography-subtitle-1 {
+  //   font-size: 18px !important; // Change the font size to your desired value
+  // }
+  
+  // ::ng-deep .mat-typography-subtitle-2 {
+  //   font-size: 18px !important; // Change the font size to your desired value
+  // }
+
+  // ::ng-deep .mat-typography-body-1 {
+  //   font-size: 18px !important; // Change the font size to your desired value
+  // }
+
+  // ::ng-deep .mat-typography-body-2 {
+  //   font-size: 18px !important; // Change the font size to your desired value
+  // }
+
+  // ::ng-deep .mat-typography-button {
+  //   font-size: 18px !important; // Change the font size to your desired value
+  // }
+  
+
+
+  .app-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  
+  .content {
+    flex: 0.99;
+    padding: 20px;
+  }
+  
+  footer {
+    flex-shrink: 0;
+  }
+
+  // .mdc-data-table__cell {
+  //   font-family: "Roboto", sans-serif !important;
+  // font-weight: 400 !important;
+  // font-style: normal !important;
+  // font-size: 18px !important;
+  // }
+
+  .test{
+    // font-family: "Roboto", sans-serif;
+    // font-weight: 400;
+    // font-style: normal;
+    // font-size: 18px;
+  }
+
+
+
+  // .mat-tooltip.tooltip {
+  //   font-size: 12px;
+  // }
+
+  /* styles.css */
+
+
+
+
+  

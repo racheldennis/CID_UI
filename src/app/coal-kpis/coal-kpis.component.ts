@@ -1,0 +1,289 @@
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { MatTableDataSource } from '@angular/material/table';
+import { MatPaginator } from '@angular/material/paginator';
+import { CoalBulkMoistService } from '../CPCH_API/coal-bulk-moist.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { CoalBulkMoistModel } from '../Models/CPCH_API.model';
+import { WindowsAuth } from '../windowsAuth.service';
+import moment from 'moment';
+import { Subscription } from 'rxjs';
+import { MatSort } from '@angular/material/sort';
+
+interface HistoricalData {
+  date: string;
+  plant: string;
+  oilUsed: string;
+  waterOn: string;
+  bulkDensity: string;
+  moisture: string;
+  user: string;
+  comments: string | null;
+  action: string;
+}
+
+@Component({
+  selector: 'app-coal-kpis',
+  templateUrl: './coal-kpis.component.html',
+  styleUrls: ['./coal-kpis.component.css']
+})
+export class CoalKpisComponent implements OnInit, OnDestroy {
+  currentuser!: string;
+  selectedDate!: string;
+  selectedFilterPlants: string[] = [];
+  plants: string[] = ['2', '3'];
+  selectedPlant!: string;
+  oilUsed!: string;
+  waterOn: 'Off' | 'On' = 'Off'; // Set default or initial value
+  bulkDensity!: string;
+  moisture!: string;
+  comments!: string | null;
+  startDate!: string;
+  endDate!: string;
+  selectedFilterPlant!: string;
+  dataSource = new MatTableDataSource<HistoricalData>();
+  displayedColumns: string[] = ['date', 'plant', 'oilUsed', 'waterOn', 'bulkDensity', 'moisture', 'user', 'comments', 'action'];
+  private subscription!: Subscription;
+  operation_hide = true;
+
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  @ViewChild(MatSort) sort!: MatSort;
+  pageSizeOptions: number[] = [];
+  pageSize: number = 10;
+  pageIndex: number = 0;
+  totalItems: number = 0;
+
+  
+  constructor(
+    private coalBulkMoistService: CoalBulkMoistService,
+    private snackBar: MatSnackBar,
+    private windowsAuth: WindowsAuth
+  ) {}
+
+  ngOnInit(): void {
+    this.comments = null;
+    this.selectedFilterPlant = '0';
+    this.getLastTenRecords();
+    this.getCurrentUser();
+    this.subscription = this.windowsAuth.operationHide$.subscribe({
+      next: value => {
+        this.operation_hide = value;
+      },
+      error: err => {
+        console.error('Error occurred while subscribing to operationHide$: ', err);
+      }
+    });
+  }
+  
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+  }
+
+  ngAfterViewInit() {
+    this.dataSource.sort = this.sort;
+  }
+
+  formatDate(date: string): string {
+    let loadTimeDate = (new Date(date));
+    loadTimeDate.setHours(loadTimeDate.getHours() - 4);
+    return loadTimeDate.toISOString();
+  }
+
+  getCurrentUser(): void {
+    this.windowsAuth.getUserName().subscribe(
+      (userData) => {
+        this.currentuser = userData[0].OS_User_Name;
+        console.log('Current user:', this.currentuser);
+      },
+      error => {
+        console.error('Error fetching current user:', error);
+      }
+    );
+  }
+
+  getLastTenRecords(): void {
+    this.coalBulkMoistService.getLastTenRecords(+this.selectedFilterPlant)
+      .subscribe(
+        (data: CoalBulkMoistModel[]) => {
+          console.log('Data received:', data);
+          this.dataSource.data = data.map(record => ({
+            date: record.INPUT_EDT,
+            plant: record.COKE_PLANT_NO,
+            oilUsed: record.OIL_FLW,
+            waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : record.H2O_FLG,
+            bulkDensity: record.BULK_DENS_PCT,
+            moisture: record.MOIST_PCT,
+            user: record.EMPL_NAME,
+            comments: this.processComment(record.COMNT),
+            action: ''
+          }));
+          this.dataSource.paginator = this.paginator; // Assign the paginator
+        },
+        error => {
+          console.error('Error fetching data:', error);
+        }
+      );
+  }
+  
+
+  saveData(): void {
+
+    const waterOnValue = this.waterOn === 'On' ? 'Y' : 'N';
+
+
+    const newData: HistoricalData = {
+      date: new Date().toISOString(),
+      plant: this.selectedPlant,
+      oilUsed: this.oilUsed,
+      waterOn: this.waterOn,
+      bulkDensity: this.bulkDensity,
+      moisture: this.moisture,
+      user: this.currentuser,
+      comments: this.comments,
+      action: ''
+    };
+
+    console.log('saveData', newData);
+
+    this.coalBulkMoistService.saveData(+this.selectedPlant, this.formatDate(this.selectedDate), +this.bulkDensity, +this.moisture, this.currentuser, +this.oilUsed, waterOnValue, this.comments)
+      .subscribe(
+        response => {
+          if (response) {
+            this.dataSource.data = [newData, ...this.dataSource.data];
+            this.selectedDate = '';
+            this.selectedPlant = '';
+            this.oilUsed = '';
+            this.waterOn = 'Off';
+            this.bulkDensity = '';
+            this.moisture = '';
+            this.comments = null;
+            this.selectedFilterPlant = newData.plant;
+            this.getLastTenRecords();
+          } else {
+            console.error('Failed to save data');
+          }
+        },
+        error => {
+          console.error('Error saving data:', error);
+        }
+      );
+  }
+
+  requeryData(): void {
+    console.log('startdate and enddate', this.startDate, this.endDate);
+    if (!this.endDate && !this.startDate) {
+      this.getLastTenRecords();
+    } else {
+      const plantNo = this.selectedFilterPlant === 'ALL' ? 0 : +this.selectedFilterPlant;
+      let params: { [param: string]: any } = { COKE_PLANT_NO: plantNo.toString() };
+      params['START_EST'] = new Date(this.startDate).toISOString();
+
+      if (this.endDate) {
+        params['END_EST'] = new Date(this.endDate).toISOString();
+        this.coalBulkMoistService.getDataFromStartToEnd(plantNo, params['START_EST'], params['END_EST']).subscribe(
+          (data: CoalBulkMoistModel[]) => {
+            this.dataSource.data = data.map(record => ({
+              date: record.INPUT_EDT,
+              plant: record.COKE_PLANT_NO,
+              oilUsed: record.OIL_FLW,
+              waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : record.H2O_FLG,
+              bulkDensity: record.BULK_DENS_PCT,
+              moisture: record.MOIST_PCT,
+              user: record.EMPL_NAME,
+              comments: this.processComment(record.COMNT),
+              action: ''
+            }));
+            this.dataSource.paginator = this.paginator; // Reassign paginator after data update
+          },
+          error => {
+            console.error('Error fetching data:', error);
+          }
+        );
+      } else {
+        this.coalBulkMoistService.getDataFromStart(plantNo, params['START_EST']).subscribe(
+          (data: CoalBulkMoistModel[]) => {
+            this.dataSource.data = data.map(record => ({
+              date: record.INPUT_EDT,
+              plant: record.COKE_PLANT_NO,
+              oilUsed: record.OIL_FLW,
+              waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : record.H2O_FLG,
+              bulkDensity: record.BULK_DENS_PCT,
+              moisture: record.MOIST_PCT,
+              user: record.EMPL_NAME,
+              comments: this.processComment(record.COMNT),
+              action: ''
+            }));
+            this.dataSource.paginator = this.paginator; // Reassign paginator after data update
+          },
+          error => {
+            console.error('Error fetching data:', error);
+          }
+        );
+      }
+    }
+  }
+
+  deleteRow(element: HistoricalData): void {
+    this.coalBulkMoistService.deleteData(+element.plant, element.date)
+      .subscribe((success) => {
+        if (success) {
+          this.snackBar.open('Data deleted successfully', 'Close', {
+            duration: 2000,
+            horizontalPosition: 'center',
+            verticalPosition: 'bottom'
+          });
+          this.dataSource.data = this.dataSource.data.filter(data => data !== element);
+        } else {
+          this.snackBar.open('Failed to delete data', 'Close', {
+            duration: 2000,
+            horizontalPosition: 'center',
+            verticalPosition: 'bottom'
+          });
+        }
+      }, (error) => {
+        console.error('Error deleting data:', error);
+        this.snackBar.open('An error occurred while deleting data', 'Close', {
+          duration: 2000,
+          horizontalPosition: 'center',
+          verticalPosition: 'bottom'
+        });
+      });
+  }
+
+  processComment(comment: any): string {
+    if (typeof(comment) === 'object') {
+      return '';
+    }
+    return comment;
+  }
+
+  redirectToCPCoalHandling() {
+    window.open('http://pasweb/CML2/CPCoalHandling/?CPNo=2/3', '_blank');
+  }
+
+  convertToCSV(data: HistoricalData[]): string {
+    const header = 'Date,Plant,Bulk Density,Moisture,User,Comments\n';
+    const rows = data.map(row => 
+      `${row.date},${row.plant},${row.bulkDensity},${row.moisture},${row.user},${row.comments}`
+    ).join('\n');
+    return header + rows;
+  }
+
+  downloadCSV(csv: string, filename: string): void {
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.setAttribute('download', filename);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+  }
+
+  exportData(): void {
+    const csv = this.convertToCSV(this.dataSource.data);
+    this.downloadCSV(csv, 'exportedData.csv');
+  }
+}

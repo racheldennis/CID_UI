@@ -1,0 +1,423 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { WindowsAuth } from '../windowsAuth.service';
+import { Subscription } from 'rxjs';
+import { CoalHandlingModel, CoalToCokePlantModel, CoalTreatmentModel } from '../Models/shift-comments.model';
+import { ShiftCommentsService } from '../CID_API/shift-comments.service';
+import { CoalRunService } from '../CID_API/coal-run.service';
+// import { CokePlant2Resolver } from '../coke-plant-2-resolver.service';
+import { ActivatedRoute, Params, Router } from '@angular/router';
+import { CoalShiftService } from '../CPCH_API/coal-shift.service';
+import { CoalRunSupplyService } from '../CPCH_API/coal-run-supply.service';
+import { CoalRunSupplyModel } from '../Models/CPCH_API.model';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { StateService } from '../state.service';
+
+
+interface CP2 {
+  seqId: string;
+  from: string;
+  to: string;
+  eventMinutes: number;
+  tons: number;
+  comment: string;
+  deliveredOn: string;
+  operator: number;
+  // action: boolean;
+  // isNew: boolean;
+}
+
+@Component({
+  selector: 'app-coke-plant-2',
+  templateUrl: './coke-plant-2.component.html',
+  styleUrls: ['./coke-plant-2.component.css']
+})
+export class CokePlant2Component implements OnInit, OnDestroy {
+  private subscription!: Subscription;
+  operation_hide = true;
+  showTemplate1 = true; // Flag to toggle between templates
+  lastDelivered = new Date().toISOString();
+  addCoal: boolean = false;
+    isView = false;
+      private viewsubscription!: Subscription;
+
+
+
+
+  cp2: CP2[] = [];
+  displayedColumns: string[] = ['from', 'to', 'eventMinutes', 'tons', 'comment', 'deliveredOn', 'operator', 'action'];
+
+  running = {
+    minutes: this.cp2.reduce((sum, cp2) => sum + cp2.eventMinutes, 0),
+    tons: this.cp2.reduce((sum, cp2) => sum + cp2.tons, 0),
+  };
+
+  delay = {
+    minutes: 0,
+    tons: 0,
+  };
+
+  totalMinutes = this.running.minutes + this.delay.minutes;
+
+  footerRows = [
+    { from: '', to: 'Running:', eventMinutes: this.running.minutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: 0},
+    { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: 0},
+    { from: '', to: 'Total Minutes:', eventMinutes: this.totalMinutes, tons: 0, comment: '', deliveredOn: '', operator: 0}
+  ];
+
+  combinedDataSource: any[] = [];
+  shiftRptNo!: number | null;
+  plantNo!: number;
+  tonsPerHr!: number;
+  searchTerm!: string;
+
+  constructor(private windowsAuth: WindowsAuth, private shiftCommentsService: ShiftCommentsService, private coalShiftService: CoalShiftService, private router: Router,
+    private coalRunService: CoalRunService, 
+    private coalRunSupplyService: CoalRunSupplyService,
+    private snackBar: MatSnackBar,
+    private stateService: StateService
+    // private cokePlant2Resolver: CokePlant2Resolver,
+    //  private route: ActivatedRoute
+     ) { }
+
+  ngOnInit(): void { 
+    // // Access query parameter 'q'
+    // this.route.queryParams.subscribe((params: Params) => {
+    //   this.searchTerm = params['q']; });
+    this.subscription = this.windowsAuth.operationHide$.subscribe({
+      next: value => {
+        this.operation_hide = value;
+      },
+      error: err => {
+        console.error('Error occurred while subscribing to operationHide$: ', err);
+      }
+    });
+
+        this.viewsubscription = this.stateService.isView$.subscribe(isView => {
+      this.isView = isView;});
+
+
+    this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
+      this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
+      console.log("CP2 shiftRptNo: ", this.shiftRptNo);
+      if (this.shiftRptNo) {
+        this.plantNo = 2;
+        this.loadCoalRuns();
+        // this.getCokePlant2Data();
+      }
+    });
+
+    // Fetch initial data
+  }
+
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+  }
+
+  // onTimeChange(event: Event, element: any): void {
+  //   const input = event.target as HTMLInputElement; // Type assertion
+  //   if (input) {
+  //     element.from = input.value; // Update the model with the new value
+  //   }
+  // }
+
+  addNewEntry(): void {
+    this.addCoal = true;
+    // Get the current time
+    const now = new Date();
+  
+    // Create the 'from' and 'to' times
+    const fromTime = now;
+    const toTime = new Date(now.getTime() + 1.5 * 60 * 60 * 1000); // 1.5 hours later
+  
+    // Calculate the difference in milliseconds
+    const differenceMs = toTime.getTime() - fromTime.getTime();
+  
+    // Convert milliseconds to minutes
+    const eventMinutes = Math.round(differenceMs / (1000 * 60)); // 1000 ms in a second, 60 seconds in a minute
+  
+    // Create a new entry object with calculated eventMinutes
+    const newEntry = {
+      seqId: '',
+      from: fromTime.toISOString(), // Set default values as needed
+      to: toTime.toISOString(),
+      eventMinutes: eventMinutes,
+      tons: 0,
+      comment: '',
+      operator: 0,
+      deliveredOn: now.toISOString(), // Set default values as needed
+      action: true,
+      isNew: true
+    };
+    
+    // Add the new entry to the data source
+    this.cp2 = [newEntry, ...this.cp2];
+    this.updateFooterRows();
+  }
+  
+
+
+  loadCoalRuns(): void {
+    if (this.shiftRptNo !== null){
+      this.coalRunSupplyService.getRuns(this.shiftRptNo, this.plantNo).subscribe({
+          next: (data: CoalRunSupplyModel[]) => {
+            console.log('CP2 data:', data);
+            this.cp2 = data.map(item => ({
+              seqId: item.SEQ_ID,
+              from: item.START_TIME_EDT, // Assuming RUN_ST_EST is a timestamp
+              to: item.END_TIME_EDT, // Assuming RUN_END_EST is a timestamp
+              eventMinutes: +item.EVENT_MIN/* Uncomment and adjust if needed */,
+              tons: +item.TONS,
+              comment: item.COMNT,
+              operator: +item.EMPL_NO,
+              deliveredOn: item.UPD_EST,
+              action: true,
+              isNew: false
+            }));
+
+            console.log('cp2', this.cp2);
+  
+           // Update running totals
+          this.running.minutes = this.cp2.reduce((sum, cp2) => sum + cp2.eventMinutes, 0);
+          this.running.tons = this.cp2.reduce((sum, cp2) => sum + cp2.tons, 0);
+  
+          this.totalMinutes = this.running.minutes + this.delay.minutes;
+  
+          this.getTonsPerHour();
+          this.updateFooterRows();
+
+          // if (this.cp2.length > 0) {
+          //   const recentDeliveredOn = new Date(Math.max(...this.cp2.map(cp2 => new Date(cp2.deliveredOn).getTime())));
+          //   console.log('Recent deliveredOn:', recentDeliveredOn);
+          //   this.lastDelivered = new Date (recentDeliveredOn);
+          //   // Optionally format or use the earliestDeliveredOn value as needed
+          // }
+  
+  
+          },
+          error: error => {
+            console.error('Error fetching shift comments:', error);
+          },
+          complete: () => {
+          console.log('Fetch shift comments completed (coalCrew)');
+        }
+      });
+    } else {
+      console.warn('shiftRptNo is null. Unable to fetch Scrapper Log.');
+      // Optionally handle the case where shiftRptNo is null
+    }
+    
+  }
+
+  // getCokePlant2Data(): void {
+  //   if (this.shiftRptNo !== null) {
+  //     this.shiftCommentsService.getCoalToCokePlant(this.shiftRptNo, this.plantNo).subscribe({
+  //       next: (data: CoalToCokePlantModel[]) => {
+  //         console.log('CP2 data:', data);
+  //         this.cp2 = data.map(item => ({
+  //           from: item.RUN_ST_EST.toLocaleString(), // Assuming RUN_ST_EST is a timestamp
+  //           to: item.RUN_END_EST.toLocaleString(), // Assuming RUN_END_EST is a timestamp
+  //           eventMinutes: +item.MINUTES/* Uncomment and adjust if needed */,
+  //           tons: +item.TONS,
+  //           comment: item.COMNT,
+  //           operator: item.GEN_USER_NAME,
+  //           deliveredOn: item.GEN_EST.toLocaleString()
+  //         }));
+
+  //        // Update running totals
+  //       this.running.minutes = this.cp2.reduce((sum, cp2) => sum + cp2.eventMinutes, 0);
+  //       this.running.tons = this.cp2.reduce((sum, cp2) => sum + cp2.tons, 0);
+
+  //       this.totalMinutes = this.running.minutes + this.delay.minutes;
+
+  //       this.getTonsPerHour();
+  //       this.updateFooterRows();
+
+
+  //       },
+  //       error: error => {
+  //         console.error('Error fetching shift comments:', error);
+  //       },
+  //       complete: () => {
+  //       console.log('Fetch shift comments completed (coalCrew)');
+  //     }
+  //   });
+  // } else {
+  //   console.warn('shiftRptNo is null. Unable to fetch Coal Crew.');
+  //   // Optionally handle the case where shiftRptNo is null
+  // }
+  // }
+
+  calculateEventMinutes(element: any): number {
+    const fromTime = new Date(`1970-01-01T${element.from}:00`);
+    const toTime = new Date(`1970-01-01T${element.to}:00`);
+  
+    console.log('From Time:', fromTime);
+    console.log('To Time:', toTime);
+  
+    // Calculate difference in minutes
+    const differenceInMs = toTime.getTime() - fromTime.getTime();
+    const differenceInMinutes = Math.round(differenceInMs / (1000 * 60));
+  
+    console.log('Difference in Milliseconds:', differenceInMs);
+    console.log('Difference in Minutes:', differenceInMinutes);
+  
+    // Return the result
+    return differenceInMinutes;
+  }
+  
+  
+  onTimeChange(event: any, element: any) {
+    // Assuming the 'from' and 'to' values are in "HH:mm" format
+    if (event.target) {
+      const timeType = event.target.name; // Use the name attribute to identify 'from' or 'to'
+      element[timeType] = event.target.value;
+    }
+  
+    // Recalculate event minutes after time change
+    element.eventMinutes = this.calculateEventMinutes(element);
+
+    this.updateFooterRows();
+  }
+
+
+  getTonsPerHour() {
+    if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
+      this.shiftCommentsService.getCoalFlowRate(this.shiftRptNo).subscribe({
+          next: value => {
+            this.tonsPerHr = value;
+            console.log('Tons per hour: ', this.tonsPerHr);          
+          },
+          error: err => {
+            console.error('Error occurred while subscribing to operationHide$: ', err);
+          }
+        });
+      }
+    }
+
+
+    updateFooterRows() {
+      this.footerRows = [
+        { from: '', to: 'Running:', eventMinutes: this.running.minutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: 0 },
+        { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: 0 },
+        { from: '', to: 'Total Minutes:', eventMinutes: this.totalMinutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: 0 }
+      ];
+      this.combinedDataSource = [...this.cp2, ...this.footerRows];
+      console.log("Combined CP2 Data: ", this.combinedDataSource );
+      
+    }
+  
+
+  toggleTemplate() {
+    this.showTemplate1 = !this.showTemplate1;
+  }
+
+  saveLog(element: CP2) {
+    element.operator = 37597;
+
+    if (this.shiftRptNo !== null) {
+
+    if (element.seqId !== null && element.seqId == '') {
+          this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, element.from, element.to, element.operator, element.eventMinutes, element.tons, element.comment).subscribe(
+            response => {
+              if (response) {
+                this.cp2 = [element, ...this.cp2];
+                this.snackBar.open('Log saved successfully!', 'Close', {
+                  duration: 2000,
+                  verticalPosition: 'bottom',
+                  horizontalPosition: 'center',
+                });
+              } else {
+                console.error('Failed to save data');
+                this.snackBar.open('Failed to save log.', 'Close', {
+                  duration: 2000,
+                  verticalPosition: 'bottom',
+                  horizontalPosition: 'center',
+                });
+              }
+            },
+            error => {
+              console.error('Error saving data:', error);
+              this.snackBar.open('Error occurred while saving log.', 'Close', {
+                duration: 2000,
+                verticalPosition: 'bottom',
+                horizontalPosition: 'center',
+              });
+            }
+          );
+    }
+    else if (element.seqId !== null) {
+      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, element.operator, element.eventMinutes, element.tons, element.comment).subscribe(
+        response => {
+          if (response) {
+            this.cp2 = [element, ...this.cp2];
+            this.snackBar.open('Log saved successfully!', 'Close', {
+              duration: 2000,
+              verticalPosition: 'bottom',
+              horizontalPosition: 'center',
+            });
+          } else {
+            console.error('Failed to save data');
+            this.snackBar.open('Failed to save log.', 'Close', {
+              duration: 2000,
+              verticalPosition: 'bottom',
+              horizontalPosition: 'center',
+            });
+          }
+        },
+        error => {
+          console.error('Error saving data:', error);
+          this.snackBar.open('Error occurred while saving log.', 'Close', {
+            duration: 2000,
+            verticalPosition: 'bottom',
+            horizontalPosition: 'center',
+          });
+        }
+      );
+
+    } 
+    }
+    // Implement logic to save the log
+    console.log('Saving log:', element);
+    setTimeout(() => {
+      this.loadCoalRuns();
+    }, 1000); 
+    }
+      
+      
+      deleteLog(element: CP2) {
+        if (this.shiftRptNo !== null) {
+
+          this.coalRunSupplyService.removeRun(this.shiftRptNo, +element.seqId)
+            .subscribe((success) => {
+              if (success) {
+                this.snackBar.open('Data deleted successfully', 'Close', {
+                  duration: 2000,
+                  horizontalPosition: 'center',
+                  verticalPosition: 'bottom'
+                });
+                this.cp2 = this.cp2.filter(data => data !== element);
+              } else {
+                this.snackBar.open('Failed to delete data', 'Close', {
+                  duration: 2000,
+                  horizontalPosition: 'center',
+                  verticalPosition: 'bottom'
+                });
+              }
+            }, (error) => {
+              console.error('Error deleting data:', error);
+              this.snackBar.open('An error occurred while deleting data', 'Close', {
+                duration: 2000,
+                horizontalPosition: 'center',
+                verticalPosition: 'bottom'
+              });
+            });
+        
+        console.log('Deleting log:', element);
+        setTimeout(() => {
+          this.loadCoalRuns();
+        }, 1000);       }
+    }
+
+}

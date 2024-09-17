@@ -1,0 +1,438 @@
+<!-- <button mat-raised-button type="button" class="button_field" color= "accent" style="float: right" [disabled]="isView || operation_hide" (click)="true"> 
+  Save Changes
+</button> -->
+
+<div class="main-container">
+    <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right;" (click)="saveOps()"> Save Ops</button>
+  <h3 #h3Element>Operators</h3>
+  <table mat-table [dataSource]="opLogs" class="mat-elevation-z8">
+    <!-- Operator Column -->
+    <ng-container matColumnDef="isOperator">
+      <th mat-header-cell *matHeaderCellDef> Operator </th>
+      <td mat-cell *matCellDef="let row">
+        <mat-radio-group [(ngModel)]="row.isOperator" [disabled]="isView || operation_hide" (change)="toggleRole(row, 'operator')">
+          <mat-radio-button [value]="true">Operator</mat-radio-button>
+        </mat-radio-group>
+      </td>
+    </ng-container>
+    <!-- Helper Column -->
+    <ng-container matColumnDef="isHelper">
+      <th mat-header-cell *matHeaderCellDef> Helper </th>
+      <td mat-cell *matCellDef="let row">
+        <mat-radio-group [(ngModel)]="row.isOperator" [disabled]="isView || operation_hide" (change)="toggleRole(row, 'helper')">
+          <mat-radio-button [value]="false" [checked]="!row.isOperator">Helper</mat-radio-button>
+        </mat-radio-group>
+      </td>
+    </ng-container>
+    <!-- Employee Column -->
+    <ng-container matColumnDef="employee">
+      <th mat-header-cell *matHeaderCellDef> Employee </th>
+      <td mat-cell *matCellDef="let row">
+        <div *ngIf="!operation_hide && !isView; else opDisplay">
+        <mat-form-field>
+          <mat-label>Employee</mat-label>
+          <mat-select [(ngModel)]="row.employee.emplName" [disabled]="isView || operation_hide">
+            <mat-option *ngFor="let emp of employeeNames" [value]="emp">{{ emp }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <ng-template #opDisplay>
+        {{ row.employee.emplName }}
+      </ng-template>
+      </td>
+    </ng-container>
+    <!-- Work Hours Column -->
+    <ng-container matColumnDef="workHours">
+      <th mat-header-cell *matHeaderCellDef> Work Hours </th>
+      <td mat-cell *matCellDef="let row">
+        <div *ngIf="!operation_hide && !isView; else opDisplay">
+        <mat-form-field>
+          <mat-label>Work Hours</mat-label>
+          <input matInput type="number" [(ngModel)]="row.workHours" [disabled]="isView || operation_hide">
+        </mat-form-field>
+      </div>
+      <ng-template #opDisplay>
+        {{ row.workHours }}
+      </ng-template>
+      </td>
+    </ng-container>
+    <!-- Operator Column -->
+    <ng-container matColumnDef="operator">
+      <th mat-header-cell *matHeaderCellDef> Operator </th>
+      <td mat-cell *matCellDef="let row"> {{ row.operator }} </td>
+    </ng-container>
+    <!-- Delivered On Column -->
+    <ng-container matColumnDef="deliveredOn">
+      <th mat-header-cell *matHeaderCellDef> Delivered On </th>
+      <td mat-cell *matCellDef="let row"> {{ row.deliveredOn | date: 'yyyy-MM-dd hh:mm:ss a' }} </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="operatorColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: operatorColumns;"></tr>
+  </table>
+
+  <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right;" (click)="saveComments()"> Save </button>
+  <div class="main-flex">
+
+    <div class="section">
+      <h3 #h3Element>H&S</h3>
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{ 'padding-top': '20px' }">
+        <mat-form-field class="full-width" [ngStyle]="{ 'display': 'inline' }">
+          <textarea matInput [(ngModel)]="comments.hAndS" placeholder="Box for comments/observations/work done/issues recognized regarding H&S" [disabled]="isView || operation_hide"></textarea>
+        </mat-form-field>
+      </mat-card-content>
+    </div>
+
+      <div class="section">
+        <h3 #h3Element>Shift Comments</h3>
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{ 'padding-top': '20px' }">
+        <mat-form-field class="full-width" [ngStyle]="{ 'display': 'inline' }">
+          <textarea matInput [(ngModel)]="comments.shift" placeholder="Box for comments/observations/work done/issues in shift that are not covered elsewhere" [disabled]="isView || operation_hide"></textarea>
+        </mat-form-field>
+      </mat-card-content>
+    </div>
+  </div>
+
+  <h3 #h3Element>Coal Usage</h3>
+  <table mat-table [dataSource]="coalUsage" class="mat-elevation-z8">
+    <!-- Coal Column -->
+    <ng-container matColumnDef="coal">
+      <th mat-header-cell *matHeaderCellDef> Coal </th>
+      <td mat-cell *matCellDef="let row"> {{ row.coal.coalName }} </td>
+      <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> <b> Total: </b></td>
+    </ng-container>
+    <!-- Blend 2CP Column -->
+    <ng-container matColumnDef="blend2cp">
+      <th mat-header-cell *matHeaderCellDef> Blend 2CP </th>
+      <td mat-cell *matCellDef="let row"> {{ row.blend3cp.blendPct }} </td>
+      <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> {{ totalBlend2cp }} </td>
+    </ng-container>
+    <!-- Blend 3CP Column -->
+    <ng-container matColumnDef="blend3cp">
+      <th mat-header-cell *matHeaderCellDef> Blend 3CP </th>
+      <td mat-cell *matCellDef="let row"> {{ row.blend3cp.blendPct }} </td>
+      <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> {{ totalBlend3cp }} </td>
+    </ng-container>
+    <!-- Scraper Loads Column -->
+    <ng-container matColumnDef="scraperLoads">
+      <th mat-header-cell *matHeaderCellDef> Scraper Loads </th>
+      <td mat-cell *matCellDef="let row"> {{ row.scraperLoads }} </td>
+      <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> {{ totalScraperLoads }} </td>
+    </ng-container>
+    <!-- Bin Column -->
+    <ng-container matColumnDef="bin">
+      <th mat-header-cell *matHeaderCellDef> Bin </th>
+      <td mat-cell *matCellDef="let row">
+        <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
+        <mat-form-field>
+          <mat-label>Bin</mat-label>
+          <mat-select [(ngModel)]="row.bin" [disabled]="isView || operation_hide">
+            <mat-option *ngFor="let bin of bins" [value]="bin">{{ bin }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <ng-template #coalUsageDisplay>
+        {{ row.bin }}
+      </ng-template>
+      </td>
+      <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> - </td>
+    </ng-container>
+    <!-- Coal Flowability Column -->
+    <ng-container matColumnDef="coalFlowability">
+      <th mat-header-cell *matHeaderCellDef> Coal Flowability </th>
+      <td mat-cell *matCellDef="let row">
+        <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
+        <mat-form-field>
+          <mat-label>Coal Flowability</mat-label>
+          <mat-select [(ngModel)]="row.coalFlw" [disabled]="isView || operation_hide">
+            <mat-option *ngFor="let flowability of coalFlowabilities"
+                        [style.background-color]="flowability === 'Good' ? 'green' : (flowability === 'Somewhat Poor' ? 'yellow' : 'red')"
+                        [style.color]="flowability === 'Somewhat Poor' ? 'black' : 'white'"
+                        [value]="flowability">
+              {{ flowability }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <ng-template #coalUsageDisplay>
+        {{ row.coalFlw }}
+      </ng-template>
+      </td>
+      <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> - </td>
+    </ng-container>
+    <!-- Comment Column -->
+    <ng-container matColumnDef="comment">
+      <th mat-header-cell *matHeaderCellDef> Vibrator/Air Blaster Usage & Comments </th>
+      <td mat-cell *matCellDef="let row">
+        <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
+        <mat-form-field>
+          <mat-label>Comment</mat-label>
+          <textarea matInput [(ngModel)]="row.comment" [disabled]="isView || operation_hide"></textarea>
+        </mat-form-field>
+      </div>
+      <ng-template #coalUsageDisplay>
+        {{ row.comment }}
+      </ng-template>
+      </td>
+      <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> - </td>
+    </ng-container>
+
+    <!-- Action Column -->
+    <ng-container matColumnDef="action">
+      <th mat-header-cell *matHeaderCellDef> Action </th>
+      <td mat-cell *matCellDef="let row">
+        <div class="button-container">
+          <button mat-button color="accent" [disabled]="isView || operation_hide" (click)="updateUsageLog(row)">Save</button>/ 
+          <button mat-button color="warn" [disabled]="isView || operation_hide" (click)="deleteUsageLog(row)">Delete</button>
+        </div>
+      </td>
+      <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> - </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="coalUsageColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: coalUsageColumns;"></tr>
+    <tr mat-footer-row *matFooterRowDef="coalUsageColumns"></tr>
+  </table>
+
+  <!-- <h3 #h3Element >Coal Treatment <button mat-raised-button color="accent" style="float: right;" [disabled]="isView || operation_hide" (click)="addTreatmentRow()">Add Row</button></h3> -->
+  <h3 #h3Element >Coal Treatment </h3>
+
+  <table mat-table [dataSource]="treatLogs" class="mat-elevation-z8">
+    <!-- Sample Time Column -->
+    <ng-container matColumnDef="sampleTime">
+      <th mat-header-cell *matHeaderCellDef> Sample Time </th>
+      <td mat-cell *matCellDef="let row">
+        <!-- <div *ngIf="!operation_hide && !isView; else dateDisplay">
+          <mat-form-field appearance="fill">
+            <mat-label>Sample Time</mat-label>
+            <input matInput [matDatepicker]="picker" [(ngModel)]="row.sampleTime" [disabled]="isView || operation_hide">
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+        </div>
+        <ng-template #dateDisplay> -->
+          {{ row.sampleTime | date: 'yyyy-MM-dd hh:mm:ss a' }}
+        <!-- </ng-template> -->
+      </td>
+    </ng-container>
+  
+    <!-- Oil Used Column -->
+    <ng-container matColumnDef="oilUsed">
+      <th mat-header-cell *matHeaderCellDef> Oil Used </th>
+      <td mat-cell *matCellDef="let treatment">
+        {{ treatment.oilUsed}}
+        <!-- <mat-form-field appearance="fill">
+          <input matInput [(ngModel)]="treatment.oilUsed" type="number" step="0.1" min="0" max="10" (input)="onOilUsedChange(treatment)" [disabled]="isView || operation_hide">
+          <mat-error *ngIf="!validateOilUsed(treatment.oilUsed)">Oil Used must be between 0 and 10 with at most 1 decimal place.</mat-error>
+        </mat-form-field> -->
+      </td>
+    </ng-container>
+  
+    <!-- Water On Column -->
+    <ng-container matColumnDef="waterOn">
+      <th mat-header-cell *matHeaderCellDef> Water On </th>
+      <td mat-cell *matCellDef="let treatment">
+        {{ treatment.waterOn }}
+        <!-- <mat-form-field appearance="fill">
+          <mat-select [(ngModel)]="treatment.waterOn" [disabled]="isView || operation_hide">
+            <mat-option *ngFor="let option of waterOnOptions" [value]="option">{{ option }}</mat-option>
+          </mat-select>
+        </mat-form-field> -->
+      </td>
+    </ng-container>
+  
+    <!-- Bulk Density Column -->
+    <ng-container matColumnDef="bulkDensity">
+      <th mat-header-cell *matHeaderCellDef> Bulk Density </th>
+      <td mat-cell *matCellDef="let treatment">
+        {{ treatment.bulkDensity }}
+        <!-- <mat-form-field appearance="fill">
+          <input matInput [(ngModel)]="treatment.bulkDensity" type="text" [disabled]="isView || operation_hide">
+        </mat-form-field> -->
+      </td>
+    </ng-container>
+  
+    <!-- Moisture Column -->
+    <ng-container matColumnDef="moisture">
+      <th mat-header-cell *matHeaderCellDef> Moisture </th>
+      <td mat-cell *matCellDef="let treatment">
+        {{ treatment.moisture }}
+        <!-- <mat-form-field appearance="fill">
+          <input matInput [(ngModel)]="treatment.moisture" type="text" [disabled]="isView || operation_hide">
+        </mat-form-field> -->
+      </td>
+    </ng-container>
+  
+    <!-- Comment Column -->
+    <ng-container matColumnDef="comment">
+      <th mat-header-cell *matHeaderCellDef> Comment </th>
+      <td mat-cell *matCellDef="let treatment">
+        {{ treatment.comment }}
+        <!-- <mat-form-field appearance="fill">
+          <textarea matInput [(ngModel)]="treatment.comment" placeholder="Comment" [disabled]="isView || operation_hide"></textarea>
+        </mat-form-field> -->
+      </td>
+    </ng-container>
+  
+    <!-- Header and Data Rows -->
+    <tr mat-header-row *matHeaderRowDef="coalTreatmentColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: coalTreatmentColumns;"></tr>
+  </table>
+  
+
+
+  
+  <h3 #h3Element>Coal Run</h3>
+  <mat-table [dataSource]="coalRunArray" class="mat-elevation-z8">
+    <ng-container matColumnDef="type">
+      <mat-header-cell *matHeaderCellDef> Type </mat-header-cell>
+      <mat-cell *matCellDef="let run"> {{ run.type }} </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="minutes">
+      <mat-header-cell *matHeaderCellDef> Minutes </mat-header-cell>
+      <mat-cell *matCellDef="let run"> {{ run.minutes }} </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="tons">
+      <mat-header-cell *matHeaderCellDef> Tons </mat-header-cell>
+      <mat-cell *matCellDef="let run"> {{ run.tons }} </mat-cell>
+    </ng-container>
+  
+    <mat-header-row *matHeaderRowDef="coalRunColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: coalRunColumns;"></mat-row>
+  </mat-table>
+  
+      <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right;" (click)="saveHammerMill()"> Save </button>
+  <h3 #h3Element>Hammer Mill</h3>
+    <div class="main-flex" >
+
+      <div class="section">
+      <mat-card-content class="mat-elevation-z8">
+            Hammermill Chute Cleaning
+        <mat-checkbox [(ngModel)]="hammerMill.chuteCleaning" [disabled]="isView || operation_hide"></mat-checkbox>
+        <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
+          <textarea matInput [(ngModel)]="hammerMill.chuteCleaningCmnt" placeholder="Box for Comments" [disabled]="isView || operation_hide"></textarea>
+        </mat-form-field>
+      </mat-card-content>
+    </div>
+    <div class="section">
+<mat-card-content class="mat-elevation-z8">
+      Pant-Leg Chute Cleaning 
+        <mat-checkbox [(ngModel)]="hammerMill.pantLegChuteCleaning" [disabled]="isView || operation_hide"></mat-checkbox>
+        <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
+          <textarea matInput [(ngModel)]="hammerMill.pantLegChuteCleaningCmnt" placeholder="Box for Comments" [disabled]="isView || operation_hide"></textarea>
+        </mat-form-field>
+      </mat-card-content>
+  </div>
+      <div class="section" style="flex: none;">
+<mat-card-content class="mat-elevation-z8">
+      Build-up condition
+        <mat-radio-group class="vertical-radio-group" [(ngModel)]="hammerMill.buildUpCondition" [disabled]="isView || operation_hide">
+          <mat-radio-button value="Minimal">Minimal</mat-radio-button>
+          <mat-radio-button value="Average">Average</mat-radio-button>
+          <mat-radio-button value="Heavy">Heavy</mat-radio-button>
+        </mat-radio-group>
+      </mat-card-content>
+    </div>
+    <div class="section">
+  <mat-card-content class="mat-elevation-z8">
+        Comments:
+        <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
+          <textarea matInput [(ngModel)]="hammerMill.comment" placeholder="Box for Comments" [disabled]="isView || operation_hide"></textarea>
+        </mat-form-field>
+      </mat-card-content>
+    </div>
+  </div>
+  
+  <h3></h3>
+  <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right;" (click)="saveConveyorBelts()"> Save </button>
+
+  <div class="main-flex" >
+
+    <h3 #h3Element>Coal Build Up</h3>
+    <div class="section">
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'padding-bottom': '5px'}">
+        Vac truck Used
+        <mat-checkbox [(ngModel)]="coalBuildUp.vacTruckUsed" [disabled]="isView || operation_hide"></mat-checkbox>
+      </mat-card-content>
+
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '20px', 'padding-top': '10px', 'padding-bottom': '5px'}">
+         Area(s) Cleaned
+        <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
+          <textarea matInput [(ngModel)]="coalBuildUp.areasCleaned" placeholder="Box for Comments" [disabled]="isView || operation_hide"></textarea>
+        </mat-form-field>
+      </mat-card-content>
+
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '20px', 'padding-top': '10px', 'padding-bottom': '5px'}">
+        Build-up Condition in different areas of Coal Handling
+        <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
+          <textarea matInput [(ngModel)]="coalBuildUp.buildUpCondition" placeholder="Box for Comments" [disabled]="isView || operation_hide"></textarea>
+        </mat-form-field>
+      </mat-card-content>
+    </div>
+
+
+  
+  <h3 #h3Element>Conveyor Belts</h3>
+  <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right;" (click)="saveCoalBuildUp()"> Save </button>
+
+  <div class="section">
+  <mat-card class="row">
+    <mat-card-content class="mat-elevation-z8">Any Side Rubber Adjustments
+      <mat-checkbox [(ngModel)]="conveyorBelts.sideRubberAdjustments" [disabled]="isView || operation_hide"></mat-checkbox>
+      <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
+        <textarea matInput [(ngModel)]="conveyorBelts.sideRubberAdjustmentsCmnt" placeholder="Box for Comments" [disabled]="isView || operation_hide"></textarea>
+      </mat-form-field>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+</div>
+
+<h3>Maintenance Calls</h3>
+<mat-tab-group (selectedTabChange)="onTabChange($event)">
+  <mat-tab label="ALL"></mat-tab>
+  <mat-tab label="CP2"></mat-tab>
+  <mat-tab label="CP3"></mat-tab>
+</mat-tab-group>
+
+<table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
+  <!-- Coke Plant Column -->
+  <ng-container matColumnDef="cokePlantNo">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header="cokePlantNo"> Coke Plant # </th>
+    <td mat-cell *matCellDef="let element"> {{ element.cokePlantNo }} </td>
+  </ng-container>
+
+  <!-- Report Date Column -->
+  <ng-container matColumnDef="reportDate">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header="reportDate"> Report Date </th>
+    <td mat-cell *matCellDef="let element"> {{ element.reportDate | date: 'yyyy-MM-dd hh:mm:ss a' }} </td>
+  </ng-container>
+
+  <!-- CMMS No Column -->
+  <ng-container matColumnDef="cmmsNo">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header="cmmsNo"> CMMS No </th>
+    <td mat-cell *matCellDef="let element"> {{ element.cmmsNo }} </td>
+  </ng-container>
+
+  <!-- Description Column -->
+  <ng-container matColumnDef="description">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header="description"> Description </th>
+    <td mat-cell *matCellDef="let element"> {{ element.description }} </td>
+  </ng-container>
+
+  <!-- Comment Column -->
+  <ng-container matColumnDef="comment">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header="comment"> Comment </th>
+    <td mat-cell *matCellDef="let element"> {{ element.comment }} </td>
+  </ng-container>
+
+  <!-- Table Headers and Rows -->
+  <tr mat-header-row *matHeaderRowDef="maintenanceCallColumns"></tr>
+  <tr mat-row *matRowDef="let row; columns: maintenanceCallColumns;"></tr>
+</table>
+<mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]"></mat-paginator>
+
+
+
+  </div>
+  

@@ -1,0 +1,181 @@
+ <!-- coal-kpis.component.html -->
+<button 
+  mat-raised-button 
+  type="button" 
+  class="button_field" 
+  color="primary"
+  style="float: right;" 
+  [disabled]="operation_hide" 
+  (click)="redirectToCPCoalHandling()">
+  Display KPI's
+</button>
+<div class="outerReport">
+  <div>
+    <h2>Coal Bulk Density / Moisture Entry</h2>
+    <div class="report" style="  display: flex; align-items: center;  gap: 10px; width: 100%;">
+      <div>
+        <mat-form-field appearance="fill" style="flex: 1; 
+    display: grid;
+    flex-direction: column; 
+    justify-content: stretch; width: 100%;">
+          <mat-label>Change Date and Time</mat-label>
+          <input
+            matInput
+            [ngxMatDatetimePicker]="picker"
+            placeholder="Choose a date and time"
+            [(ngModel)]="selectedDate" [disabled]="operation_hide" 
+          />
+          <mat-datepicker-toggle matSuffix [for]="$any(picker)" ></mat-datepicker-toggle>
+          <ngx-mat-datetime-picker
+            #picker
+            [showSpinners]="true"
+            [showSeconds]="true"
+            [enableMeridian]="true"
+            [touchUi]="true"
+          ></ngx-mat-datetime-picker>
+        </mat-form-field>
+      </div>
+      <div>
+        <mat-form-field appearance="fill" style="flex: 1; 
+    display: grid;
+    flex-direction: column; 
+    justify-content: stretch; width: 100%;">
+          <mat-label>Select Coke Plant</mat-label>
+          <mat-select [(ngModel)]="selectedPlant" [disabled]="operation_hide">
+            <mat-option *ngFor="let plant of plants" [value]="plant">{{plant}}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div>
+        <mat-form-field appearance="fill" style="flex: 1; 
+    display: grid;
+    flex-direction: column; 
+    justify-content: stretch;">
+          <mat-label>Oil Used</mat-label>
+          <input matInput type="number" [(ngModel)]="oilUsed" placeholder="0.0" [disabled]="operation_hide">
+        </mat-form-field>
+      </div>
+      <div>
+        <mat-form-field appearance="fill">
+          <mat-label>Water On</mat-label>
+          <mat-select [(ngModel)]="waterOn" placeholder="Select" [disabled]="operation_hide">
+            <mat-option value="Off">Off</mat-option>
+            <mat-option value="On">On</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>      
+      <div>
+        <mat-form-field appearance="fill">
+          <mat-label>Bulk Density (lbs/ft³)</mat-label>
+          <input matInput type="number" [(ngModel)]="bulkDensity" placeholder="0.0" [disabled]="operation_hide">
+        </mat-form-field>
+      </div>
+      <div>
+        <mat-form-field appearance="fill">
+          <mat-label>Moisture (%)</mat-label>
+          <input matInput type="number" [(ngModel)]="moisture" placeholder="0.0" [disabled]="operation_hide">
+        </mat-form-field>
+      </div>
+      <div>
+        <mat-form-field appearance="fill">
+          <mat-label>Comments</mat-label>
+          <textarea matInput [(ngModel)]="comments" placeholder="Comments..." [disabled]="operation_hide"></textarea>
+        </mat-form-field>
+      </div>
+      <div style="text-align: right;">
+        <button mat-raised-button color="accent" (click)="saveData()" [disabled]="operation_hide">Save</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <h1>Historical Data</h1>
+  </div>
+  <div>
+    <div style=" display: flex; align-items: center; gap: 10px;">
+      <mat-form-field appearance="fill" style="flex: 1; 
+      display: grid;
+      flex-direction: column; 
+      justify-content: stretch;">
+        <mat-label>Start</mat-label>
+        <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate" [disabled]="operation_hide" readonly>
+        <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+        <mat-datepicker #startPicker></mat-datepicker>
+      </mat-form-field>
+      <mat-form-field appearance="fill" style="flex: 1; 
+      display: grid;
+      flex-direction: column; 
+      justify-content: stretch;">
+        <mat-label>End</mat-label>
+        <input matInput [matDatepicker]="endPicker" [(ngModel)]="endDate" [disabled]="operation_hide" readonly>
+        <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+        <mat-datepicker #endPicker></mat-datepicker>
+      </mat-form-field>
+      <mat-form-field appearance="fill" style="flex: 1; 
+      display: grid;
+      flex-direction: column; 
+      justify-content: stretch;">
+        <mat-label>Plant #</mat-label>
+        <mat-select [(ngModel)]="selectedFilterPlant" [disabled]="operation_hide" >
+          <mat-option value="ALL">ALL</mat-option>
+          <mat-option *ngFor="let plant of plants" [value]="plant">{{plant}}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <button mat-raised-button (click)="requeryData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide">ReQuery</button>
+      <button mat-raised-button (click)="exportData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide">Export</button>
+    </div>
+  </div>
+  <div>
+    <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Date </th>
+        <td mat-cell *matCellDef="let element"> {{element.date | date: 'yyyy-MM-dd hh:mm:ss a' }} </td>
+      </ng-container>
+      <ng-container matColumnDef="plant">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Plant # </th>
+        <td mat-cell *matCellDef="let element"> {{element.plant}} </td>
+      </ng-container>
+      <ng-container matColumnDef="oilUsed">
+        <th mat-header-cell *matHeaderCellDef> Oil Used </th>
+        <td mat-cell *matCellDef="let element"> {{element.oilUsed}} </td>
+      </ng-container>
+      <ng-container matColumnDef="waterOn">
+        <th mat-header-cell *matHeaderCellDef> Water On </th>
+        <td mat-cell *matCellDef="let element"> {{element.waterOn}} </td>
+      </ng-container>
+      <ng-container matColumnDef="bulkDensity">
+        <th mat-header-cell *matHeaderCellDef> Bulk Density </th>
+        <td mat-cell *matCellDef="let element"> {{element.bulkDensity}} </td>
+      </ng-container>
+      <ng-container matColumnDef="moisture">
+        <th mat-header-cell *matHeaderCellDef> Coal Moisture </th>
+        <td mat-cell *matCellDef="let element"> {{element.moisture}} </td>
+      </ng-container>
+      <ng-container matColumnDef="user">
+        <th mat-header-cell *matHeaderCellDef> User </th>
+        <td mat-cell *matCellDef="let element"> {{element.user}} </td>
+      </ng-container>
+      <ng-container matColumnDef="comments">
+        <th mat-header-cell *matHeaderCellDef> Comments </th>
+        <td mat-cell *matCellDef="let element"> {{ element.comments }} </td>
+      </ng-container>
+      <ng-container matColumnDef="action">
+        <th mat-header-cell *matHeaderCellDef> Action </th>
+        <td mat-cell *matCellDef="let element">
+          <button mat-button color="warn" (click)="deleteRow(element)" [disabled]="operation_hide">Delete</button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>      
+    <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 100, 500]"></mat-paginator>
+    <!-- <mat-paginator [length]="totalItems"
+                    [pageSizeOptions]="pageSizeOptions"
+                   [pageSize]="pageSize"
+                   [pageIndex]="pageIndex"
+                   (page)="onPageChange($event)"
+                   showFirstLastButtons
+                   aria-label="Select page of periodic elements">
+    </mat-paginator> -->
+  </div>
+</div>

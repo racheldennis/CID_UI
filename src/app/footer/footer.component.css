@@ -1,0 +1,69 @@
+/* Footer Styles */
+.footerContainer{
+    margin-top: 5px;
+    /* display: inline-flex; */
+    width:100%;
+    height: auto;
+    text-align:center;
+    border-bottom: 1px solid rgba(0, 0, 0, .12);
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    box-shadow: 0 3px 1px -2px rgba(0, 0, 0, .2), 0 2px 2px 0 rgba(0, 0, 0, .14), 0 1px 5px 0 rgba(0, 0, 0, .14);
+
+    border-top: 1px solid rgba(0, 0, 0, .12);
+
+    .footer_button_field {
+      margin-right: 1%;
+      width: 17%;
+      transform: none;
+      overflow: hidden;
+      /* text-overflow: ellipsis; */
+      /* font-size: 16px; */
+      margin: 10px;
+      /* background-color: #f15e28;
+      color: white; */
+
+      
+
+    }
+
+   ::ng-deep .mdc-button .mdc-button__label {
+      position: absolute !important;
+  }
+
+    .mainFooter{
+      display: inline-grid;
+      /* margin:0 auto;
+      width:450px; */
+      /* font-size: 0.8vw; */
+      margin: 10px;
+      font-size: 12pt;
+  
+  }
+    
+}
+
+
+
+
+
+
+
+.page_footer {
+    margin-top: 10px;
+
+  }
+
+  .footer-copyright {
+    padding-top: 5px;
+    /* background-color: #fafafa; */
+    width: 100%;
+    height: 44px;
+    text-align: center;
+    font-size: 16px;
+  }
+
+
+

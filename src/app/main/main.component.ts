@@ -1,0 +1,927 @@
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { MatTableDataSource } from '@angular/material/table';
+import { MatTableModule } from '@angular/material/table';
+import { SaveChangesService } from '../save-changes.service';
+import { StateService } from '../state.service';
+import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
+import { WindowsAuth } from '../windowsAuth.service';
+import { ShiftCommentsService } from '../CID_API/shift-comments.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CoalUsageService } from '../CPCH_API/coal-usage.service';
+import { CoalShiftService } from '../CPCH_API/coal-shift.service';
+import { EmplModel, CoalShiftModel, CoalUsageModel, CoalScraprLogModel, CoalRunSupplyModel, CoalBulkMoistModel, MaintDataModel, CoalRunSummaryModel} from '../Models/CPCH_API.model';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { CoalScraprLogService } from '../CPCH_API/coal-scrapr-log.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { CoalRunSupplyService } from '../CPCH_API/coal-run-supply.service';
+import { CoalBulkMoistService } from '../CPCH_API/coal-bulk-moist.service';
+import { MaintService } from '../CPCH_API/maint.service';
+import { MatTabChangeEvent } from '@angular/material/tabs';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
+
+interface Operator {
+  isOperator: boolean;
+  employee: {emplNo: string, emplName: string};
+  workHours: string;
+  operator: string;
+  deliveredOn: string;
+}
+
+interface CoalTreatment {
+  sampleTime: string;
+  oilUsed: string;
+  waterOn: string;
+  bulkDensity: string;
+  moisture: string;
+  comment: string;
+}
+
+interface MaintenanceCall {
+  cokePlantNo: number;
+  reportDate: string;
+  cmmsNo: number;
+  description: string;
+  comment: string;
+}
+
+interface CoalUsage {
+  coal: {coalId: number, coalName: string},
+  blend2cp: {blendId: number, blendPct: number},
+  blend3cp: {blendId: number, blendPct: number},
+  scraperLoads: number,
+  bin: number,
+  coalFlw: string,
+  comment: string
+}
+
+interface CoalRun {
+  cp2 : { type: 'CP2', minutes: string, tons: string },
+  cp3 : { type: 'CP3', minutes: string, tons: string }
+}
+
+@Component({
+  selector: 'app-main',
+  templateUrl: './main.component.html',
+  styleUrls: ['./main.component.css']
+})
+export class MainComponent implements OnInit {
+  currentuser!: string;
+  currentDate: string = new Date().toISOString().split('T')[0]; // Today's date without time
+  data: any;
+  totalBlend2cp!: number;
+  totalBlend3cp!: number;
+  totalScraperLoads!: number;
+  isView = false;
+  operation_hide = true;
+  opLogs: Operator[] = [];
+  shiftRptNo : number | null = null;
+  shiftRptDate!: string;
+  coalRun: CoalRun = {
+    cp2: { type: 'CP2', minutes: '0', tons: '0' },
+    cp3: { type: 'CP3', minutes: '0', tons: '0' }
+  };
+  coalRunArray: any[] = [];
+  treatLogs: CoalTreatment[] = [];
+  private subscription!: Subscription;
+  private viewsubscription!: Subscription;
+  coalUsage: CoalUsage[] = [];
+  // employee: EmplModel[] = [];
+  // employeeName: string | null = null;
+  employeeNames: string[] = [];
+  selectedCokePlantNo: number = 0;
+  maintenanceCP2Calls: MaintenanceCall[] = [];
+  maintenanceCP3Calls: MaintenanceCall[] = [];
+  maintenanceCalls: MaintenanceCall[] = [];
+  dataSource: MatTableDataSource<MaintenanceCall> = new MatTableDataSource<MaintenanceCall>([]);
+
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  @ViewChild(MatSort) sort!: MatSort;
+  pageSizeOptions: number[] = [];
+  pageSize: number = 10;
+  pageIndex: number = 0;
+  totalItems: number = 0;
+
+  constructor(private saveChangesService: SaveChangesService,
+    private stateService: StateService,
+    private windowsAuth: WindowsAuth,
+    private router: Router,
+    // private coalRunService: CoalRunService,
+    private coalRunSupplyService: CoalRunSupplyService,
+    private shiftCommentsService: ShiftCommentsService,
+    private coalUsageService: CoalUsageService,
+    private coalShiftService: CoalShiftService,
+    private coalBulkMoistService: CoalBulkMoistService,
+    private http: HttpClient,
+    private coalScraprLogService: CoalScraprLogService,
+    private snackBar: MatSnackBar,
+    private maintService: MaintService
+
+    // private route: ActivatedRoute
+    ) {}
+
+  ngOnInit(): void {
+
+    this.getCurrentUser();
+
+    for (let i = 0; i < 3; i++) {
+      this.opLogs[i] = {
+        isOperator: false,
+        employee: {emplNo: '', emplName: ''},
+        workHours: '',
+        operator: this.currentuser,
+        deliveredOn: ''
+      };
+    }
+    // Access resolved data
+    // this.route.data.subscribe(data => {
+    //   const cokePlant2Data = data['cokePlant2Data'];
+    //   // const cokePlant3Data = data['cokePlant3Data'];
+    //   console.log('Resolved Coke Plant 2 Data:', cokePlant2Data);
+    //   // console.log('Resolved Coke Plant 3 Data:', cokePlant3Data);
+    //   // Perform further logic with cokePlant2Data and cokePlant3Data
+    // });
+    this.calculateCoalUsageTotals();
+    this.subscription = this.windowsAuth.operationHide$.subscribe({
+      next: value => {
+        this.operation_hide = value;
+      },
+      error: err => {
+        console.error('Error occurred while subscribing to operationHide$: ', err);
+      }
+    });
+
+    // Subscribe to changes in isView$
+    this.viewsubscription = this.stateService.isView$.subscribe(isView => {
+      this.isView = isView;});
+      // Optionally, you can update local variables or perform other actions based on isView
+    
+      this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
+        this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
+        console.log("Main shiftRptNo: ", this.shiftRptNo);
+        if (this.shiftRptNo) {
+          // this.getEmployees();
+          this.getEmployeeNames();
+          this.getOperators();
+          this.getComments();
+          this.getCoalTreatment();
+        this.getCoalRun();
+        this.getCoalUsage();
+        // this.getMaintData();
+      }
+      }); 
+
+      // this.coalShiftService.getEmpl().subscribe
+
+  }
+
+  ngAfterViewInit() {
+    this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort; // Connect MatSort to the dataSource
+  
+    // // Set default sorting to reportDate
+    // this.dataSource.sortingDataAccessor = (data: MaintenanceCall, sortHeaderId: string) => {
+    //   switch (sortHeaderId) {
+    //     case 'reportDate':
+    //       return new Date(data.reportDate).getTime(); // Sort by date
+    //     case 'cmmsNo':
+    //       return data.cmmsNo; // Sort by cmmsNo (number)
+    //     case 'cokePlantNo':
+    //       return data.cokePlantNo; // Sort by cokePlantNo (number)
+    //     case 'description':
+    //       return data.description ? data.description.toLowerCase() : ''; // Sort by description (string)
+    //     case 'comment':
+    //       return data.comment ? data.comment.toLowerCase() : ''; // Sort by comment (string)
+    //     default:
+    //       return ''; // Default case, should not happen
+    //   }
+    // };
+  
+    // this.sort.active = 'reportDate';
+    // this.sort.direction = 'asc'; // Set default sort direction
+  }
+
+
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+      
+    }
+
+    if (this.viewsubscription) {
+      this.subscription.unsubscribe();
+      
+    }
+  }
+
+  getCurrentUser(): void {
+    this.windowsAuth.getUserName().subscribe(
+      (userData) => {
+        this.currentuser = userData[0].OS_User_Name;
+        console.log('Current user:', this.currentuser);
+      },
+      error => {
+        console.error('Error fetching current user:', error);
+      }
+    );
+  }
+
+  getEmployeeNames(){
+    this.coalShiftService.getEmployeeNames().subscribe({
+      next: (names: string[]) => {
+        this.employeeNames = names;
+        console.log('Employee Names:', this.employeeNames);
+      },
+      error: (err) => {
+        console.error('Error fetching Employee names:', err);
+      }
+    });
+  }
+  
+  onInputChange(): void {
+    
+    this.saveChangesService.setUnsavedChanges(true);
+  }
+  
+  operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'workHours', 'operator', 'deliveredOn'];
+
+  comments = {
+    hAndS: '',
+    shift: '',
+    // coalHandling: '',
+    // hammerMill: '',
+    // hammerMillChuteCleaning: '',
+    // coalBuildUpCondition: '',
+    // hammerMillPantLegChuteCleaning: '',
+    // conveyorBelts: '',
+    maintenanceCalls: ''
+  };
+
+  coalUsageColumns: string[] = ['coal', 'blend2cp', 'blend3cp', 'scraperLoads', 'bin', 'coalFlowability', 'comment', 'action'];
+
+  bins: any[] = [2, 3, 4, 5]; // Example bin list
+
+  coalFlowabilities: string[] = ['Good', 'Somewhat Poor', 'Very Poor'];
+  selectedFlowability: string | null = null;
+  flowabilityColors: { [key: string]: string } = {
+    'Good': 'green',
+    'Somewhat Poor': 'yellow',
+    'Very Poor': 'red'
+  };
+
+  // Method to handle selection change
+  onSelectFlowability(flowability: string) {
+    this.selectedFlowability = flowability;
+  }
+
+  calculateCoalUsageTotals(): void {
+    this.totalBlend2cp = this.coalUsage.reduce((acc, row) => acc + row.blend2cp.blendPct, 0);
+    this.totalBlend3cp = this.coalUsage.reduce((acc, row) => acc + row.blend3cp.blendPct, 0);
+    this.totalScraperLoads = this.coalUsage.reduce((acc, row) => acc + row.scraperLoads, 0);
+  }
+
+  updateUsageLog(element: CoalUsage) {
+    console.log('update element data', element);
+    console.log('coalflw', element.coalFlw);
+
+    if (this.shiftRptNo !== null) {
+      this.coalUsageService.updateData(
+        element.coal.coalId,
+        this.shiftRptNo,
+        element.coal.coalName,
+        element.blend2cp.blendId,
+        element.blend3cp.blendId,
+        element.bin || undefined,
+        typeof element.coalFlw === 'object' ? undefined : element.coalFlw,
+        element.comment,
+        element.blend2cp.blendPct,
+        element.blend3cp.blendPct
+      ).subscribe(
+        response => {
+          if (response) {
+            this.snackBar.open('Log updated successfully!', 'Close', { duration: 3000 });
+            this.getCoalUsage();
+          } else {
+            console.error('Failed to save data');
+            this.snackBar.open('Failed to update log!', 'Close', { duration: 3000 });
+          }
+        },
+        error => {
+          console.error('Error saving data:', error);
+          this.snackBar.open('Error updating log!', 'Close', { duration: 3000 });
+        }
+      );
+    }
+    console.log('Saving log:', element);
+
+
+  }
+  
+  deleteUsageLog(element: CoalUsage) {
+    if (this.shiftRptNo !== null) {
+    this.coalUsageService.deleteData(element.coal.coalId)
+    .subscribe((success) => {
+      if (success) {
+        this.snackBar.open('Data deleted successfully', 'Close', {
+          duration: 2000,
+          horizontalPosition: 'center',
+          verticalPosition: 'bottom'
+        });
+        this.coalUsage = this.coalUsage.filter(data => data !== element);
+      } else {
+        this.snackBar.open('Failed to delete data', 'Close', {
+          duration: 2000,
+          horizontalPosition: 'center',
+          verticalPosition: 'bottom'
+        });
+      }
+    }, (error) => {
+      console.error('Error deleting data:', error);
+      this.snackBar.open('An error occurred while deleting data', 'Close', {
+        duration: 2000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
+    });
+  }
+
+console.log('Deleting log:', element);  }
+  
+  coalTreatmentColumns: string[] = ['sampleTime', 'oilUsed', 'waterOn', 'bulkDensity', 'moisture', 'comment'];
+
+  // dataSource = new MatTableDataSource(COALTREATMENT_CHANGE_DATA);
+
+
+  onOilUsedChange(treatment: CoalTreatment): void {
+    // Perform any action you want when the oil used value changes
+    console.log('Oil Used changed:', treatment.oilUsed);
+  }
+  
+  validateOilUsed(oilUsed: string): boolean {
+    // Validate if the oil used value is between 0 and 10 with at most 1 decimal place
+    const oilUsedRegex = /^\d+(\.\d{1})?$/; // Regex to match numbers with at most one decimal place
+    const numericValue = parseFloat(oilUsed);
+    return oilUsedRegex.test(oilUsed) && numericValue >= 0 && numericValue <= 10;
+  }
+  
+
+  waterOnOptions: string[] = ['On', 'Off'];
+  coalRunColumns: string[] = ['type', 'minutes', 'tons'];
+
+  hammerMill = {
+    chuteCleaning: false,
+    chuteCleaningCmnt: '',
+    pantLegChuteCleaning: false,
+    pantLegChuteCleaningCmnt: '',
+    buildUpCondition: 'Minimal',
+    comment: ''
+  };
+
+  coalBuildUp = {
+    vacTruckUsed: false,
+    areasCleaned: '',
+    buildUpCondition: ''
+  };
+
+  conveyorBelts = {
+    sideRubberAdjustments: false,
+    sideRubberAdjustmentsCmnt: ''
+  };
+
+  maintenanceCallColumns: string[] = ['cokePlantNo', 'reportDate', 'cmmsNo', 'description', 'comment'];
+  // maintenanceCalls: MaintenanceCall[] = [
+  //   { reportDate: '02/11/2024 12:07', cmmsNo: 120390, description: 'A#2CP 3PM CDO SLEW CYLINDER BROKE', comment: 'Rod snapped on slew cylinder. Replaced cylinder and clevis. Ordered another clevis to put back in shift locker. Old cylinder on bench in shop. Job complete.' },
+  //   { reportDate: '02/11/2024 17:36', cmmsNo: 120394, description: 'A#2OP 2 LC CS DROP SLEEVE HITTING LID LIFTER', comment: 'Frame for jumper pipe hanging pretty bad on North side causing drop sleeve to sit high on the south side thus hiding the lid lifter as it raises and lowers. Lifted jumper pipe as high as I could with the adjustment rod but was still not enough. Lifted lid lifter from D lug at back putting slack in chain but was not to keen on cutting out a link so I shoved a couple bolts between links on chain for time being so drop sleeve will now clear lid litter. Follow up required for propper fix.' }
+  // ];
+
+  toggleRole(row: Operator, role: string): void {
+    if (role === 'operator' && row.isOperator) {
+      row.isOperator = true;
+    } else if (role === 'helper' && !row.isOperator) {
+      row.isOperator = false;
+    }
+  }
+
+  getTotal(column: string): number {
+    return this.coalUsage.reduce((total, item) => {
+      let value = item[column as keyof CoalUsage] as unknown as number;
+      if (value !== undefined && value !== null) {
+        total += value;
+      }
+      return total;
+    }, 0);
+  }
+
+  addTreatmentRow(): void {
+    const newTreatment: CoalTreatment = {
+      sampleTime: new Date().toISOString(),
+      oilUsed: 0.1.toString(),
+      waterOn: '',
+      bulkDensity: '',
+      moisture: '',
+      comment: ''
+    };
+    // this.dataSource.data = [newTreatment, ...this.dataSource.data];
+    this.treatLogs = [newTreatment, ...this.treatLogs];
+
+    this.onInputChange();
+
+    
+  }
+
+    private updateName(emplNo: number, opLog: Operator, change: 'op' | 'empl'): void {
+      this.coalShiftService.getEmployeeData(emplNo).subscribe({
+        next: (employee: EmplModel) => {
+          if (change == 'op'){
+            opLog.operator = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
+            console.log("oplog op: ", employee.NOVL_IDENT_NAME);
+
+          }
+          else if (change == 'empl'){
+            opLog.employee.emplName = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
+            console.log("oplog empl: ", employee.NOVL_IDENT_NAME);
+
+          }
+          // this.updatePagedData(); // Call updatePagedData after the operator is updated
+        },
+        error: error => {
+          console.error(`Error fetching employee data for EMPL_NO ${emplNo}:`, error);
+        }
+      });
+    }
+
+    getOperators(): void {
+      if (this.shiftRptNo !== null) {
+        this.coalShiftService.getCoalShiftData(this.shiftRptNo).subscribe({
+          next: (data: CoalShiftModel) => {
+            console.log('Operator data:', data);
+    
+            const operators: Operator[] = [];
+            this.shiftRptDate = data.RPT_DATE_EDT.split('T')[0];
+
+            // Handle each employee number and hours
+            if (data.EMPL_1_NO) {
+              operators.push({
+                isOperator: data.EMPL_1_POS_FLG === "Y", // or false depending on your logic
+                employee: {emplNo: data.EMPL_1_NO, emplName: ''},
+                workHours: data.EMPL_1_NO_HRS || '0',
+                operator: data.OP_EMPL_NO || '',
+                deliveredOn: data.RPT_DATE_EDT || ''
+              });
+
+            }
+    
+            if (data.EMPL_2_NO) {
+              operators.push({
+                isOperator: data.EMPL_2_POS_FLG === "Y", // or false depending on your logic
+                employee: {emplNo: data.EMPL_2_NO, emplName: ''},
+                workHours: data.EMPL_2_NO_HRS || '0',
+                operator: data.OP_EMPL_NO || '',
+                deliveredOn: data.RPT_DATE_EDT || ''
+              });
+            }
+    
+            if (data.EMPL_3_NO) {
+              operators.push({
+                isOperator: data.EMPL_3_POS_FLG === "Y", // or false depending on your logic
+                employee: {emplNo: data.EMPL_3_NO, emplName: ''},
+                workHours: data.EMPL_3_NO_HRS || '0',
+                operator: data.OP_EMPL_NO || '',
+                deliveredOn: data.RPT_DATE_EDT || ''
+              });
+            }
+    
+            this.opLogs = operators;
+
+            this.opLogs.forEach(opLog => {
+              this.updateName(opLog.employee.emplNo as unknown as number, opLog, 'empl'); // Assuming operator is initially an employee number
+            });
+            this.opLogs.forEach(opLog => {
+              this.updateName(opLog.operator as unknown as number, opLog, 'op'); // Assuming operator is initially an employee number
+            });
+
+            console.log('Mapped Operators data:', this.opLogs);
+            this.getMaintData();
+
+          },
+          error: error => {
+            console.error('Error fetching coal shift data:', error);
+          },
+          complete: () => {
+            console.log('Fetch coal shift data completed');
+            console.log('opLogs:', this.opLogs);
+          }
+        });
+      } else {
+        console.warn('shiftRptNo is null. Unable to fetch Coal Crew.');
+      }
+    }
+
+    saveOps(): void {
+      if (this.shiftRptNo !== null) {
+        // Extract relevant data for saving operations
+        const empl1No = this.opLogs[0]?.employee.emplNo; // Assuming first operator data is for empl1
+        const empl2No = this.opLogs[1]?.employee.emplNo; // Assuming second operator data is for empl2
+        const empl3No = this.opLogs[2]?.employee.emplNo; // Assuming second operator data is for empl2
+        const empl1NoHrs = this.opLogs[0]?.workHours; // Assuming first operator data is for empl1
+        const empl2NoHrs = this.opLogs[1]?.workHours; // Assuming second operator data is for empl2
+        const empl3NoHrs = this.opLogs[2]?.workHours; // Assuming second operator data is for empl2
+
+        const empl1PosFlg = this.opLogs[0]?.isOperator ? 'Y' : 'N'; // Assuming first operator data is for empl1
+        const empl2PosFlg = this.opLogs[1]?.isOperator ? 'Y' : 'N'; // Assuming second operator data is for empl2
+        const empl3PosFlg = this.opLogs[2]?.isOperator ? 'Y' : 'N'; // Assuming third operator data is for empl3
+    
+        console.log(empl1No, empl1NoHrs, empl2No, empl2NoHrs, empl3No, empl3NoHrs);
+
+        // Validate extracted data
+        if (empl1No === undefined || empl2No === undefined || empl3No === undefined) {
+          console.error('Missing employee data. Ensure all required fields are filled.');
+          this.snackBar.open('Failed to save operations. Missing employee data.', 'Close', { duration: 3000 });
+          return;
+        }
+    
+        // Make the service call to update employee data
+        this.coalShiftService.updateEmployees(this.shiftRptNo, empl1No, empl2No, empl3No, empl1NoHrs, empl2NoHrs, empl3NoHrs, empl1PosFlg, empl2PosFlg, empl3PosFlg, this.opLogs[0].operator)
+          .subscribe(
+            (response: boolean) => {
+              if (response) {
+                // Handle successful update
+                console.log('Operations updated successfully');
+                this.snackBar.open('Operations saved successfully!', 'Close', { duration: 3000 });
+              } else {
+                // Handle failure scenario
+                console.error('Failed to update operations');
+                this.snackBar.open('Failed to save operations. Please try again.', 'Close', { duration: 3000 });
+              }
+            },
+            (error) => {
+              // Handle error response
+              console.error('Error updating operations:', error);
+              this.snackBar.open('An error occurred while saving operations.', 'Close', { duration: 3000 });
+            }
+          );
+      } else {
+        console.warn('shiftRptNo is null. Unable to save operations.');
+        this.snackBar.open('Shift report number is missing. Unable to save operations.', 'Close', { duration: 3000 });
+      }
+    }
+    
+
+
+    getComments(): void {
+      if (this.shiftRptNo !== null) {
+
+      this.coalShiftService.getCoalShiftData(this.shiftRptNo).subscribe({
+        next: (data: CoalShiftModel) => {
+          this.comments = {
+            hAndS: this.processObjString(data.HEALTH_SAFETY_COMNT),
+            shift: this.processObjString(data.SHIFT_COMNT),
+            // coalHandling: this.processObjString(data.HAMMER_MILL_CHUTE_CLEAN_CMNTS), // Update field names if different
+            // hammerMill: this.processObjString(data.HAMMER_MILL_COMNTS),
+            // hammerMillChuteCleaning: this.processObjString(data.HAMMER_MILL_CHUTE_CLEAN_CMNTS),
+            // coalBuildUpCondition: this.processObjString(data.BUILD_UP_COND_COMNTS),
+            // hammerMillPantLegChuteCleaning: this.processObjString(data.PANT_LEG_CHUTE_CLEAN_COMNTS),
+            // conveyorBelts: this.processObjString(data.RUBBER_SIDE_ADJ_COMNT), // Replace if a different field
+            maintenanceCalls: ''
+            
+          };
+          this.hammerMill.chuteCleaning = data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'Y';
+          this.hammerMill.chuteCleaningCmnt = this.processObjString(data.HAMMER_MILL_CHUTE_CLEAN_CMNTS);
+          this.hammerMill.pantLegChuteCleaning = data.PANT_LEG_CHUTE_CLEAN_FLG === 'Y';
+          this.hammerMill.pantLegChuteCleaningCmnt = this.processObjString(data.PANT_LEG_CHUTE_CLEAN_COMNTS);
+          this.hammerMill.comment = this.processObjString(data.HAMMER_MILL_COMNTS);
+
+          this.coalBuildUp.vacTruckUsed = data.VAC_TRUCK_FLG === 'Y';
+          this.coalBuildUp.areasCleaned = this.processObjString(data.AREAS_COMNTS);
+          this.coalBuildUp.buildUpCondition = this.processObjString(data.BUILD_UP_COND_COMNTS);
+
+          this.conveyorBelts.sideRubberAdjustments = data.RUBBER_SIDE_ADJ_FLG === 'Y';
+          this.conveyorBelts.sideRubberAdjustmentsCmnt = this.processObjString(data.RUBBER_SIDE_ADJ_COMNT);
+
+          if (data.BUILD_UP_COND_CD === 'M') {
+            this.hammerMill.buildUpCondition = 'Minimal';
+          } else if (data.BUILD_UP_COND_CD === 'A') {
+            this.hammerMill.buildUpCondition = 'Average';
+          } else if (data.BUILD_UP_COND_CD === 'H') {
+            this.hammerMill.buildUpCondition = 'Heavy';
+          }
+
+          console.log('Comments:', this.comments);
+          console.log('Comment data: ', data);
+        },
+        error: (error) => {
+          console.error('Error fetching comments:', error);
+        }
+      });
+    } else {
+      console.warn('shiftRptNo is null. Unable to fetch Coal Crew.');
+    }
+    }
+
+    saveComments(){
+      if (this.shiftRptNo !== null) {
+
+        this.coalShiftService.updateComments(this.shiftRptNo, this.comments.hAndS, this.comments.shift)
+        .subscribe(
+          (response: boolean) => {
+            if (response) {
+              // Handle successful update
+              console.log('Comments updated successfully');
+              alert('Comments saved successfully!');
+            } else {
+              // Handle failure scenario
+              console.error('Failed to update comments');
+              alert('Failed to save comments. Please try again.');
+            }
+          },
+          (error) => {
+            // Handle error response
+            console.error('Error updating comments:', error);
+            alert('An error occurred while saving comments.');
+          }
+        );
+    }
+  }
+
+  saveHammerMill() {
+    if (this.shiftRptNo !== null) {
+      // Convert boolean values to 'Y' or 'N'
+      const chuteCleaningStatus = this.hammerMill.chuteCleaning ? 'Y' : 'N';
+      const pantLegChuteCleaningStatus = this.hammerMill.pantLegChuteCleaning ? 'Y' : 'N';
+  
+      // Call updateHammerMill with the converted values
+      this.coalShiftService.updateHammerMill(
+        this.shiftRptNo,
+        chuteCleaningStatus,
+        this.hammerMill.chuteCleaningCmnt,
+        pantLegChuteCleaningStatus,
+        this.hammerMill.pantLegChuteCleaningCmnt,
+        this.hammerMill.buildUpCondition[0],
+        this.hammerMill.comment
+      ).subscribe(
+        (response: boolean) => {
+          if (response) {
+            // Handle successful update
+            console.log('Comments updated successfully');
+            alert('Comments saved successfully!');
+          } else {
+            // Handle failure scenario
+            console.error('Failed to update comments');
+            alert('Failed to save comments. Please try again.');
+          }
+        },
+        (error) => {
+          // Handle error response
+          console.error('Error updating comments:', error);
+          alert('An error occurred while saving comments.');
+        }
+      );
+    }
+  }
+
+  saveCoalBuildUp() {
+    if (this.shiftRptNo !== null) {
+      // Convert boolean values to 'Y' or 'N'
+      const vacTruckUsedStatus = this.coalBuildUp.vacTruckUsed ? 'Y' : 'N';
+  
+      this.coalShiftService.updateVacTruck(
+        this.shiftRptNo,
+        vacTruckUsedStatus,
+        this.coalBuildUp.areasCleaned,
+        this.coalBuildUp.buildUpCondition
+      ).subscribe(
+        (response: boolean) => {
+          if (response) {
+            // Handle successful update
+            console.log('Comments updated successfully');
+            alert('Comments saved successfully!');
+          } else {
+            // Handle failure scenario
+            console.error('Failed to update comments');
+            alert('Failed to save comments. Please try again.');
+          }
+        },
+        (error) => {
+          // Handle error response
+          console.error('Error updating comments:', error);
+          alert('An error occurred while saving comments.');
+        }
+      );
+    }
+  }
+
+  saveConveyorBelts() {
+    if (this.shiftRptNo !== null) {
+      // Convert boolean values to 'Y' or 'N'
+      const sideRubberAdjustmentsStatus = this.conveyorBelts.sideRubberAdjustments ? 'Y' : 'N';
+  
+      // Call updateHammerMill with the converted values
+      this.coalShiftService.updateRubberSide(
+        this.shiftRptNo,
+        sideRubberAdjustmentsStatus,
+        this.conveyorBelts.sideRubberAdjustmentsCmnt
+      ).subscribe(
+        (response: boolean) => {
+          if (response) {
+            // Handle successful update
+            console.log('Comments updated successfully');
+            alert('Comments saved successfully!');
+          } else {
+            // Handle failure scenario
+            console.error('Failed to update comments');
+            alert('Failed to save comments. Please try again.');
+          }
+        },
+        (error) => {
+          // Handle error response
+          console.error('Error upsdating comments:', error);
+          alert('An error occurred while saving comments.');
+        }
+      );
+    }
+  }
+  
+
+    processObjString(comment: any): string {
+      // Check if comment is null, 'NULL', an object, or '[object Object]' and return an empty string
+      // console.log("comments value and type (processComment):", this.shiftLogs[comment], typeof(this.shiftLogs[comment]) );
+      // console.log("comment** value and type (processComment):", comment, typeof(comment) );
+  
+  
+      if (typeof(comment) == 'object') {
+        // console.log("comment** value and type (processComment):", comment, typeof(comment) );
+  
+        return '';
+      }
+      return comment;
+    }
+  
+  
+  // Fetch coal treatment data
+  getCoalTreatment(): void {
+    if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
+    this.coalBulkMoistService.getLast().subscribe({
+      next: (data: CoalBulkMoistModel[]) => {
+        // Process coal treatment data as needed
+        console.log('Coal treatment data:', data);
+        this.treatLogs = data.map(item => ({
+          sampleTime: item.INPUT_EDT,
+          oilUsed: item.OIL_FLW,
+          waterOn: item.H2O_FLG,
+          bulkDensity: item.BULK_DENS_PCT,
+          moisture: item.MOIST_PCT,
+          comment: item.COMNT
+        }));
+      },
+      error: error => {
+        console.error('Error fetching shift comments (coalTreatment):', error);
+      },
+      complete: () => {
+        console.log('Fetch shift comments completed (coalTreatment)');
+      }
+    });
+  } else {
+    console.warn('shiftRptNo is null. Unable to fetch Coal Treatment.');
+    // Optionally handle the case where shiftRptNo is null
+  }
+  }
+
+getCoalRun(): void {
+  // Fetch data for both cp2 and cp3
+  if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
+    forkJoin({
+    cp2: this.coalRunSupplyService.getRunSummary(this.shiftRptNo, 2),
+    cp3: this.coalRunSupplyService.getRunSummary(this.shiftRptNo, 3)
+  }).subscribe({
+    next: ({ cp2, cp3 }) => {
+      console.log('Run Summary Data for CP2:', cp2);
+      console.log('Run Summary Data for CP3:', cp3);
+
+      // Process cp2 data
+      if (cp2) {
+        this.coalRun.cp2.minutes = cp2.TOTAL_MINUTES;
+        console.log(cp2.TOTAL_MINUTES);
+        this.coalRun.cp2.tons = cp2.TOTAL_TONS;
+        console.log(cp2.TOTAL_TONS);
+
+      }
+
+      // Process cp3 data
+      if (cp3) {
+        this.coalRun.cp3.minutes = cp3.TOTAL_MINUTES;
+        this.coalRun.cp3.tons = cp3.TOTAL_TONS;
+      }
+
+      console.log('Processed Coal Run:', this.coalRun);
+      this.coalRunArray = [
+        {...this.coalRun.cp2},
+        {...this.coalRun.cp3}
+      ];
+      console.log('coalrunarray', this.coalRunArray);
+    },
+    error: (error) => {
+      console.error('Error fetching or processing run summary:', error);
+    }
+  });
+} else {
+  console.warn('shiftRptNo is null. Unable to fetch Coal Treatment.');
+  // Optionally handle the case where shiftRptNo is null
+}
+}
+
+
+getCoalUsage(): void {
+  if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
+    this.coalUsageService.getData(this.shiftRptNo).subscribe({
+      next: (data: CoalUsageModel[] | null) => { // Allow data to be null
+        if (data) { // Check if data is not null or undefined
+          // Process coal treatment data as needed
+          console.log('Coal Usage data:', data);
+          this.coalUsage = data.map(item => ({
+            coal: {coalId: +item.COAL_USAGE_ID, coalName: item.COAL_NAME},
+            blend2cp: {blendId: +item.CP2_BLEND_ID, blendPct: +item.CP2_BLEND_PCT},
+            blend3cp: {blendId: +item.CP3_BLEND_ID, blendPct: +item.CP3_BLEND_PCT},
+            scraperLoads: +item.SCRPR_LOAD_CNT,
+            bin: +item.BIN_ID,
+            coalFlw: item.COAL_FLW_DESC,
+            comment: this.processObjString(item.COMNT)
+          }));
+          console.log('Mapped Coal Usage data:', this.coalUsage);
+          this.calculateCoalUsageTotals();
+
+        } else {
+          console.warn('Received null or undefined data from the API');
+          this.coalUsage = []; // Set an empty array or handle it as required
+        }
+      },
+      error: error => {
+        console.error('Error fetching coalUsage:', error);
+      },
+      complete: () => {
+        console.log('Fetch completed (coalUsage)');
+      }
+    });
+  } else {
+    console.warn('shiftRptNo is null. Unable to fetch coalUsage.');
+    // Optionally handle the case where shiftRptNo is null
+  }
+}
+
+onTabChange(event: MatTabChangeEvent) {
+  // Switch the dataSource based on the selected tab
+  if (event.index === 0) {
+    this.dataSource.data = this.maintenanceCalls; // ALL
+  } else if (event.index === 1) {
+    this.dataSource.data = this.maintenanceCP2Calls; // CP2
+  } else if (event.index === 2) {
+    this.dataSource.data = this.maintenanceCP3Calls; // CP3
+  }
+  this.dataSource.paginator = this.paginator;
+}
+
+getMaintData() {
+    if (this.shiftRptNo !== null) {
+      const plant2Calls$ = this.maintService.getCalls(2, this.shiftRptDate);
+      const plant3Calls$ = this.maintService.getCalls(3, this.shiftRptDate);
+
+      forkJoin([plant2Calls$, plant3Calls$]).subscribe({
+        next: ([plant2Data, plant3Data]) => {
+          this.maintenanceCP2Calls = plant2Data.map(item => ({
+            cokePlantNo: 2,
+            reportDate: item.ReportDate,
+            cmmsNo: +item.CmmsNo,
+            description: item.Description,
+            comment: item.Comments
+          }));
+
+          this.maintenanceCP3Calls = plant3Data.map(item => ({
+            cokePlantNo: 3,
+            reportDate: item.ReportDate,
+            cmmsNo: +item.CmmsNo,
+            description: item.Description,
+            comment: item.Comments
+          }));
+
+          // Combine both CP2 and CP3 for the 'ALL' tab
+          this.maintenanceCalls = [...this.maintenanceCP2Calls, ...this.maintenanceCP3Calls];
+
+        this.dataSource.data = this.maintenanceCalls;
+          // Set default data source to 'ALL'
+        // Sort the table based on the `reportDate` after setting the data
+        this.dataSource.sort = this.sort;  // Assign MatSort to dataSource
+        this.dataSource.sort.active = 'reportDate';  // Sort by reportDate column
+        this.dataSource.sort.direction = 'desc';  // Ascending order
+
+        this.dataSource.paginator = this.paginator;
+        },
+        error: error => {
+          console.error('Error fetching maintenance calls:', error);
+        }
+      });
+    } else {
+      console.warn('shiftRptNo is null. Unable to fetch maintenance calls.');
+    }
+  }
+
+
+}

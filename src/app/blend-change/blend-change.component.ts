@@ -1,0 +1,795 @@
+import { Component, Inject, OnInit, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { MatTableDataSource } from '@angular/material/table';
+import { WindowsAuth } from '../windowsAuth.service';
+import { Observable, Subscription, catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { CoalShiftService } from '../CPCH_API/coal-shift.service';
+import { CoalBlendsService } from '../CPCH_API/coal-blends.service';
+import { CoalBlendsModel, EmplModel } from '../Models/CPCH_API.model';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router } from '@angular/router';
+import { StateService } from '../state.service';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { DatePipe } from '@angular/common';
+
+export interface BlendChange {
+  deliveredOn: string;
+  cokePlant: string;
+  previousBlend: BlendData;
+  newBlend: BlendData; 
+  comment: string;
+  operator: {emplNo: string, emplName: string};
+  // changeNo: number;
+}
+
+export interface BlendData
+  {
+    blendId: number,
+    coalAName: string,
+    coalAPct: number,
+    coalBName: string,
+    coalBPct: number,
+    coalCName: string,
+    coalCPct: number,
+    coalDName: string,
+    coalDPct: number
+  }
+
+// export interface BlendData
+//   {
+//     blendId: number,
+//     coalA: [name: string, percent: number],
+//     coalB: [name: string, percent: number],
+//     coalC: [name: string, percent: number],
+//     coalD: [name: string, percent: number],
+
+//   }
+
+
+
+// const BLEND_CHANGE_DATA: BlendChange[] = [
+//   {
+//     deliveredOn: new Date('2023-10-19T15:33'),
+//     cokePlant: '2 or 3',
+//     previousBlend: ['Coal A: 50%', 'Coal B: 60%', 'Coal C: 70%', 'Coal D: 80%'],
+//     newBlend: ['Coal A: 50%', 'Coal B: 60%', 'Coal C: 70%', 'Coal D: 80%'],
+//     comment: 'Removed Wentz, replaced with Logan',
+//     operator: 'Doe, John',
+//     // changeNo: 43104
+//   },
+//   {
+//     deliveredOn: new Date('2023-08-19T15:33'),
+//     cokePlant: '2 or 3',
+//     previousBlend: ['Coal A: 55%', 'Coal B: 65%', 'Coal C: 75%', 'Coal D: 85%'],
+//     newBlend: ['Coal A: 55%', 'Coal B: 65%', 'Coal C: 75%', 'Coal D: 85%'],
+//     comment: '',
+//     operator: 'Doe, John',
+//     // changeNo: 43103
+//   }
+// ];
+
+@Component({
+  selector: 'app-blend-change',
+  templateUrl: './blend-change.component.html',
+  styleUrls: ['./blend-change.component.css'],
+  providers: [DatePipe]
+})
+export class BlendChangeComponent implements OnInit {
+  operation_hide = true;
+  displayedColumns: string[] = ['deliveredOn', 'cokePlant', 'previousBlend', 'newBlend', 'comment', 'operator', 'action'];
+  // dataSource = new MatTableDataSource<BlendChange>(BLEND_CHANGE_DATA);
+  // dataSource: BlendChange[] = []
+  dataSource = new MatTableDataSource<BlendChange>([]);
+
+  shiftRptNo : number | null = null;
+  private subscription!: Subscription;
+  coalTypes: string[] = [];
+
+  newBlend = {
+    previous_blend_id: 0,
+    coke_plant_no: 0,
+    coal_a_pct: 0,
+    coal_b_pct: 0,
+    coal_c_pct: 0,
+    coal_d_pct: 0,
+    coal_a_name: '',
+    coal_b_name: '',
+    coal_c_name: '',
+    coal_d_name: '',
+    comnt: '',
+    change_edt: '',
+    change_usr_cd: '',
+  };
+
+  //   coalTypes = [
+  //   '2023 Logan County B',
+  //   '2022 Carmen',
+  //   '2024 Leer HV\'A\'',
+  //   '2024 Affinity LV',
+  //   '2022 Affinity',
+  //   '2022 Wentz HV\'C\'',
+  //   '2023 Wentz HV\'C\'',
+  //   '2024 Clintwood HV\'A\'',
+  //   '2023 Teck',
+  //   '2024 Affinity',
+  //   '2021 Coal Bank 30',
+  //   '2024 Teck MV',
+  //   '2023 Itmann',
+  //   '2023 Affinity',
+  //   '2024 Logan County B',
+  //   '2022 Teck',
+  //   '2022 Leer HV \'A\'',
+  //   '2022 Logan County B',
+  //   '2021 Leer',
+  //   '2021 Carmen',
+  //   '2023 Leer',
+  //   '2023 Teck MV',
+  //   'Affinity LV 24',
+  //   'Leer HV \'A\' 24',
+  //   'Teck MV 23',
+  //   'Logan County HV \'B\' 24'
+  // ]
+
+
+
+  constructor(private windowsAuth: WindowsAuth,
+    private coalShiftService: CoalShiftService,
+    private coalBlendsService: CoalBlendsService,
+    private dialog: MatDialog,
+    private snackBar: MatSnackBar) {}
+
+ngOnInit(): void {
+    this.subscription = this.windowsAuth.operationHide$.subscribe({
+      next: value => {
+        this.operation_hide = value;
+      },
+      error: err => {
+        console.error('Error occurred while subscribing to operationHide$: ', err);
+      }
+    });
+    this.getBlendChanges();
+    this.getCoalTypes();
+
+    // this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
+    //   this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
+    //   console.log("Scrapper log shiftRptNo: ", this.shiftRptNo);
+    //   if (this.shiftRptNo) {
+    //     this.getBlendChanges();
+    //   }
+    // });
+
+  }
+
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+  }
+
+  formatDate(date: string): string {
+    let loadTimeDate = (new Date(date));
+    loadTimeDate.setHours(loadTimeDate.getHours() - 4);
+    return loadTimeDate.toISOString();
+  }
+
+  // addNewBlend(): void {
+  //   const newBlend: BlendChange = {
+  //     deliveredOn: new Date(),
+  //     cokePlant: '2',
+  //     previousBlend: ['Coal A: 50%', 'Coal B: 60%', 'Coal C: 70%', 'Coal D: 80%'],
+  //     newBlend: ['Coal A: 50%', 'Coal B: 60%', 'Coal C: 70%', 'Coal D: 80%'],
+  //     comment: '',
+  //     operator: 'New User',
+  //     // changeNo: this.dataSource.data.length + 43105
+  //   };
+  //   this.dataSource.data = [newBlend, ...this.dataSource.data];
+  // }
+
+  // openAddBlendDialog(): void {
+  //   const dialogRef = this.dialog.open(AddBlendDialog, {
+  //     width: '600px', // Set the desired width of the dialog
+  //     data: {
+  //       currentuser: 'rdennis', // Pass the current user or other data you need
+  //       coalTypes: this.coalTypes // Pass the coal types
+  //     }
+  //   });
+
+  //   dialogRef.afterClosed().subscribe(result => {
+  //     if (result) {
+  //       console.log('Dialog result:', result);
+  //       // You can handle the result here, like adding the new blend to the dataSource
+  //     }
+  //   });
+  // }
+
+
+
+  getCoalTypes(){
+    this.coalBlendsService.getCoalNames().subscribe({
+      next: (names: string[]) => {
+        this.coalTypes = names;
+        console.log('Coal Types:', this.coalTypes);
+      },
+      error: (err) => {
+        console.error('Error fetching coal names:', err);
+      }
+    });
+  }
+
+  formatPercentage(value: string): string {
+    // Extract the number part from the string (`xx%`)
+    const num = parseInt(value.replace(/[^\d]/g, ''), 10);
+    return isNaN(num) ? '' : num.toString();
+  }
+
+  // updatePercentage(event: any, index: number): void {
+  //   const newValue = event.target.value + '%'; // Append % to ensure it remains in the input
+  //   this.dataSource.data[index].newBlend[index] = 'Coal ' + this.getCoalLetter(index) + ': ' + newValue;
+  // }
+
+  getCoalLetter(index: number): string {
+    return String.fromCharCode(65 + index); // A, B, C, ... for Coal A, Coal B, Coal C, ...
+  }
+
+  // addCoal(element: BlendChange, arrayType: 'previousBlend' | 'newBlend'): void {
+  //   const nextCoalLetter = String.fromCharCode(65 + element[arrayType].length); // Calculate next Coal letter
+  //   const newCoal = `Coal ${nextCoalLetter}: xx%`;
+  //   element[arrayType].push(newCoal);
+  // }
+
+  // getEmployees(emplNo: string): Observable<string> {
+  //   console.log('emplNo:', emplNo);
+  
+  //   return this.coalShiftService.getEmployeeData(+emplNo).pipe(
+  //     map((data: EmplModel) => {
+  //       console.log('Empl data:', data);
+  //       console.log('data.NOVL_IDENT_NAME:', data.NOVL_IDENT_NAME);
+  //       return data.NOVL_IDENT_NAME || ''; // Return the employee full name or an empty string if not available
+  //     }),
+  //     catchError((error) => {
+  //       console.error('Error fetching employee data:', error);
+  //       return of(emplNo); // Return the original emplNo in case of an error
+  //     })
+  //   );
+  // }
+
+  saveLog(element: BlendChange) {
+        this.coalBlendsService.updateBlend(element.newBlend.blendId, element.previousBlend.blendId, +element.cokePlant, element.newBlend.coalAPct, element.newBlend.coalBPct, element.newBlend.coalCPct, element.newBlend.coalDPct, element.newBlend.coalAName, element.newBlend.coalBName, element.newBlend.coalCName, element.newBlend.coalDName, element.comment, this.formatDate(element.deliveredOn), element.operator.emplNo).subscribe(
+        response => {
+          console.log(response);
+          if (response) {
+            this.dataSource.data = [element, ...this.dataSource.data];
+            this.snackBar.open('Log saved successfully!', 'Close', {
+              duration: 2000,
+              verticalPosition: 'bottom',
+              horizontalPosition: 'center',
+            });
+          } else {
+            console.error('Failed to save data');
+            this.snackBar.open('Failed to save log.', 'Close', {
+              duration: 2000,
+              verticalPosition: 'bottom',
+              horizontalPosition: 'center',
+            });
+          }
+        },
+        error => {
+          console.error('Error saving data:', error);
+          this.snackBar.open('Error occurred while saving log.', 'Close', {
+            duration: 2000,
+            verticalPosition: 'bottom',
+            horizontalPosition: 'center',
+          });
+        }
+      );
+    // Implement logic to save the log
+    console.log('Saving log:', element);
+    this.getBlendChanges();
+  }
+
+
+  addNewBlend(){
+    
+  }
+
+
+
+
+
+  private updateOpName(emplNo: number, blendLog: BlendChange): void {
+    this.coalShiftService.getEmployeeData(emplNo).subscribe({
+      next: (employee: EmplModel) => {
+        blendLog.operator.emplName = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
+        console.log(`emplname:${blendLog.operator.emplName} and emplno:${blendLog.operator.emplNo}`);
+        // this.updatePagedData(); // Call updatePagedData after the operator is updated
+      },
+      error: error => {
+        console.error(`Error fetching employee data for EMPL_NO ${emplNo}:`, error);
+      }
+    });
+  }
+
+  getBlendChanges(): void {
+    console.log('getting BlendChanges')
+    // if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
+      this.coalBlendsService.getBlends().subscribe({
+        next: (data: CoalBlendsModel[]) => {
+          console.log('Blend changes data: ', data);
+          // Map the API response to BlendChange
+          const blendChanges: BlendChange[] = data.map(item => ({
+            deliveredOn: item.CHANGE_EDT, // Convert to Date if necessary
+            cokePlant: item.COKE_PLANT_NO.toString(), // Convert to string if necessary
+            previousBlend: this.mapBlend(+item.PREVIOUS_BLEND_ID, data),
+            newBlend: this.mapBlend(+item.BLEND_ID, data),
+            comment: item.COMNT,
+            operator: {emplNo: item.CHANGE_USR_CD || '', emplName: ''}
+          }));
+          this.dataSource.data = blendChanges;
+
+          this.dataSource.data.forEach(blendLog => {
+            this.updateOpName(blendLog.operator.emplNo as unknown as number, blendLog); // Assuming operator is initially an employee number
+          });
+        },
+        error: error => {
+          console.error('Error fetching blend changes:', error);
+        },
+        complete: () => {
+          console.log('Fetch blend changes completed');
+        }
+      });
+    // } else {
+    //   console.warn('shiftRptNo is null. Unable to fetch Blend Change.');
+    // }
+  }
+
+  // getBlendChanges(): void {
+  //   this.coalBlendsService.getBlends().pipe(
+  //     switchMap(data => {
+  //       // Map employee requests
+  //       const employeeRequests = data.map(item => this.getEmployees(item.CHANGE_USR_CD));
+  
+  //       // Wait for all employee requests to complete
+  //       return forkJoin(employeeRequests).pipe(
+  //         map(employeeNames => {
+  //           // Map the API response to BlendChange
+  //           return data.map((item, index) => ({
+  //             deliveredOn: new Date(item.CHANGE_EDT), // Convert to Date if necessary
+  //             cokePlant: item.COKE_PLANT_NO.toString(), // Convert to string if necessary
+  //             previousBlend: this.mapBlend(+item.PREVIOUS_BLEND_ID, data),
+  //             newBlend: this.mapBlend(+item.BLEND_ID, data),
+  //             comment: item.COMNT,
+  //             operator: employeeNames[index] || ''
+  //           }));
+  //         })
+  //       );
+  //     })
+  //   ).subscribe({
+  //     next: (blendChanges: BlendChange[]) => {
+  //       this.dataSource.data = blendChanges;
+  //     },
+  //     error: error => {
+  //       console.error('Error fetching blend changes:', error);
+  //     },
+  //     complete: () => {
+  //       console.log('Fetch blend changes completed');
+  //     }
+  //   });
+  // }
+
+
+  mapBlend(blendId: number, data: CoalBlendsModel[]): BlendData {
+    const blend = data.find(item => +item.BLEND_ID === blendId);
+
+    // if (!blend) {
+    //   return {
+    //     blendId: 0,
+    //     coalA: [name: '', percent: 0],
+    //     coalB: [name: '', percent: 0],
+    //     coalC: [name: '', percent: 0],
+    //     coalD: [name: '', percent: 0],
+    //   };
+    // }
+
+    
+    // return {
+    //   blendId,
+    //   coalAName: blend.COAL_A_NAME,
+    //   coalAPct: +blend.COAL_A_PCT,
+    //   coalBName: blend.COAL_B_NAME,
+    //   coalBPct: +blend.COAL_B_PCT,
+    //   coalCName: blend.COAL_C_NAME,
+    //   coalCPct: +blend.COAL_C_PCT,
+    //   coalDName: blend.COAL_D_NAME,
+    //   coalDPct: +blend.COAL_D_PCT
+    // };
+
+
+    if (!blend) {
+      return {
+        blendId,
+        coalAName: '',
+        coalAPct: 0,
+        coalBName: '',
+        coalBPct: 0,
+        coalCName: '',
+        coalCPct: 0,
+        coalDName: '',
+        coalDPct: 0
+      };
+    }
+
+    
+    return {
+      blendId,
+      coalAName: blend.COAL_A_NAME,
+      coalAPct: +blend.COAL_A_PCT,
+      coalBName: blend.COAL_B_NAME,
+      coalBPct: +blend.COAL_B_PCT,
+      coalCName: blend.COAL_C_NAME,
+      coalCPct: +blend.COAL_C_PCT,
+      coalDName: blend.COAL_D_NAME,
+      coalDPct: +blend.COAL_D_PCT
+    };
+  }
+
+  onDateChange(event: any, changeValue: any) {
+    console.log(event.value);
+    const date = new Date(event.value).toLocaleString('en-CA', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    }).replace(/,/, ' ').replace(/:/g, ':').replace(/\//g, '-');
+    console.log('formattedLoadTime: ', date);
+    changeValue = date;
+  }
+
+  openAddLogDialog(dialogTemplate: TemplateRef<any>): void {
+    this.dialog.open(dialogTemplate);
+  }
+
+
+  addLog(): void {
+    // Call the service method and pass the blend data
+    this.coalBlendsService
+      .addBlend(
+        this.newBlend.previous_blend_id,
+        this.newBlend.coke_plant_no,
+        this.newBlend.coal_a_pct,
+        this.newBlend.coal_b_pct,
+        this.newBlend.coal_c_pct,
+        this.newBlend.coal_d_pct,
+        this.newBlend.coal_a_name,
+        this.newBlend.coal_b_name,
+        this.newBlend.coal_c_name,
+        this.newBlend.coal_d_name,
+        this.newBlend.comnt,
+        this.formatDate(this.newBlend.change_edt),
+        this.newBlend.change_usr_cd
+      )
+      .subscribe(
+        {
+        next: (result: boolean) => {
+          if (result) {
+            console.log(`Data saved successfully with ID: ${result}`);
+            this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
+              duration: 3000, // Duration in milliseconds
+              verticalPosition: 'top', // Position of the snackbar
+              horizontalPosition: 'center', // Position of the snackbar
+              panelClass: ['success-snackbar'], // Optional: Custom CSS class
+            });
+            this.dialog.closeAll();
+            this.getBlendChanges();
+            // this.closeDialog(); // Optionally close the dialog after saving
+            // this.getBlendChanges();
+          } else {
+            console.error('Failed to save data: unexpected result', result);
+            this.snackBar.open('Failed to save data', 'Close', {
+              duration: 3000, // Duration in milliseconds
+              verticalPosition: 'top', // Position of the snackbar
+              horizontalPosition: 'center', // Position of the snackbar
+              panelClass: ['error-snackbar'], // Optional: Custom CSS class
+            });
+          }
+        },
+        error: (error) => {
+          console.error('Error while saving data:', error);
+          this.snackBar.open('Error while saving data', 'Close', {
+            duration: 3000, // Duration in milliseconds
+            verticalPosition: 'top', // Position of the snackbar
+            horizontalPosition: 'center', // Position of the snackbar
+            panelClass: ['error-snackbar'], // Optional: Custom CSS class
+          });
+        },
+      });
+  }
+
+  // addNewLog(): void {
+  //   console.log(this.newLog);
+  //   if (this.shiftRptNo !== null) {
+  //     this.coalScraprLogService.addScraprLog(this.shiftRptNo, +this.newLog.coal.COAL_TYPE_CD, this.formatDate(this.newLog.loadTime), this.newLog.equip.COAL_EQUIP_CD, 'rdennis').subscribe(
+  //       response => {
+  //         if (response) {
+  //           this.dataSource = [this.newLog, ...this.dataSource];
+  //           this.snackBar.open('Log saved successfully!', 'Close', {
+  //             duration: 2000,
+  //             verticalPosition: 'bottom',
+  //             horizontalPosition: 'center',
+  //           });
+  //         } else {
+  //           console.error('Failed to save data');
+  //           this.snackBar.open('Failed to save log.', 'Close', {
+  //             duration: 2000,
+  //             verticalPosition: 'bottom',
+  //             horizontalPosition: 'center',
+  //           });
+  //         }
+  //       },
+  //       error => {
+  //         console.error('Error saving data:', error);
+  //         this.snackBar.open('Error occurred while saving log.', 'Close', {
+  //           duration: 2000,
+  //           verticalPosition: 'bottom',
+  //           horizontalPosition: 'center',
+  //         });
+  //       }
+  //     );
+  //   }
+
+
+
+
+
+}
+
+
+
+/*****************************************************************************
+ *
+ *     Add Blend Dialog box component
+ *
+ *****************************************************************************/
+
+// @Component({
+//   selector: 'add-blend-dialog',
+//   templateUrl: './add-blend-dialog.html',
+//   styleUrls: ['./blend-change.component.css'],
+//   encapsulation: ViewEncapsulation.None,
+//   providers: [BlendChangeComponent],
+// })
+// export class AddBlendDialog {
+//   currentuser = 'rdennis';
+
+//   newBlend = {
+//     previous_blend_id: 0,
+//     coke_plant_no: 0,
+//     coal_a_pct: 0,
+//     coal_b_pct: 0,
+//     coal_c_pct: 0,
+//     coal_d_pct: 0,
+//     coal_a_name: '',
+//     coal_b_name: '',
+//     coal_c_name: '',
+//     coal_d_name: '',
+//     comnt: '',
+//     change_edt: '',
+//     change_usr_cd: '',
+//   };
+
+//   coalTypes: string[];
+
+//   constructor(
+//     public dialogRef: MatDialogRef<AddBlendDialog>,
+//     private coalBlendsService: CoalBlendsService,
+//     private blendChangesComponent: BlendChangeComponent,
+//     private snackBar: MatSnackBar,
+//     private router: Router,
+//     private stateService: StateService,
+//     @Inject(MAT_DIALOG_DATA) public data: any
+//   ) {
+//     this.newBlend.change_usr_cd = data.currentuser; // Use the operator passed from the main component
+//     this.coalTypes = data.coalTypes; // Coal types passed from the main component
+//   }
+
+//   saveDialog(): void {
+//     // Call the service method and pass the blend data
+//     this.coalBlendsService
+//       .addBlend(
+//         this.newBlend.previous_blend_id,
+//         this.newBlend.coke_plant_no,
+//         this.newBlend.coal_a_pct,
+//         this.newBlend.coal_b_pct,
+//         this.newBlend.coal_c_pct,
+//         this.newBlend.coal_d_pct,
+//         this.newBlend.coal_a_name,
+//         this.newBlend.coal_b_name,
+//         this.newBlend.coal_c_name,
+//         this.newBlend.coal_d_name,
+//         this.newBlend.comnt,
+//         this.blendChangesComponent.formatDate(this.newBlend.change_edt),
+//         this.newBlend.change_usr_cd
+//       )
+//       .subscribe({
+//         next: (result: boolean) => {
+//           if (result) {
+//             console.log(`Data saved successfully with ID: ${result}`);
+//             this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
+//               duration: 3000, // Duration in milliseconds
+//               verticalPosition: 'top', // Position of the snackbar
+//               horizontalPosition: 'center', // Position of the snackbar
+//               panelClass: ['success-snackbar'], // Optional: Custom CSS class
+//             });
+//             this.closeDialog(); // Optionally close the dialog after saving
+//             this.blendChangesComponent.getBlendChanges();
+//             this.router.navigate(['/main']);
+//             this.router.navigate(['/blend-change']);
+//           } else {
+//             console.error('Failed to save data: unexpected result', result);
+//             this.snackBar.open('Failed to save data', 'Close', {
+//               duration: 3000, // Duration in milliseconds
+//               verticalPosition: 'top', // Position of the snackbar
+//               horizontalPosition: 'center', // Position of the snackbar
+//               panelClass: ['error-snackbar'], // Optional: Custom CSS class
+//             });
+//           }
+//         },
+//         error: (error) => {
+//           console.error('Error while saving data:', error);
+//           this.snackBar.open('Error while saving data', 'Close', {
+//             duration: 3000, // Duration in milliseconds
+//             verticalPosition: 'top', // Position of the snackbar
+//             horizontalPosition: 'center', // Position of the snackbar
+//             panelClass: ['error-snackbar'], // Optional: Custom CSS class
+//           });
+//         },
+//       });
+//   }
+
+//   closeDialog(): void {
+//     this.dialogRef.close();
+//   }
+
+
+//   // onDateChange(event: any, changeValue: any) {
+//   //   console.log(event.value);
+//   //   const date = new Date(event.value).toLocaleString('en-CA', {
+//   //     year: 'numeric',
+//   //     month: '2-digit',
+//   //     day: '2-digit',
+//   //     hour: '2-digit',
+//   //     minute: '2-digit',
+//   //     second: '2-digit',
+//   //     hour12: false
+//   //   }).replace(/,/, ' ').replace(/:/g, ':').replace(/\//g, '-');
+//   //   console.log('formattedLoadTime: ', date);
+//   //   changeValue = date;
+//   // }
+
+//     // crew!: string;
+//     // empl1No!: string;
+//     // empl2No!: string;
+//     // opEmplNo!: string;
+//     // rptDate!: string;
+//     // shiftCd!: string;
+
+//     // constructor(
+//     //   @Inject(MAT_DIALOG_DATA) public data: BlendData,
+//     //    private dialogRef: MatDialogRef<AddBlendDialog>,
+//     //    private coalShiftService: CoalShiftService,
+//     //    private blendChangesComponent: BlendChangeComponent,
+//     //    private snackBar: MatSnackBar,
+//     //    private router: Router,
+//     //    private stateService: StateService,
+
+//     //    ) {}
+
+       
+  
+//     // onDateChange(event: any) {
+//     //   console.log(event);
+//     //   this.rptDate = new Date(event).toLocaleString('en-CA', {
+//     //     year: 'numeric',
+//     //     month: '2-digit',
+//     //     day: '2-digit',
+//     //     hour: '2-digit',
+//     //     minute: '2-digit',
+//     //     second: '2-digit',
+//     //     hour12: false
+//     //   }).replace(/,/, ' ').replace(/:/g, ':').replace(/\//g, '-');
+//     //   console.log('formattedLoadTime: ', this.rptDate);
+//     // }
+    
+
+//     // onDateChange(event: any) {
+//     //   if (event && event.value) {
+//     //     // Assuming event.value is a Date object
+//     //     const date = new Date(event.value);
+        
+//     //     // Check if date is valid
+//     //     if (isNaN(date.getTime())) {
+//     //       console.error('Invalid date format:', event);
+//     //       return;
+//     //     }
+    
+//     //     // Format the date to 'YYYY-MM-DD HH:mm:ss'
+//     //     this.rptDate = date.toLocaleString('en-CA', {
+//     //       year: 'numeric',
+//     //       month: '2-digit',
+//     //       day: '2-digit',
+//     //       hour: '2-digit',
+//     //       minute: '2-digit',
+//     //       second: '2-digit',
+//     //       hour12: false
+//     //     }).replace(/,/, ' ').replace(/:/g, ':').replace(/\//g, '-');
+    
+//     //     console.log('Formatted report date:', this.rptDate);
+//     //   } else {
+//     //     console.error('Invalid date format:', event);
+//     //   }
+//     // }
+
+//     // onDateChange(event: any) {
+//     //   const date = new Date(event.value).toLocaleString('en-CA', {
+//     //     year: 'numeric',
+//     //     month: '2-digit',
+//     //     day: '2-digit',
+//     //     hour: '2-digit',
+//     //     minute: '2-digit',
+//     //     second: '2-digit',
+//     //     hour12: false
+//     //   }).replace(/,/, ' ').replace(/:/g, ':').replace(/\//g, '-');
+//     //   console.log('formattedLoadTime: ', date);
+//     //   this.newBlend.change_edt = date;
+//     // }
+
+
+
+    
+
+
+//     // closeDialog(): void {
+//     //   this.dialogRef.close();
+//     // }
+  
+//     // saveDialog(): void {
+//     //   console.log(this.rptDate);
+//     //   this.coalShiftService.saveData(this.rptDate, this.shiftCd, this.crew, this.empl1No, this.empl2No, this.opEmplNo).subscribe({
+//     //     next: (result: number) => {
+//     //       if (result) {
+//     //         console.log(`Data saved successfully with ID: ${result}`);
+//     //         this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
+//     //           duration: 3000, // Duration in milliseconds
+//     //           verticalPosition: 'top', // Position of the snackbar
+//     //           horizontalPosition: 'center', // Position of the snackbar
+//     //           panelClass: ['success-snackbar'] // Optional: Custom CSS class
+//     //         });
+//     //         this.closeDialog(); // Optionally close the dialog after saving
+//     //         this.stateService.setIsView(false); // Set isView to false when "Edit" button is clicked
+//     //         this.coalShiftService.setSelectedShiftRptNo(result);
+//     //         this.shiftsComponent.selectedShift();
+//     //         this.router.navigate(['/main']);
+
+//     //       } else {
+//     //         console.error('Failed to save data: unexpected result', result);
+//     //         this.snackBar.open('Failed to save data', 'Close', {
+//     //           duration: 3000, // Duration in milliseconds
+//     //           verticalPosition: 'top', // Position of the snackbar
+//     //           horizontalPosition: 'center', // Position of the snackbar
+//     //           panelClass: ['error-snackbar'] // Optional: Custom CSS class
+//     //         });
+//     //       }
+//     //     },
+//     //     error: (error) => {
+//     //       console.error('Error while saving data:', error);
+//     //       this.snackBar.open('Error while saving data', 'Close', {
+//     //         duration: 3000, // Duration in milliseconds
+//     //         verticalPosition: 'top', // Position of the snackbar
+//     //         horizontalPosition: 'center', // Position of the snackbar
+//     //         panelClass: ['error-snackbar'] // Optional: Custom CSS class
+//     //       });
+//     //     },
+//     //   });
+//     // }
+// }

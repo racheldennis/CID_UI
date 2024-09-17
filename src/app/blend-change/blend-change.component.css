@@ -1,0 +1,67 @@
+.mainContainer{
+    
+    margin-top: 20px;
+    width:100%;
+    text-align:center;
+    border-bottom: 1px solid rgba(0, 0, 0, .12);
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    box-shadow: 0 3px 1px -2px rgba(0, 0, 0, .2), 0 2px 2px 0 rgba(0, 0, 0, .14), 0 1px 5px 0 rgba(0, 0, 0, .14);
+
+    border-top: 1px solid rgba(0, 0, 0, .12);
+
+}
+
+table {
+  width: 100%;
+  /* table-layout: fixed; */
+}
+.add-blend-button {
+    margin: 10px; /* Optional: Add some margin to separate it from the table */
+}
+
+::ng-deep .mat-datepicker-content {
+    box-shadow: 0 2px 4px -1px #0003, 0 4px 5px #00000024, 0 1px 10px #0000001f;
+    background-color: #fff; 
+     color: #000000de;
+  }
+  
+  ::ng-deep .mat-calendar-body-selected {
+    /* background-color: #007f51;
+    color: #fff; */
+  }
+  
+  ::ng-deep .mat-calendar-body-cell-content {
+    border: none !important;
+  }
+
+/* blend-change.component.css */
+.blend-container {
+  display: flex; align-items: center; 
+  /* margin-left: 10px; */
+  gap: 10px;
+}
+
+.blend-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px; /* Adjust the value as needed for the desired spacing between boxes */
+  align-items: stretch; /* Ensure all sections have the same height */
+}
+
+.form-field {
+  flex: 1; 
+  /* display: flex; */
+  display: grid;
+  flex-direction: column; 
+  justify-content: stretch;
+ 
+}
+
+.comment-field textarea {
+  width: 100%;  /* Ensures the textarea takes up the full width of the column */
+  min-height: 50px;  /* Sets a minimum height for the textarea */
+  resize: vertical;  /* Allows the user to resize the textarea vertically */
+}

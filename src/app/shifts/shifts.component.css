@@ -1,0 +1,66 @@
+.mainContainer{
+    
+    margin-top: 50px;
+    width:100%;
+    text-align:center;
+    border-bottom: 1px solid rgba(0, 0, 0, .12);
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    box-shadow: 0 3px 1px -2px rgba(0, 0, 0, .2), 0 2px 2px 0 rgba(0, 0, 0, .14), 0 1px 5px 0 rgba(0, 0, 0, .14);
+
+    border-top: 1px solid rgba(0, 0, 0, .12);
+
+    /* table {
+      width: 100%;
+      table-layout: fixed;
+    
+    } */
+    
+}
+
+
+
+.button-container {
+    display: flex;
+    align-items: center;
+  }
+
+.highlighted-row {
+  background-color: #e8eaf6  ; /* Light blue background color */
+}
+  
+/*   
+  .button-container button {
+    margin-right: 8px;
+  }
+  
+  .button-container button:last-child {
+    margin-right: 0;
+  } */
+
+
+  ::ng-deep .mat-datepicker-content {
+    box-shadow: 0 2px 4px -1px #0003, 0 4px 5px #00000024, 0 1px 10px #0000001f;
+    background-color: #fff; 
+     color: #000000de;
+  }
+  
+  ::ng-deep .mat-calendar-body-selected {
+    /* background-color: #007f51;
+    color: #fff; */
+  }
+  
+  ::ng-deep .mat-calendar-body-cell-content {
+    border: none !important;
+  }
+
+  /* Add to your component's CSS or global styles */
+.success-snackbar {
+  background-color: #4caf50; /* Green color for success */
+}
+
+.error-snackbar {
+  background-color: #f44336; /* Red color for error */
+}

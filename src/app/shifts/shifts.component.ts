@@ -1,0 +1,546 @@
+import { Component, Inject, OnInit, OnDestroy, ViewChild, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { AuthServiceService } from '../auth-service.service';
+import { WindowsAuth } from '../windowsAuth.service';
+import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
+import { Router } from '@angular/router';
+import { StateService } from '../state.service';
+import { ShiftCommentsService } from '../CID_API/shift-comments.service';
+import { CoalHandlingModel } from '../Models/shift-comments.model';
+import { ShiftsDataService } from './shifts.service';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
+import { matSelectAnimations } from '@angular/material/select';
+import { CoalShiftService } from '../CPCH_API/coal-shift.service';
+import { CoalShiftModel, EmplModel } from '../Models/CPCH_API.model';
+import { MatTableDataSource } from '@angular/material/table';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms'; 
+import { HttpClient } from '@angular/common/http';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { TabService } from '../tab.service';
+
+
+export interface ShiftLog {
+  action: number;
+  shiftDate: string;
+  shift: string;
+  comment: string;
+  // deliveredOn: string;
+  operator: string;
+}
+
+
+@Component({
+  selector: 'app-shifts',
+  templateUrl: './shifts.component.html',
+  styleUrls: ['./shifts.component.css']  // Correct property name is styleUrls
+})
+export class ShiftsComponent implements OnInit, OnDestroy {
+[x: string]: any;
+  currentuser!: string;
+  shiftDialogHtml: string = '';
+  dialogData!: ShiftLog;
+  operation_hide = true;
+  displayedColumns: string[] = ['action', 'shiftDate', 'shift', 'comment', 'operator', 'delete'];
+  // shiftLogs = ELEMENT_DATA;
+  shiftLogs: ShiftLog[] = [];
+  pagedShiftLogs: ShiftLog[] = [];
+  // pagedShiftLogs = new MatTableDataSource<ShiftLog>([]);
+  startEst = ''; // Replace with actual start date if needed
+  endEst = ''; // Replace with actual end date if needed
+  today = new Date();
+  private subscription!: Subscription;
+  private viewsubscription!: Subscription;
+  highlightedAction: number | null = null;
+
+  @ViewChild('shiftDialogTemplate') shiftDialogTemplate!: TemplateRef<any>;
+  // @ViewChild('shiftDialogTemplate', { static: true }) shiftDialogTemplate!: TemplateRef<any>;
+  // @ViewChild('shiftDialog', { static: true }) shiftDialog!: TemplateRef<any>;
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  // @ViewChild(MatSort) sort!: MatSort;
+  pageSizeOptions: number[] = [];
+  pageSize: number = 10;
+  pageIndex: number = 0;
+  totalItems: number = 0;
+  employeeNames!: string[];
+  disableShiftButton: boolean = false;
+
+
+
+
+  constructor(private authService: AuthServiceService,
+    private windowsAuth: WindowsAuth,
+    private router: Router,
+    private stateService: StateService,
+    private shiftCommentsService: ShiftCommentsService,
+    private coalShiftService: CoalShiftService,
+    private shiftsDataService: ShiftsDataService,
+    private dialog: MatDialog,
+    private http: HttpClient,
+    private snackBar: MatSnackBar,
+    private tabService: TabService) { }
+
+  ngOnInit(): void {
+    // this['dataSource']['sort'] = this.sort;
+
+    // this.http.get('/shift-dialog.html', { responseType: 'text' }).subscribe(
+    //   (html) => {
+    //     this.shiftDialogHtml = html;
+    //     console.log('Dialog HTML loaded:', this.shiftDialogHtml); // Debugging line
+    //   },
+    //   (error) => {
+    //     console.error('Error loading dialog HTML:', error);
+    //   }
+    // );
+
+    this.subscription = this.windowsAuth.operationHide$.subscribe({
+      next: value => {
+        this.operation_hide = value;
+      },
+      error: err => {
+        console.error('Error occurred while subscribing to operationHide$: ', err);
+      }
+    });
+
+    // Subscribe to changes in isView$
+    this.viewsubscription = this.stateService.isView$.subscribe(isView => {
+      console.log('Is View Mode:', isView);
+      // Optionally, you can update local variables or perform other actions based on isView
+    });
+
+    // this.startEst = this.today.toISOString().split('T')[0];
+    this.tabService.setTabsEnabled(false);
+
+    this.getShiftComments();
+    this.selectedShift();
+    this.getCurrentUser();
+
+
+        // Fetch data only if it hasn't been loaded yet
+        // if (this.shiftsDataService.getShiftLogs().length === 0) {
+        //   this.fetchShiftLogs();
+        //   console.log("Shift logs: ", this.shiftLogs);
+        // } else {
+        //   this.shiftLogs = this.shiftsDataService.getShiftLogs();
+        //   this.selectedShift();
+        // }
+   
+  }
+
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+      
+    }
+
+    if (this.viewsubscription) {
+      this.subscription.unsubscribe();
+      
+    }
+  }
+
+  openShiftDialog(log?: ShiftLog): void {
+    const dialogRef = this.dialog.open(ShiftsDialog, {
+      width: '400px',
+      data: log || { action: 0, shiftDate: '', shift: '', comment: '', operator: this.currentuser }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.ngOnInit;
+        if (result.disableButton) {
+          this.disableShiftButton = true; // Disable the button if rowCount equals 2
+        }
+      }
+    });
+  }
+
+
+  // ngAfterViewInit() {
+  //   this.pagedShiftLogs.sort = this.sort;
+  // }
+
+  isWithin13Hours(shiftDate: string): boolean {
+    const currentDate = new Date();
+    const shiftDateObj = new Date(shiftDate);
+
+    // Calculate the difference in milliseconds
+    const differenceInMilliseconds = Math.abs(currentDate.getTime() - shiftDateObj.getTime());
+    const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60); // Convert milliseconds to hours
+
+    // Check if the difference is within 13 hours
+    return differenceInHours <= 13;
+  }
+
+  redirectToMainTab() {
+    this.router.navigate(['/main']);
+  }
+
+  onEditModeClick(log: ShiftLog) {
+    this.stateService.setIsView(false); // Set isView to false when "Edit" button is clicked
+    this.coalShiftService.setSelectedShiftRptNo(log.action);
+    this.selectedShift();
+    this.router.navigate(['/main']);
+  }
+
+  onViewModeClick(log: ShiftLog) {
+    this.stateService.setIsView(true); // Update the state to true when "View" button is clicked
+    this.coalShiftService.setSelectedShiftRptNo(log.action);
+    this.selectedShift();
+    this.router.navigate(['/main']);
+  }
+
+  selectedShift(): void{
+    this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
+      this.highlightedAction = shiftRptNo;
+      console.log("highlightedAction: ", this.highlightedAction);
+    });
+
+      // Enable tabs if highlightedAction is not null
+      this.tabService.setTabsEnabled(this.highlightedAction !== null);
+
+  }
+
+  disableAddShift(): void {
+    const today = new Date().toISOString().split('T')[0]; // Format the current date as 'YYYY-MM-DD'
+    this.coalShiftService.getTodayCoalShiftData(today).subscribe(
+      (data: CoalShiftModel[]) => {
+        const rowCount = data.length;  // Count the number of rows
+        this.disableShiftButton = rowCount === 2; // Disable the button if two shifts already exist
+      },
+      error => {
+        console.error('Error fetching coal shift data:', error);
+      }
+    );
+  }
+
+  getCurrentUser(): void {
+    this.windowsAuth.getUserName().subscribe(
+      (userData) => {
+        this.currentuser = userData[0].OS_User_Name;
+        console.log('Current user:', this.currentuser);
+      },
+      error => {
+        console.error('Error fetching current user:', error);
+      }
+    );
+  }
+        
+  private updateOpName(emplNo: number, shiftLog: ShiftLog): void {
+    this.coalShiftService.getEmployeeData(emplNo).subscribe({
+      next: (employee: EmplModel) => {
+        if (employee.NOVL_IDENT_NAME){
+          shiftLog.operator = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
+        }
+        else {
+          shiftLog.operator = emplNo.toString(); // Assuming 'name' is the property in EmplModel that you want to use for operator
+        }
+        this.updatePagedData(); // Call updatePagedData after the operator is updated
+      },
+      error: error => {
+        console.error(`Error fetching employee data for EMPL_NO ${emplNo}:`, error);
+      }
+    });
+  }
+
+  getShiftComments(): void {
+    // Call the service method to get data
+    this.coalShiftService.getXCoalShiftHeaders().subscribe({
+      next: (data: CoalShiftModel[]) => {
+        // Map retrieved data to ShiftLog interface properties
+        console.log('Shift data:', data);
+        this.shiftLogs = data.map(item => ({
+          action: +item.SHIFT_RPT_NO, // Assuming 'View' action for fetched data
+          shiftDate: item.RPT_DATE_EDT, // Format date as per requirement
+          shift: item.SHIFT_CD,
+          comment: this.processComment(item.SHIFT_COMNT),
+          // deliveredOn: item.GEN_EST.toLocaleString(), // Format date and time as per requirement
+          operator: item.OP_EMPL_NO
+        }));
+
+        this.disableAddShift();
+        this.updatePagedData();
+
+        this.shiftLogs.forEach(shiftLog => {
+          this.updateOpName(shiftLog.operator as unknown as number, shiftLog); // Assuming operator is initially an employee number
+        });
+      },
+      error: error => {
+        console.error('Error fetching shift comments:', error);
+      },
+      complete: () => {
+        console.log('Fetch shift comments completed');
+      }
+    });
+  }
+
+  deleteLog(element: ShiftLog) {
+    this.coalShiftService.deleteData(element.action)
+      .subscribe((success) => {
+        if (success) {
+          this.snackBar.open('Data deleted successfully', 'Close', {
+            duration: 2000,
+            horizontalPosition: 'center',
+            verticalPosition: 'bottom'
+          });
+          this.shiftLogs = this.shiftLogs.filter(data => data !== element);
+          this.getShiftComments();
+          this.disableAddShift();
+        } else {
+          this.snackBar.open('Failed to delete data', 'Close', {
+            duration: 2000,
+            horizontalPosition: 'center',
+            verticalPosition: 'bottom'
+          });
+        }
+      }, (error) => {
+        console.error('Error deleting data:', error);
+        this.snackBar.open('An error occurred while deleting data', 'Close', {
+          duration: 2000,
+          horizontalPosition: 'center',
+          verticalPosition: 'bottom'
+        });
+      });
+
+
+  
+  console.log('Deleting log:', element);
+}
+
+  processComment(comment: any): string {
+    // Check if comment is null, 'NULL', an object, or '[object Object]' and return an empty string
+    // console.log("comments value and type (processComment):", this.shiftLogs[comment], typeof(this.shiftLogs[comment]) );
+    // console.log("comment** value and type (processComment):", comment, typeof(comment) );
+
+
+    if (typeof(comment) == 'object') {
+      // console.log("comment** value and type (processComment):", comment, typeof(comment) );
+
+      return '';
+    }
+    return comment;
+  }
+
+  onPageChange(event: PageEvent) {
+    this.pageSize = event.pageSize;
+    this.pageIndex = event.pageIndex;
+    this.updatePagedData();
+  }
+
+  private updatePagedData() {
+    const startIndex = this.pageIndex * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    this.pagedShiftLogs = this.shiftLogs.slice(startIndex, endIndex);
+    this.totalItems = this.shiftLogs.length;
+
+    // Update pageSizeOptions based on totalItems
+    const numberOfOptions = Math.ceil(this.totalItems / 100); // Example: Change 100 to your desired increment
+    this.pageSizeOptions = [5, 10].concat(Array.from({ length: numberOfOptions }, (_, i) => (i + 1) * 100));
+  }
+
+  // private updatePagedData() {
+  //   // Update the data in MatTableDataSource
+  //   this.pagedShiftLogs.data = this.shiftLogs.slice(this.pageIndex * this.pageSize, (this.pageIndex + 1) * this.pageSize);
+  //   this.totalItems = this.shiftLogs.length;
+  
+  //   // Update pageSizeOptions based on totalItems
+  //   const numberOfOptions = Math.ceil(this.totalItems / 100); // Example: Change 100 to your desired increment
+  //   this.pageSizeOptions = [5, 10].concat(Array.from({ length: numberOfOptions }, (_, i) => (i + 1) * 100));
+    
+  //   // Set paginator
+  //   if (this.paginator) {
+  //     this.paginator.pageIndex = this.pageIndex;
+  //     this.paginator.pageSize = this.pageSize;
+  //     this.paginator.length = this.totalItems;
+  //   }
+  // }
+
+
+}
+
+/*****************************************************************************
+ * 
+ *     Shifts Dialog box component
+ *      
+  *****************************************************************************/
+
+@Component({
+  selector: 'shifts-dialog',
+  templateUrl: './shifts-dialog.html',
+  styleUrls: ['./shifts.component.css'],
+  encapsulation: ViewEncapsulation.None,
+  providers: [ShiftsComponent]
+})
+  export class ShiftsDialog {
+    crew!: string;
+    empl2No!: {emplNo: string, emplName: string};
+    empl3No!: {emplNo: string, emplName: string};
+    opEmplNo!: {emplNo: string, emplName: string};
+    rptDate!: string;
+    shiftCd!: string;
+    employeeNames!: { emplNo: string, emplName: string }[];
+    todayShiftData!: CoalShiftModel[];
+    rowCount!: number;
+    simplifiedCoalShiftData!: { SHIFT_CD: string,
+      RPT_DATE_EDT: string,
+      SHIFT_RPT_NO: string}[];
+    usedShiftCd!: string;
+    private subscription!: Subscription;
+
+    constructor(
+      @Inject(MAT_DIALOG_DATA) public data: ShiftLog,
+       private dialogRef: MatDialogRef<ShiftsDialog>,
+       private coalShiftService: CoalShiftService,
+       private shiftsComponent: ShiftsComponent,
+       private snackBar: MatSnackBar,
+       private router: Router,
+       private stateService: StateService,
+       private windowsAuth: WindowsAuth,
+       private tabService: TabService
+
+       ) {}
+
+       
+       ngOnInit(): void {
+
+        this.getEmployeeData();
+        this.getCoalShiftDataForToday();
+    
+
+       
+      }
+  
+
+
+    getEmployeeData() {
+      this.coalShiftService.getEmployees().subscribe({
+        next: (data: EmplModel[]) => {
+          console.log('Employee data:', data);
+          // Mapping the data array to employeeNames with only emplNo and emplName
+          this.employeeNames = data.map(employee => ({
+            emplNo: employee.EMPL_NO,
+            emplName: employee.NOVL_IDENT_NAME
+          }));
+          console.log('Employee Names:', this.employeeNames);
+        },
+        error: (err) => {
+          console.error('Error fetching Employee names:', err);
+        }
+      });
+    }
+
+    getCoalShiftDataForToday(): void {
+      const today = new Date().toISOString().split('T')[0]; // Format the current date as 'YYYY-MM-DD'
+      this.coalShiftService.getTodayCoalShiftData(today).subscribe(
+        (data: CoalShiftModel[]) => {
+          this.todayShiftData = data;  // Store the data
+          this.simplifiedCoalShiftData = data.map((shift: CoalShiftModel) => ({
+            SHIFT_CD: shift.SHIFT_CD,
+            RPT_DATE_EDT: shift.RPT_DATE_EDT,
+            SHIFT_RPT_NO: shift.SHIFT_RPT_NO
+          }));
+          this.rowCount = data.length;  // Count the number of rows
+          console.log(`Number of rows returned: ${this.rowCount}`);
+          if (this.rowCount == 1){
+            this.usedShiftCd = this.simplifiedCoalShiftData[0].SHIFT_CD;
+            console.log('usedShiftCd', this.usedShiftCd);
+          }
+          // if (this.rowCount == 0){
+          //   this.snackBar.open('Exceeded number of shift reports for today', 'Close', {
+          //     duration: 3000,
+          //     verticalPosition: 'top',
+          //     horizontalPosition: 'center',
+          //     panelClass: ['error-snackbar']
+          //   });
+          //   this.dialogRef.close({ disableButton: true });
+          // }
+        },
+        error => {
+          console.error('Error fetching coal shift data:', error);
+        }
+      );
+    }
+    
+
+    onDateChange(event: any) {
+      console.log(event.value);
+      const date = new Date(event.value).toLocaleString('en-CA', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).replace(/,/, ' ').replace(/:/g, ':').replace(/\//g, '-');
+      console.log('formattedLoadTime: ', date);
+      this.rptDate = date;
+    }
+    
+
+    closeDialog(): void {
+      this.dialogRef.close();
+    }
+  
+    saveDialog(): void {
+      this.rptDate = new Date().toISOString(); // Outputs "2024-09-04"
+      console.log(this.shiftCd, this.crew);
+      // this.rptDate = new Date().toISOString().split('T')[0]; // Outputs "2024-09-04"
+      console.log(this.rptDate);
+
+      if (this.rowCount != 2){
+
+        this.coalShiftService.saveData(this.rptDate, this.shiftCd, this.crew, this.empl2No.emplNo, this.empl3No.emplNo, this.opEmplNo.emplNo).subscribe({
+          next: (result: number) => {
+            if (result) {
+              console.log(`Data saved successfully with ID: ${result}`);
+              this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
+                duration: 3000, // Duration in milliseconds
+                verticalPosition: 'top', // Position of the snackbar
+                horizontalPosition: 'center', // Position of the snackbar
+                panelClass: ['success-snackbar'] // Optional: Custom CSS class
+              });
+              this.closeDialog(); // Optionally close the dialog after saving
+              this.stateService.setIsView(false); // Set isView to false when "Edit" button is clicked
+              this.coalShiftService.setSelectedShiftRptNo(result);
+              this.shiftsComponent.selectedShift();
+              this.router.navigate(['/main']);
+
+            } else {
+              console.error('Failed to save data: unexpected result', result);
+              this.snackBar.open('Failed to save data', 'Close', {
+                duration: 3000, // Duration in milliseconds
+                verticalPosition: 'top', // Position of the snackbar
+                horizontalPosition: 'center', // Position of the snackbar
+                panelClass: ['error-snackbar'] // Optional: Custom CSS class
+              });
+            }
+          },
+          error: (error) => {
+            console.error('Error while saving data:', error);
+            this.snackBar.open('Error while saving data', 'Close', {
+              duration: 3000, // Duration in milliseconds
+              verticalPosition: 'top', // Position of the snackbar
+              horizontalPosition: 'center', // Position of the snackbar
+              panelClass: ['error-snackbar'] // Optional: Custom CSS class
+            });
+          },
+        });
+    }      
+    else {
+      this.snackBar.open('Exceeded number of shift reports for today', 'Close', {
+        duration: 3000,
+        verticalPosition: 'top',
+        horizontalPosition: 'center',
+        panelClass: ['error-snackbar']
+      });
+      this.dialogRef.close({ disableButton: true });
+    }
+  }
+}
+  
+    
+  

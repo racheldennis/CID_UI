@@ -1,0 +1,118 @@
+.mainContainer{
+    
+    margin-top: 20px;
+    width:100%;
+    text-align:center;
+    border-bottom: 1px solid rgba(0, 0, 0, .12);
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    box-shadow: 0 3px 1px -2px rgba(0, 0, 0, .2), 0 2px 2px 0 rgba(0, 0, 0, .14), 0 1px 5px 0 rgba(0, 0, 0, .14);
+
+    border-top: 1px solid rgba(0, 0, 0, .12);
+    /* padding: 20px; */
+
+
+
+
+
+    
+    
+}
+
+.build-up-condition {
+  display: inline-block;
+  padding: 20px; /* Adjust padding as necessary */
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+
+}
+
+.mat-card-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.mat-row-solid-border2 {
+  border-top: 1px solid black; /* Add solid black border */
+}
+
+.main-flex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px; /* Adjust the value as needed for the desired spacing between boxes */
+  align-items: stretch; /* Ensure all sections have the same height */
+}
+
+.section {
+  flex: 1; 
+  /* display: flex; */
+  /* display: grid; */
+  flex-direction: column; 
+  justify-content: stretch; 
+
+}
+
+.vertical-radio-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.mat-card-content {
+  display: flex;
+  flex-direction: column; /* Arrange content vertically */
+  height: 100%; /* Ensure the content takes up full height of its container */
+}
+
+.full-width {
+  flex: 1; /* Make sure the form field stretches to fill its container */
+  display: flex;
+  align-items: stretch; /* Align items to stretch and fill the container height */
+  width: 100%; /* Ensure the form field takes up full width */
+}
+
+.full-width mat-form-field {
+  width: 100%; /* Ensure the form field takes up full width of its container */
+  height: 100%; /* Ensure the form field takes up full height of its container */
+  margin-top: 8px; /* Optional: Adjust margin to create space above the form field */
+}
+
+.mat-tab-group {
+  background-color: #f0f0f0; /* Light grey background */
+  color: grey; /* Grey text color */
+}
+
+.mat-tab-label {
+  color: grey; /* Grey color for tab labels */
+}
+
+.mat-tab-label.mat-tab-label-active {
+  color: darkgrey; /* Darker grey for active tab */
+}
+
+.mat-tab-header {
+  border-bottom: 2px solid lightgrey; /* Add a grey underline to tabs */
+}
+
+/* .mat-card-content {
+  display: flex;
+  flex-direction: column;
+} */
+
+/* .mat-mdc-card-content {
+    display: block;
+    padding: 0 16px;
+    box-shadow: 0 5px 5px -3px #0003, 0 8px 10px 1px #00000024, 0 3px 14px 2px #0000001f;
+} */
+
+/* .row {
+    margin-bottom: 20px;
+  }
+  
+  .full-width {
+    width: 100%;
+  } */

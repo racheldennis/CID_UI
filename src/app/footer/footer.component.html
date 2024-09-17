@@ -1,0 +1,25 @@
+<!-- Footer Start -->
+<div class="footerContainer">
+    <button 
+        mat-raised-button 
+        [color]="operation_hide ? 'default' : 'primary'" 
+        type="button"
+        class="footer_button_field" 
+        style="float: left" 
+        (click)="allowOp()">
+        Operator
+    </button>
+    <div class="mainFooter">
+        Release Date: 2024-May-30 - Angular v17.3.8 © 2024 Copyright: 
+        <a href="https://dofasco.arcelormittal.com/" target="_blank">ArcelorMittalDofasco.com</a>
+    </div>
+    <button 
+        mat-raised-button 
+        color="primary"
+        type="button" 
+        class="footer_button_field" 
+        style="float: right" 
+        (click)="onEmailClick()">
+        Email: Contact Support
+    </button>
+</div>

@@ -6,5 +6,20 @@ import { Component } from '@angular/core';
   styleUrl: './app.component.css'
 })
 export class AppComponent {
-  title = 'CIDUI';
+  title = 'CID';
+
+  // isLoading: boolean = false;
+
+  // constructor(private router: Router) {}
+
+  // ngOnInit() {
+  //   this.router.events.subscribe(event => {
+  //     if (event instanceof NavigationStart) {
+  //       this.isLoading = true;
+  //     } else if (event instanceof NavigationEnd) {
+  //       this.isLoading = false;
+  //     }
+  //   });
+  // }
+
 }

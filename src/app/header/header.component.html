@@ -1,0 +1,94 @@
+<div class="headerContainer">
+  <div class="logo">
+    <img src="assets/images/logo.png" (click)="ClicktoHomeComponent()">
+  </div>
+
+  <!-- <div class="logo">
+    <img src="assets/images/logo.png" (click)="ClicktoHomeComponent()">
+  </div> -->
+  <div class="dateTime">
+    <p>{{ Current_DateTime }}</p>
+  </div>
+
+  <div class="userName">
+    <p>WELCOME: <br> {{ UserName }} <br> ({{ Login }})</p>
+  </div>
+  
+  <div class="mainHeading">
+    <h1>COAL HANDLING SHIFT LOG</h1>
+  </div>
+  <!-- Replace mat-toolbar with mat-tab-group -->
+  <!-- <mat-toolbar>
+    <mat-toolbar>
+      <nav mat-tab-nav-bar>
+        <a mat-tab-link [routerLink]="'/shifts'">Shifts</a>
+        <a mat-tab-link [routerLink]="'/main'">Main</a>
+        <a mat-tab-link [routerLink]="'/scraper-log'">Scraper Log</a>
+        <a mat-tab-link [routerLink]="'/coke-plant-2'">Coke Plant 2</a>
+        <a mat-tab-link [routerLink]="'/coke-plant-3'">Coke Plant 3</a>
+        <a mat-tab-link href="http://pasweb/CML2/cml2_CoalBulkMoist/" target="_blank">Coal KPI's</a>
+        <a mat-tab-link [routerLink]="'/blend-change'">Blend Change</a>
+      </nav>
+    </mat-toolbar>
+    
+  </mat-toolbar> -->
+    <!-- <mat-toolbar>
+  <nav mat-tab-nav-bar>
+    <a mat-tab-link
+    *ngFor="let link of navLinks"
+    [routerLink]="link.link"
+    routerLinkActive #rla="routerLinkActive"
+    [active]="rla.isActive">
+   {{link.label}}
+  </a>
+  </nav>
+  </mat-toolbar> -->
+  <mat-toolbar>
+    <nav mat-tab-nav-bar>
+      <ng-container *ngFor="let link of navLinks; let i = index">
+        <ng-container *ngIf="!link.disabled; else disabledTab">
+        <!-- <ng-container *ngIf="!link.subLinks; else mainDropdown"> Use SubTabs under Main -->
+          <a mat-tab-link [routerLink]="link.link" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive">
+            <span [class.active-tab]="isActiveMainTab(link.link)">{{ link.label }}</span>
+          </a>
+        </ng-container>
+          <ng-template #disabledTab>
+            <a mat-tab-link [matTooltip]="'Disabled' + ' (Shift Log not selected)'" class="disabled-tab">
+              <span>{{ link.label }}</span>
+            </a>
+          </ng-template>
+        </ng-container>
+        <!-- <ng-template #mainDropdown>
+          <a mat-tab-link (click)="toggleMainMenu($event)" [matMenuTriggerFor]="mainMenu">
+            <span [class.active-tab]="isActiveMainTab(link.link)">{{ link.label }}</span>
+          </a>
+          <mat-menu #mainMenu="matMenu">
+            <button mat-menu-item *ngFor="let subLink of link.subLinks" [routerLink]="subLink.link">
+              {{ subLink.label }}
+            </button>
+          </mat-menu>
+        </ng-template> -->
+      <!-- </ng-container> -->
+    </nav>
+  </mat-toolbar>
+
+  
+
+  <!-- <mat-toolbar>
+    <div class="toolbar-links">
+      <a routerLink="/shifts" [class.selected]="isSelected('/shifts')">Shifts</a>
+  
+      <a mat-button [matMenuTriggerFor]="mainMenu" [class.selected]="isSelected('/main')">Main</a>
+      <mat-menu #mainMenu="matMenu">
+        <button mat-menu-item *ngFor="let item of mainSubItems" [routerLink]="item.link">{{ item.label }}</button>
+      </mat-menu>
+  
+      <a routerLink="/scraper-log" [class.selected]="isSelected('/scraper-log')">Scraper Log</a>
+      <a routerLink="/coke-plant-2" [class.selected]="isSelected('/coke-plant-2')">Coke Plant 2</a>
+      <a routerLink="/coke-plant-3" [class.selected]="isSelected('/coke-plant-3')">Coke Plant 3</a>
+      <a routerLink="/coal-kpis" [class.selected]="isSelected('/coal-kpis')">Coal KPI's</a>
+      <a href="http://pasweb/CML2/cml2_CoalBulkMoist/" target="_blank">Coal KPI's</a>
+      <a routerLink="/blend-change" [class.selected]="isSelected('/blend-change')">Blend Change</a>
+    </div>
+  </mat-toolbar> -->
+</div>

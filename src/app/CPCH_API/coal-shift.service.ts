@@ -1,0 +1,174 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { BehaviorSubject, Observable, catchError, map, of } from 'rxjs';
+import { CoalShiftModel, EmplModel } from '../Models/CPCH_API.model';
+
+
+@Injectable({
+  providedIn: 'root'
+})
+export class CoalShiftService {
+  _baseApiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalShift/CoalShiftData/'
+
+  private selectedShiftRptNoSubject: BehaviorSubject<number | null> = new BehaviorSubject<number | null>(null);
+
+  constructor(private http: HttpClient) {}
+
+  setSelectedShiftRptNo(shiftRptNo: number) {
+    console.log("SHIFT_RPT_NO selected: ", shiftRptNo);
+    this.selectedShiftRptNoSubject.next(shiftRptNo);
+  }
+
+  // Method to get the selected TURN_NO
+  getSelectedShiftRptNo(): Observable<number | null> {
+    return this.selectedShiftRptNoSubject.asObservable();
+  }
+  // Method to delete data
+  deleteData(shiftRptNo: number): Observable<boolean> {
+    const params = new HttpParams()
+      .set('SHIFT_RPT_NO', shiftRptNo);
+
+    console.log('Making DELETE request to:', this._baseApiUrl + 'delete');
+    console.log('With parameters:', params.toString());
+
+    return this.http.delete<boolean>(this._baseApiUrl + 'delete', { params }).pipe(
+      catchError((error: HttpErrorResponse) => {
+        console.error('Error during delete request:', error);
+        return of(false); // return a false observable in case of error
+      })
+    );
+  }
+
+  getXCoalShiftHeaders(): Observable<CoalShiftModel[]> {
+    const params = new HttpParams()
+    // .set('rowsToReturn', rowsToReturn);
+    .set('rowsToReturn', 1400);
+
+  console.log('Making GET request to:', this._baseApiUrl + 'GetXCoalShiftHeaders');
+  console.log('With parameters:', params.toString());
+
+  return this.http.get<CoalShiftModel[]>(this._baseApiUrl + 'GetXCoalShiftHeaders', { params });
+    
+  }
+
+  getCoalShiftData(shiftRptNo: number): Observable<CoalShiftModel> {
+    const params = new HttpParams()
+    .set('SHIFT_RPT_NO', shiftRptNo);
+
+  console.log('Making GET request to:', this._baseApiUrl + 'GetCoalShiftData');
+  console.log('With parameters:', params.toString());
+
+  return this.http.get<CoalShiftModel>(this._baseApiUrl + 'GetCoalShiftData', { params });
+    
+  }
+
+  // Method to get data from a specific start date
+  getEmployees(): Observable<EmplModel[]> {
+
+    console.log('Making GET request to:', this._baseApiUrl + 'GetEmployees');
+
+    return this.http.get<EmplModel[]>(this._baseApiUrl + 'GetEmployees');
+  }
+
+  getEmployeeNames(): Observable<string[]> {
+
+    console.log('Making GET request to:', this._baseApiUrl + 'GetEmployees AND getting ONLY EMPL_NAMES');
+
+    return this.http.get<EmplModel[]>(this._baseApiUrl + 'GetEmployees').pipe(
+      map((employeeData: EmplModel[]) => 
+      employeeData.map(employee => employee.NOVL_IDENT_NAME).sort() // Sort the list if needed
+      )
+    );
+  }
+
+  getEmployeeData(emplNo: number): Observable<EmplModel> {
+    const params = new HttpParams()
+    .set('EMPL_NO', emplNo);
+
+    console.log('Making GET request to:', this._baseApiUrl + 'GetEmployeeData');
+    console.log('With parameters:', params.toString());
+
+
+    return this.http.get<EmplModel>(this._baseApiUrl + 'GetEmployeeData', { params });
+  }
+
+  getTodayCoalShiftData(rptDate: string): Observable<CoalShiftModel[]>{
+    const params = new HttpParams()
+    .set('RPT_DATE_EDT', rptDate);
+
+  console.log('Making GET request to:', this._baseApiUrl + 'getTodayCoalShiftData');
+  console.log('With parameters:', params.toString());
+
+  return this.http.get<CoalShiftModel[]>(this._baseApiUrl + 'getTodayCoalShiftData', { params });
+  }
+
+  // Method to save data
+  saveData(rptDate: string, shiftCd: string, crewCd: string, empl2No: string, empl3No: string, opEmplNo: string): Observable<number> {
+    let params = new HttpParams()
+    .set('rpt_date_edt', rptDate)
+    .set('shift_cd', shiftCd)
+    .set('crew_cd', crewCd)
+    .set('empl_2_no', empl2No)
+    .set('empl_3_no', empl3No)
+    .set('op_empl_no', opEmplNo);
+
+    console.log(rptDate);
+    console.log('Calling saveData API with params:', params.toString());
+    return this.http.post<number>(this._baseApiUrl + 'save', null, { params });
+}
+
+  updateComments(shiftRptNo: number, healthSafetyComnt: string, shiftComnt: string): Observable<boolean> {
+    const params = new HttpParams()
+      .set('SHIFT_RPT_NO', shiftRptNo.toString())
+      .set('HEALTH_SAFETY_COMNT', healthSafetyComnt)
+      .set('SHIFT_COMNT', shiftComnt);
+    return this.http.put<boolean>(this._baseApiUrl + 'updatecomments', null, { params });
+  }
+
+  updateHammerMill(shiftRptNo: number, hamMillChuteCleanFlg: string, hamMillChuteCleanCmts: string, pantLegChuteCleanFlg: string,
+  pantLegChuteCleanCmts: string, buildUpCondCd: string, hamMillCmts: string): Observable<boolean> {
+    const params = new HttpParams()
+      .set('SHIFT_RPT_NO', shiftRptNo.toString())
+      .set('HAMMER_MILL_CHUTE_CLEAN_FLG', hamMillChuteCleanFlg)
+      .set('HAMMER_MILL_CHUTE_CLEAN_CMNTS', hamMillChuteCleanCmts)
+      .set('PANT_LEG_CHUTE_CLEAN_FLG', pantLegChuteCleanFlg)
+      .set('PANT_LEG_CHUTE_CLEAN_COMNTS', pantLegChuteCleanCmts)
+      .set('BUILD_UP_COND_CD', buildUpCondCd)
+      .set('HAMMER_MILL_COMNTS', hamMillCmts);
+    return this.http.put<boolean>(this._baseApiUrl + 'updatehammerMill', null, { params });
+  }
+
+  updateVacTruck(shiftRptNo: number, vacTruckFlg: string, areasCmnts: string, buildUpCondCmnts: string): Observable<boolean> {
+    const params = new HttpParams()
+      .set('SHIFT_RPT_NO', shiftRptNo.toString())
+      .set('VAC_TRUCK_FLG', vacTruckFlg)
+      .set('AREAS_COMNTS', areasCmnts)
+      .set('BUILD_UP_COND_COMNTS', buildUpCondCmnts);
+    return this.http.put<boolean>(this._baseApiUrl + 'updatevacTruck', null, { params });
+  }
+
+  updateRubberSide(shiftRptNo: number, rubberSideAdjFlg: string, rubberSideAdjCmnt: string): Observable<boolean> {
+    const params = new HttpParams()
+      .set('SHIFT_RPT_NO', shiftRptNo.toString())
+      .set('RUBBER_SIDE_ADJ_FLG', rubberSideAdjFlg)
+      .set('RUBBER_SIDE_ADJ_COMNT', rubberSideAdjCmnt);
+    return this.http.put<boolean>(this._baseApiUrl + 'updaterubberside', null, { params });
+  }
+
+  updateEmployees(shiftRptNo: number, empl1No: string, empl2No: string, empl3No: string, empl1NoHrs: string, empl2NoHrs: string, empl3NoHrs: string, empl1PosFlg: string, empl2PosFlg: string, empl3PosFlg: string, opEmplNo: string): Observable<boolean> {
+    const params = new HttpParams()
+    .set('shift_rpt_no', shiftRptNo.toString())
+    .set('empl_1_no', empl1No)
+    .set('empl_2_no', empl2No)
+    .set('empl_3_no', empl3No)
+    .set('empl_1_no_hrs', empl1NoHrs)
+    .set('empl_2_no_hrs', empl2NoHrs)
+    .set('empl_3_no_hrs', empl3NoHrs)
+    .set('empl_1_pos_flg', empl1PosFlg)
+    .set('empl_2_pos_flg', empl2PosFlg)
+    .set('empl_3_pos_flg', empl3PosFlg)
+    .set('op_empl_no', opEmplNo)
+      ;
+    return this.http.put<boolean>(this._baseApiUrl + 'updateemployees', null, { params });
+  }
+}

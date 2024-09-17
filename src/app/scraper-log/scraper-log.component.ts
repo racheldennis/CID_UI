@@ -1,0 +1,516 @@
+import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { MatTableDataSource } from '@angular/material/table';
+import { WindowsAuth } from '../windowsAuth.service';
+import { Subscription, catchError, of } from 'rxjs';
+import { ShiftCommentsService } from '../CID_API/shift-comments.service';
+import { ScrapperLogModel } from '../Models/shift-comments.model';
+import { CoalShiftService } from '../CPCH_API/coal-shift.service';
+import { CoalScraprLogService } from '../CPCH_API/coal-scrapr-log.service';
+import { CoalScraprLogModel, CoalEquipNamesModel, CoalNamesModel } from '../Models/CPCH_API.model';
+import { CoalBlendsService } from '../CPCH_API/coal-blends.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
+import { StateService } from '../state.service';
+
+
+export interface ScraperLog {
+  scraperId: number;
+  coal: CoalNamesModel;
+  loadTime: string;
+  equip: CoalEquipNamesModel;
+  // deliveredOn: string;
+  operator: string;
+}
+
+
+// const SCRAPER_LOG_DATA: ScraperLog[] = [
+//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer', coalT: '' },
+//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
+//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
+//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
+//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
+//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
+//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
+//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
+//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
+//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
+//   // Add more sample data as needed
+// ];
+
+@Component({
+  selector: 'app-scraper-log',
+  templateUrl: './scraper-log.component.html',
+  styleUrl: './scraper-log.component.css'
+})
+
+export class ScraperLogComponent implements OnInit {
+  currentuser!: string;
+  displayedColumns: string[] = ['coalType', 'loadTime', 'equipment',  'operator', 'action'];
+  // displayedColumns: string[] = ['coalType', 'loadTime', 'equipment', 'deliveredOn', 'operator'];
+
+  // dataSource = new MatTableDataSource(SCRAPER_LOG_DATA);
+  dataSource: ScraperLog[] = []
+  shiftRptNo : number | null = null;
+  coalTypes : CoalNamesModel[] = [];
+  equipments : CoalEquipNamesModel[] = [];
+    isView = false;
+
+  // coalTypes = [
+  //   '2023 Logan County B',
+  //   '2022 Carmen',
+  //   '2024 Leer HV\'A\'',
+  //   '2024 Affinity LV',
+  //   '2022 Affinity',
+  //   '2022 Wentz HV\'C\'',
+  //   '2023 Wentz HV\'C\'',
+  //   '2024 Clintwood HV\'A\'',
+  //   '2023 Teck',
+  //   '2024 Affinity',
+  //   '2021 Coal Bank 30',
+  //   '2024 Teck MV',
+  //   '2023 Itmann',
+  //   '2023 Affinity',
+  //   '2024 Logan County B',
+  //   '2022 Teck',
+  //   '2022 Leer HV \'A\'',
+  //   '2022 Logan County B',
+  //   '2021 Leer',
+  //   '2021 Carmen',
+  //   '2023 Leer',
+  //   '2023 Teck MV',
+  //   'Coal Scraper - 263',
+  //   'Coal Scraper - 476',
+  //   'Affinity LV 24',
+  //   'Leer HV \'A\' 24',
+  //   'Teck MV 23',
+  //   'Logan County HV \'B\' 24'
+
+  // ]
+
+  // equipments = [
+  //   '305',
+  //   '476',
+  //   '958',
+  //   '303',
+  //   '959',
+  //   '262',
+  //   '1',
+  //   '2'
+  // ]
+
+  private subscription!: Subscription;
+    private viewsubscription!: Subscription;
+  operation_hide = true;
+
+  newLog: ScraperLog = {
+    scraperId: 0,
+    coal: { COAL_TYPE_CD: '', COAL_NAME: '' },
+    loadTime: (new Date).toISOString(),
+    equip: { COAL_EQUIP_CD: '', COAL_EQUIP_NAME: '' },
+    operator: this.currentuser
+  };
+
+
+  
+  selectedCoalType: string | null = null; // Variable to hold the selected coal type
+
+  constructor(private windowsAuth: WindowsAuth,
+    private shiftCommentsService: ShiftCommentsService,
+    private coalShiftService: CoalShiftService,
+    private coalScraprLogService: CoalScraprLogService,
+    private coalBlendsService: CoalBlendsService,
+    private snackBar: MatSnackBar,
+    private stateService: StateService,
+    private dialog: MatDialog,
+    ) {}
+
+  ngOnInit(): void {
+    this.subscription = this.windowsAuth.operationHide$.subscribe({
+      next: value => {
+        this.operation_hide = value;
+      },
+      error: err => {
+        console.error('Error occurred while subscribing to operationHide$: ', err);
+      }
+    });
+
+    this.viewsubscription = this.stateService.isView$.subscribe(isView => {
+      this.isView = isView;});
+
+    this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
+      this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
+      console.log("Scrapper log shiftRptNo: ", this.shiftRptNo);
+      if (this.shiftRptNo) {
+        this.getScrapper();
+      }
+    });
+    this.getCurrentUser();
+    this.getCoalTypes();
+    this.getEquipNames();
+
+  }
+
+    ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+      
+    }
+  }
+
+  // private getScrapper(): void {
+  //   if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
+  //     this.shiftCommentsService.getScrapperLog(this.shiftRptNo).subscribe({
+  //       next: (data: ScrapperLogModel[]) => {
+  //         // Process coal treatment data as needed
+  //         console.log('Scrapper log data:', data);
+  //         this.dataSource = data.map(item => ({
+  //           coalType: item.SHORT_DESC,
+  //           loadTime: item.LOAD_EST,
+  //           equipment: item.EQUIP_CD,
+  //           // deliveredOn: item.GEN_EST,
+  //           operator: item.GEN_USER_NAME
+  //         }));
+  //       },
+  //       error: error => {
+  //         console.error('Error fetching shift comments (coalTreatment):', error);
+  //       },
+  //       complete: () => {
+  //         console.log('Fetch shift comments completed (coalTreatment)');
+  //       }
+  //     });
+  //   } else {
+  //     console.warn('shiftRptNo is null. Unable to fetch Scrapper Log.');
+  //     // Optionally handle the case where shiftRptNo is null
+  //   }
+  // }
+
+  // getCoalEquipName(coalNo:number): Observable<string>{
+  //     this.coalShiftService.getCoalEquipName(coalNo.toString()).subscribe({
+  //       next: (name: string) => {
+  //         console.log('Coal Equipment Name:', this.coalEquipName);
+  //         return name;
+  //       },
+  //       catchError: ((error) => {
+  //         return of('');   
+  //     }));
+  //   }
+
+  getCurrentUser(): void {
+    this.windowsAuth.getUserName().subscribe(
+      (userData) => {
+        this.currentuser = userData[0].OS_User_Name;
+        console.log('Current user:', this.currentuser);
+      },
+      error => {
+        console.error('Error fetching current user:', error);
+      }
+    );
+  }
+
+  getCoalTypes(){
+    this.coalBlendsService.getCoals().subscribe({
+      next: (coalNames: CoalNamesModel[]) => {
+        this.coalTypes = coalNames;
+        console.log('Coal Types:', this.coalTypes);
+      },
+      error: (err) => {
+        console.error('Error fetching coal names:', err);
+      }
+    });
+  }
+
+  getEquipNames(){
+    this.coalScraprLogService.getCoalEquip().subscribe({
+      next: (equipNames: CoalEquipNamesModel[]) => {
+        this.equipments = equipNames;
+        console.log('Equip Names:', this.equipments);
+      },
+      error: (err) => {
+        console.error('Error fetching equip names:', err);
+      }
+    });
+  }
+
+  private updateEquipName(equipCd: string, scrapLog: ScraperLog): void {
+    this.coalScraprLogService.getCoalEquipName(equipCd).subscribe({
+        next: (equipment: string) => {
+          // console.log("scrapLog.equipment", scrapLog.equip.COAL_EQUIP_NAME);
+            scrapLog.equip.COAL_EQUIP_NAME = equipment; // Update the equipment property
+            // this.updatePagedData(); // Call this if needed to refresh data
+        },
+        error: error => {
+            console.error(`Error fetching equipment name for COAL_EQUIP_CD ${equipCd}:`, error);
+        }
+    });
+}
+
+onCoalTypeChange(element: any) {
+  const selectedCoalType = this.coalTypes.find(type => type.COAL_NAME === element.coal.COAL_NAME);
+  if (selectedCoalType) {
+    element.coal.COAL_TYPE_CD = selectedCoalType.COAL_TYPE_CD;
+  }
+}
+
+onEquipChange(element: any) {
+  const selectedEquip = this.equipments.find(equip => equip.COAL_EQUIP_NAME === element.equip.COAL_EQUIP_NAME);
+  if (selectedEquip) {
+    element.equip.COAL_EQUIP_CD = selectedEquip.COAL_EQUIP_CD;
+  }
+}
+  
+  private getScrapper(): void {
+    if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
+      this.coalScraprLogService.getScraprData(this.shiftRptNo).subscribe({
+        next: (data: CoalScraprLogModel[]) => {
+          // Process coal treatment data as needed
+          console.log('Scrapper log data:', data);
+          this.dataSource = data.map(item => ({
+            scraperId: +item.SCRAPR_LOG_ID,
+            coal: {
+              COAL_TYPE_CD: item.COAL_TYPE_CD,
+              COAL_NAME: item.COAL_NAME
+            },
+            loadTime: item.LOAD_EDT,
+            equip: {
+              COAL_EQUIP_CD: item.EQUIP_CD,
+              COAL_EQUIP_NAME: item.EQUIP_CD
+            },            // deliveredOn: item.GEN_EST,
+            operator: item.CHG_USR_CD
+          }));
+          
+          this.dataSource.forEach(scrapLog => {
+            this.updateEquipName(scrapLog.equip.COAL_EQUIP_CD, scrapLog); // Update equipment name
+        });
+
+        console.log('Mapped Scraper data:', this.dataSource);
+
+        },
+        error: error => {
+          console.error('Error fetching shift comments (scrapperLog):', error);
+        },
+        complete: () => {
+          console.log('Fetch shift comments completed (scrapperLog)');
+        }
+      });
+    } else {
+      console.warn('shiftRptNo is null. Unable to fetch Scrapper Log.');
+      // Optionally handle the case where shiftRptNo is null
+    }
+  }
+
+  formatDate(date: string): string {
+    let loadTimeDate = (new Date(date));
+    loadTimeDate.setHours(loadTimeDate.getHours() - 4);
+    return loadTimeDate.toISOString();
+  }
+
+
+  // onDateChange(date: Date) {
+  //   console.log(date);
+  //   const changedDate = new Date(date).toLocaleString('en-CA', {
+  //     year: 'numeric',
+  //     month: '2-digit',
+  //     day: '2-digit',
+  //     hour: '2-digit',
+  //     minute: '2-digit',
+  //     second: '2-digit',
+  //     hour12: false
+  //   }).replace(/,/, ' ').replace(/:/g, ':').replace(/\//g, '-');
+  //   console.log('formattedLoadTime: ', changedDate);
+  //   return changedDate;
+
+  // }
+
+openAddLogDialog(dialogTemplate: TemplateRef<any>): void {
+  this.dialog.open(dialogTemplate);
+}
+
+addNewLog(): void {
+  console.log(this.newLog);
+  if (this.shiftRptNo !== null) {
+    this.coalScraprLogService.addScraprLog(this.shiftRptNo, +this.newLog.coal.COAL_TYPE_CD, this.formatDate(this.newLog.loadTime), this.newLog.equip.COAL_EQUIP_CD, 'rdennis').subscribe(
+      response => {
+        if (response) {
+          this.dataSource = [this.newLog, ...this.dataSource];
+          this.snackBar.open('Log saved successfully!', 'Close', {
+            duration: 2000,
+            verticalPosition: 'bottom',
+            horizontalPosition: 'center',
+          });
+          this.dialog.closeAll();
+        } else {
+          console.error('Failed to save data');
+          this.snackBar.open('Failed to save log.', 'Close', {
+            duration: 2000,
+            verticalPosition: 'bottom',
+            horizontalPosition: 'center',
+          });
+        }
+      },
+      error => {
+        console.error('Error saving data:', error);
+        this.snackBar.open('Error occurred while saving log.', 'Close', {
+          duration: 2000,
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
+        });
+      }
+    );
+  }
+  // // Assign a new scraperId for the log
+  // this.newLog.scraperId = this.dataSource.length ? Math.max(...this.dataSource.map(log => log.scraperId)) + 1 : 1;
+
+  // // Add the new log to the data source
+  // this.dataSource = [this.newLog, ...this.dataSource];
+
+  // // Close the dialog
+  // this.dialog.closeAll();
+
+  // // Show a snack bar notification
+  // this.snackBar.open('New log added successfully!', 'Close', {
+  //   duration: 2000,
+  //   verticalPosition: 'bottom',
+  //   horizontalPosition: 'center',
+  // });
+
+  // // Reset the new log object for future use
+  // this.newLog = {
+  //   scraperId: 0,
+  //   coal: { COAL_TYPE_CD: '', COAL_NAME: '' },
+  //   loadTime: new Date,
+  //   equip: { COAL_EQUIP_CD: '', COAL_EQUIP_NAME: '' },
+  //   operator: this.currentuser
+  // };
+}
+
+
+
+  
+  // addNewLog() {
+
+    
+  //   const lastBlend = this.dataSource[this.dataSource.length - 1];
+
+  //   const newLog: ScraperLog = {
+  //     scraperId: lastBlend.scraperId+1,
+  //     coal: {COAL_TYPE_CD: '', COAL_NAME: ''}, // Default value or replace with your default
+  //     loadTime: '', // Default value or replace with your default
+  //     equip: {COAL_EQUIP_CD: '', COAL_EQUIP_NAME: ''}, // Default value or replace with your default
+  //     operator: this.currentuser // Default value or replace with your default
+  //   };
+
+  //   // Add new log entry to the data source
+  //   this.dataSource = [newLog, ...this.dataSource];
+  // }
+
+  // saveLog(element: ScraperLog) {
+
+  //   const formattedLoadTime = new Date(element.loadTime).toISOString().slice(0, 19);
+  //   console.log('formattedLoadTime: ', formattedLoadTime);
+
+  //   if (this.shiftRptNo !== null){
+  //   this.coalScraprLogService.addScraprLog(this.shiftRptNo, element.coal.COAL_TYPE_CD, formattedLoadTime, element.equip.COAL_EQUIP_CD, element.operator).subscribe(
+  //       response => {
+  //         if (response) {
+  //           this.dataSource = [element, ...this.dataSource];
+  //         } else {
+  //           console.error('Failed to save data');
+  //         }
+  //       },
+  //       error => {
+  //         console.error('Error saving data:', error);
+  //       }
+  //     );
+  //   }
+  //   // Implement logic to save the log
+  //   console.log('Saving log:', element);
+  //   this.getScrapper();
+  // }
+
+  saveLog(element: ScraperLog) {
+
+if (this.shiftRptNo !== null) {
+      this.coalScraprLogService.updateScraprLog(element.scraperId, this.shiftRptNo, +element.coal.COAL_TYPE_CD, this.formatDate(element.loadTime)
+, element.equip.COAL_EQUIP_CD, element.operator).subscribe(
+        response => {
+          if (response) {
+            this.dataSource = [element, ...this.dataSource];
+            this.snackBar.open('Log saved successfully!', 'Close', {
+              duration: 2000,
+              verticalPosition: 'bottom',
+              horizontalPosition: 'center',
+            });
+          } else {
+            console.error('Failed to save data');
+            this.snackBar.open('Failed to save log.', 'Close', {
+              duration: 2000,
+              verticalPosition: 'bottom',
+              horizontalPosition: 'center',
+            });
+          }
+        },
+        error => {
+          console.error('Error saving data:', error);
+          this.snackBar.open('Error occurred while saving log.', 'Close', {
+            duration: 2000,
+            verticalPosition: 'bottom',
+            horizontalPosition: 'center',
+          });
+        }
+      );
+    }
+    // Implement logic to save the log
+    console.log('Saving log:', element);
+    this.getScrapper();
+  }
+  
+  
+  deleteLog(element: ScraperLog) {
+      this.coalScraprLogService.deleteScraprLog(element.scraperId)
+        .subscribe((success) => {
+          if (success) {
+            this.snackBar.open('Data deleted successfully', 'Close', {
+              duration: 2000,
+              horizontalPosition: 'center',
+              verticalPosition: 'bottom'
+            });
+            this.dataSource = this.dataSource.filter(data => data !== element);
+          } else {
+            this.snackBar.open('Failed to delete data', 'Close', {
+              duration: 2000,
+              horizontalPosition: 'center',
+              verticalPosition: 'bottom'
+            });
+          }
+        }, (error) => {
+          console.error('Error deleting data:', error);
+          this.snackBar.open('An error occurred while deleting data', 'Close', {
+            duration: 2000,
+            horizontalPosition: 'center',
+            verticalPosition: 'bottom'
+          });
+        });
+
+      // this.coalScraprLogService.deleteScraprLog(element.scraperId).subscribe({
+      //   next: (response: boolean) => {
+      //     if (response) {
+      //       console.log('Log deleted successfully:', element.scraperId);
+      //       // Remove the log from the data source if the delete was successful
+      //       this.dataSource = this.dataSource.filter(log => log.scraperId !== element.scraperId);
+      //     } else {
+      //       console.warn('Log could not be deleted:', element.scraperId);
+      //     }
+      //   },
+      //   error: err => {
+      //     console.error('Error deleting log:', err);
+      //   }
+      // });
+    
+    console.log('Deleting log:', element);
+    this.getScrapper();
+
+  }
+
+
+}
+
