@@ -221,11 +221,6 @@ ngOnInit(): void {
     return isNaN(num) ? '' : num.toString();
   }
 
-  // updatePercentage(event: any, index: number): void {
-  //   const newValue = event.target.value + '%'; // Append % to ensure it remains in the input
-  //   this.dataSource.data[index].newBlend[index] = 'Coal ' + this.getCoalLetter(index) + ': ' + newValue;
-  // }
-
   getCoalLetter(index: number): string {
     return String.fromCharCode(65 + index); // A, B, C, ... for Coal A, Coal B, Coal C, ...
   }
