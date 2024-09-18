@@ -230,28 +230,6 @@ ngOnInit(): void {
     return String.fromCharCode(65 + index); // A, B, C, ... for Coal A, Coal B, Coal C, ...
   }
 
-  // addCoal(element: BlendChange, arrayType: 'previousBlend' | 'newBlend'): void {
-  //   const nextCoalLetter = String.fromCharCode(65 + element[arrayType].length); // Calculate next Coal letter
-  //   const newCoal = `Coal ${nextCoalLetter}: xx%`;
-  //   element[arrayType].push(newCoal);
-  // }
-
-  // getEmployees(emplNo: string): Observable<string> {
-  //   console.log('emplNo:', emplNo);
-  
-  //   return this.coalShiftService.getEmployeeData(+emplNo).pipe(
-  //     map((data: EmplModel) => {
-  //       console.log('Empl data:', data);
-  //       console.log('data.NOVL_IDENT_NAME:', data.NOVL_IDENT_NAME);
-  //       return data.NOVL_IDENT_NAME || ''; // Return the employee full name or an empty string if not available
-  //     }),
-  //     catchError((error) => {
-  //       console.error('Error fetching employee data:', error);
-  //       return of(emplNo); // Return the original emplNo in case of an error
-  //     })
-  //   );
-  // }
-
   saveLog(element: BlendChange) {
         this.coalBlendsService.updateBlend(element.newBlend.blendId, element.previousBlend.blendId, +element.cokePlant, element.newBlend.coalAPct, element.newBlend.coalBPct, element.newBlend.coalCPct, element.newBlend.coalDPct, element.newBlend.coalAName, element.newBlend.coalBName, element.newBlend.coalCName, element.newBlend.coalDName, element.comment, this.formatDate(element.deliveredOn), element.operator.emplNo).subscribe(
         response => {
