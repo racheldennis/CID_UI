@@ -19,7 +19,7 @@ export const environment = {
   //serverUrl: 'http://dof-pavmfinweb/Launch/LaunchAPI/api/'
 
   serverUrl: 'http://passtg/' 
-  // serverUrl: 'http://dof-vml-pasweb/' 
+  // serverUrl: 'http://dof-vml-passtg/' 
 };
 
 
