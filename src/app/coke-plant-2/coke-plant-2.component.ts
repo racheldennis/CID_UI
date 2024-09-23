@@ -51,17 +51,23 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     seqId: '',
     // from: (new Date).toISOString(), // Set default values as needed
     // to: new Date((new Date).getTime() + 1.5 * 60 * 60 * 1000).toISOString(), // 1.5 hours later\
-    from: (() => {
-      const fromDate = new Date();
-      fromDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
-      return fromDate.toISOString();
-    })(),
     
-    to: (() => {
-      const toDate = new Date(new Date().getTime() + 1.5 * 60 * 60 * 1000); // 1.5 hours later
-      toDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
-      return toDate.toISOString();
-    })(),
+    from: '',
+    to: '',
+    
+    
+    // from: (() => {
+    //   const fromDate = new Date();
+    //   fromDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
+
+    //   return fromDate.toISOString();
+    // })(),
+    
+    // to: (() => {
+    //   const toDate = new Date(new Date().getTime() + 1.5 * 60 * 60 * 1000); // 1.5 hours later
+    //   toDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
+    //   return toDate.toISOString();
+    // })(),
     
     eventMinutes: 0,
     tons: 0,
