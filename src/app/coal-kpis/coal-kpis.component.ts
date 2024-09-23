@@ -4,7 +4,7 @@ import { MatPaginator } from '@angular/material/paginator';
 import { CoalBulkMoistService } from '../CPCH_API/coal-bulk-moist.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CoalBulkMoistModel } from '../Models/CPCH_API.model';
-import { WindowsAuth } from '../windowsAuth.service';
+import { WindowsAuth } from '../CPCH_API/windowsAuth.service';
 import moment from 'moment';
 import { Subscription } from 'rxjs';
 import { MatSort } from '@angular/material/sort';
@@ -44,6 +44,10 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   displayedColumns: string[] = ['date', 'plant', 'oilUsed', 'waterOn', 'bulkDensity', 'moisture', 'user', 'comments', 'action'];
   private subscription!: Subscription;
   operation_hide = true;
+  dateError: boolean = false;
+  isStartDateInvalid: boolean = false;
+  isEndDateInvalid: boolean = false;
+
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -82,6 +86,12 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
   ngAfterViewInit() {
     this.dataSource.sort = this.sort;
+  }
+
+  validateDates() {
+    if (this.startDate && this.endDate) {
+      this.dateError = this.startDate > this.endDate;
+    }
   }
 
   formatDate(date: string): string {
@@ -130,7 +140,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   saveData(): void {
 
     const waterOnValue = this.waterOn === 'On' ? 'Y' : 'N';
-
+    const date = this.formatDate(new Date().toISOString());
 
     const newData: HistoricalData = {
       date: new Date().toISOString(),
@@ -146,7 +156,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
     console.log('saveData', newData);
 
-    this.coalBulkMoistService.saveData(+this.selectedPlant, this.formatDate(this.selectedDate), +this.bulkDensity, +this.moisture, this.currentuser, +this.oilUsed, waterOnValue, this.comments)
+    this.coalBulkMoistService.saveData(+this.selectedPlant, date, +this.bulkDensity, +this.moisture, this.currentuser, +this.oilUsed, waterOnValue, this.comments)
       .subscribe(
         response => {
           if (response) {
@@ -171,6 +181,8 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
 
   requeryData(): void {
+    
+    if (!this.dateError) {
     console.log('startdate and enddate', this.startDate, this.endDate);
     if (!this.endDate && !this.startDate) {
       this.getLastTenRecords();
@@ -223,6 +235,11 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       }
     }
   }
+  else {
+    console.error('Start Date is later than End Date ')
+
+  }
+  }
 
   deleteRow(element: HistoricalData): void {
     this.coalBulkMoistService.deleteData(+element.plant, element.date)
@@ -259,7 +276,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
 
   redirectToCPCoalHandling() {
-    window.open('http://pasweb/CML2/CPCoalHandling/?CPNo=2/3', '_blank');
+    window.open('http://passtg/CML2/CPCoalHandling/?CPNo=2/3', '_blank');
   }
 
   convertToCSV(data: HistoricalData[]): string {
@@ -283,7 +300,13 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
 
   exportData(): void {
+    if (!this.dateError) {
     const csv = this.convertToCSV(this.dataSource.data);
     this.downloadCSV(csv, 'exportedData.csv');
   }
+  
+  else {
+    console.error('Start date cannot be later than the End Date ')
+  }
+}
 }
