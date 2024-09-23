@@ -1,6 +1,4 @@
 import { Component, Inject, OnInit, OnDestroy, ViewChild, TemplateRef, ViewEncapsulation } from '@angular/core';
-import { AuthServiceService } from '../auth-service.service';
-import { WindowsAuth } from '../CPCH_API/windowsAuth.service';
 import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { StateService } from '../state.service';
@@ -21,6 +19,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TabService } from '../tab.service';
+import { AuthService } from '../CPCH_API/auth.service';
 
 
 export interface ShiftLog {
@@ -71,8 +70,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
 
 
-  constructor(private authService: AuthServiceService,
-    private windowsAuth: WindowsAuth,
+  constructor(private authService: AuthService,
     private router: Router,
     private stateService: StateService,
     private shiftCommentsService: ShiftCommentsService,
@@ -96,7 +94,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     //   }
     // );
 
-    this.subscription = this.windowsAuth.operationHide$.subscribe({
+    this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
       },
@@ -218,7 +216,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   }
 
   getCurrentUser(): void {
-    this.windowsAuth.getUserName().subscribe(
+    this.authService.getUserName().subscribe(
       (userData) => {
         this.currentuser = userData[0].OS_User_Name;
         console.log('Current user:', this.currentuser);
@@ -400,8 +398,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
        private snackBar: MatSnackBar,
        private router: Router,
        private stateService: StateService,
-       private windowsAuth: WindowsAuth,
-       private tabService: TabService
+       private tabService: TabService,
+       private authService: AuthService
 
        ) {}
 

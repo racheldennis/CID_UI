@@ -1,6 +1,5 @@
 import { Component, Inject, OnInit, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
-import { WindowsAuth } from '../CPCH_API/windowsAuth.service';
 import { Observable, Subscription, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { CoalShiftService } from '../CPCH_API/coal-shift.service';
 import { CoalBlendsService } from '../CPCH_API/coal-blends.service';
@@ -10,6 +9,7 @@ import { Router } from '@angular/router';
 import { StateService } from '../state.service';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DatePipe } from '@angular/common';
+import { AuthService } from '../CPCH_API/auth.service';
 
 export interface BlendChange {
   deliveredOn: string;
@@ -134,14 +134,15 @@ export class BlendChangeComponent implements OnInit {
 
 
 
-  constructor(private windowsAuth: WindowsAuth,
+  constructor(
+    private authService: AuthService,
     private coalShiftService: CoalShiftService,
     private coalBlendsService: CoalBlendsService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar) {}
 
 ngOnInit(): void {
-    this.subscription = this.windowsAuth.operationHide$.subscribe({
+    this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
       },

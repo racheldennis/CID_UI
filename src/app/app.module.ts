@@ -32,8 +32,6 @@ import { MatMenuTrigger } from '@angular/material/menu';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBar, MatProgressBarModule} from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { WindowsAuth } from './CPCH_API/windowsAuth.service';
-import { AuthServiceService } from './auth-service.service';
 import { ContentFetchService } from './content-fetch.service';
 import { FooterComponent } from './footer/footer.component';
 import { MatNativeDateModule } from '@angular/material/core';
@@ -48,6 +46,7 @@ import { MatSortModule } from '@angular/material/sort';
 import { MatDialogModule } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { AuthService } from './CPCH_API/auth.service';
 
 
 @NgModule({
@@ -106,8 +105,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   ],
   providers: [
     BaseApiUrl,
-    WindowsAuth,
-    AuthServiceService,
+    AuthService,
     ContentFetchService,
     ShiftsComponent,
     { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptorService, multi: true }

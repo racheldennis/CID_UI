@@ -1,5 +1,4 @@
 import { Component, OnInit, OnDestroy, TemplateRef, enableProdMode } from '@angular/core';
-import { WindowsAuth } from '../CPCH_API/windowsAuth.service';
 import { Subscription } from 'rxjs';
 import { CoalHandlingModel, CoalToCokePlantModel, CoalTreatmentModel } from '../Models/shift-comments.model';
 import { ShiftCommentsService } from '../CID_API/shift-comments.service';
@@ -12,6 +11,7 @@ import { CoalRunSupplyModel, EmplModel } from '../Models/CPCH_API.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { StateService } from '../state.service';
 import { MatDialog } from '@angular/material/dialog';
+import { AuthService } from '../CPCH_API/auth.service';
 
 
 interface CP2 {
@@ -51,17 +51,23 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     seqId: '',
     // from: (new Date).toISOString(), // Set default values as needed
     // to: new Date((new Date).getTime() + 1.5 * 60 * 60 * 1000).toISOString(), // 1.5 hours later\
-    from: (() => {
-      const fromDate = new Date();
-      fromDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
-      return fromDate.toISOString();
-    })(),
     
-    to: (() => {
-      const toDate = new Date(new Date().getTime() + 1.5 * 60 * 60 * 1000); // 1.5 hours later
-      toDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
-      return toDate.toISOString();
-    })(),
+    from: '',
+    to: '',
+    
+    
+    // from: (() => {
+    //   const fromDate = new Date();
+    //   fromDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
+
+    //   return fromDate.toISOString();
+    // })(),
+    
+    // to: (() => {
+    //   const toDate = new Date(new Date().getTime() + 1.5 * 60 * 60 * 1000); // 1.5 hours later
+    //   toDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
+    //   return toDate.toISOString();
+    // })(),
     
     eventMinutes: 0,
     tons: 0,
@@ -96,7 +102,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   employeeNames!: { emplNo: string, emplName: string }[];
 
 
-  constructor(private windowsAuth: WindowsAuth, private shiftCommentsService: ShiftCommentsService, private coalShiftService: CoalShiftService, private router: Router,
+  constructor(private authService: AuthService, private shiftCommentsService: ShiftCommentsService, private coalShiftService: CoalShiftService, private router: Router,
     private coalRunService: CoalRunService, 
     private coalRunSupplyService: CoalRunSupplyService,
     private snackBar: MatSnackBar,
@@ -111,7 +117,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     // // Access query parameter 'q'
     // this.route.queryParams.subscribe((params: Params) => {
     //   this.searchTerm = params['q']; });
-    this.subscription = this.windowsAuth.operationHide$.subscribe({
+    this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
       },

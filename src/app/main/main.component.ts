@@ -4,7 +4,6 @@ import { MatTableModule } from '@angular/material/table';
 import { SaveChangesService } from '../save-changes.service';
 import { StateService } from '../state.service';
 import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
-import { WindowsAuth } from '../CPCH_API/windowsAuth.service';
 import { ShiftCommentsService } from '../CID_API/shift-comments.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CoalUsageService } from '../CPCH_API/coal-usage.service';
@@ -19,6 +18,7 @@ import { MaintService } from '../CPCH_API/maint.service';
 import { MatTabChangeEvent } from '@angular/material/tabs';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
+import { AuthService } from '../CPCH_API/auth.service';
 
 interface Operator {
   isOperator: boolean;
@@ -104,7 +104,7 @@ export class MainComponent implements OnInit {
 
   constructor(private saveChangesService: SaveChangesService,
     private stateService: StateService,
-    private windowsAuth: WindowsAuth,
+    private authService: AuthService,
     private router: Router,
     // private coalRunService: CoalRunService,
     private coalRunSupplyService: CoalRunSupplyService,
@@ -142,7 +142,7 @@ export class MainComponent implements OnInit {
     //   // Perform further logic with cokePlant2Data and cokePlant3Data
     // });
     this.calculateCoalUsageTotals();
-    this.subscription = this.windowsAuth.operationHide$.subscribe({
+    this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
       },
@@ -215,7 +215,7 @@ export class MainComponent implements OnInit {
   }
 
   getCurrentUser(): void {
-    this.windowsAuth.getUserName().subscribe(
+    this.authService.getUserName().subscribe(
       (userData) => {
         this.currentuser = userData[0].OS_User_Name;
         console.log('Current user:', this.currentuser);

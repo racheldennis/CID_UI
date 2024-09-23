@@ -1,8 +1,8 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { WindowsAuth } from '../CPCH_API/windowsAuth.service';
 import { Subscription } from 'rxjs';
 import { WindowsAuthenticationModel } from '../Models/header.model';
+import { AuthService } from '../CPCH_API/auth.service';
 
 
 @Component({
@@ -20,10 +20,10 @@ export class FooterComponent implements OnInit, OnDestroy {
   authenticatedUser: string | null = null;
 
   
-  constructor(private router: Router, private windowsAuth: WindowsAuth) { }
+  constructor(private router: Router, private authService: AuthService) { }
 
   ngOnInit(): void {
-    this.subscription = this.windowsAuth.operationHide$.subscribe({
+    this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
       },
@@ -48,7 +48,7 @@ export class FooterComponent implements OnInit, OnDestroy {
   }
 
   onEmailClick() {
-    this.windowsAuth.getUserName().subscribe((WindowsAuthenticationData) => {
+    this.authService.getUserName().subscribe((WindowsAuthenticationData) => {
       this.WindowsAuthentication = WindowsAuthenticationData;
       if (this.WindowsAuthentication && this.WindowsAuthentication.length > 0) {
         const userName = this.WindowsAuthentication[0].OS_User_Name;
@@ -62,7 +62,7 @@ export class FooterComponent implements OnInit, OnDestroy {
 
   allowOp(){
     this.operation_hide = !this.operation_hide;
-    this.windowsAuth.setOperationHide(this.operation_hide);
+    this.authService.setOperationHide(this.operation_hide);
 
   }
 }

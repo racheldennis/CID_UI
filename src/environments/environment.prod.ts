@@ -19,7 +19,7 @@ export const environment = {
   //By Default - without the attribute added in the command - it will go to environment.ts
   
   // serverUrl: 'http://dof-pavmfinweb/Launch/LaunchAPI/api/'     //Prod
-  serverUrl: 'http://passtg/' 
+  serverUrl: 'http://pasweb/' 
 
   
   //AMOS-Aug 15,2022
