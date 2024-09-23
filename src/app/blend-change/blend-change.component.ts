@@ -1,15 +1,15 @@
 import { Component, Inject, OnInit, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { Observable, Subscription, catchError, forkJoin, map, of, switchMap } from 'rxjs';
-import { CoalShiftService } from '../CPCH_API/coal-shift.service';
-import { CoalBlendsService } from '../CPCH_API/coal-blends.service';
+import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
+import { CoalBlendsService } from '../services/CPCH_API/coal-blends.service';
 import { CoalBlendsModel, EmplModel } from '../Models/CPCH_API.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
-import { StateService } from '../state.service';
+import { StateService } from '../services/state.service';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DatePipe } from '@angular/common';
-import { AuthService } from '../CPCH_API/auth.service';
+import { AuthService } from '../services/CPCH_API/auth.service';
 
 export interface BlendChange {
   deliveredOn: string;

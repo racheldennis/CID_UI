@@ -1,24 +1,24 @@
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatTableModule } from '@angular/material/table';
-import { SaveChangesService } from '../save-changes.service';
-import { StateService } from '../state.service';
+import { SaveChangesService } from '../services/save-changes.service';
+import { StateService } from '../services/state.service';
 import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
-import { ShiftCommentsService } from '../CID_API/shift-comments.service';
+import { ShiftCommentsService } from '../services/CID_API/shift-comments.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CoalUsageService } from '../CPCH_API/coal-usage.service';
-import { CoalShiftService } from '../CPCH_API/coal-shift.service';
+import { CoalUsageService } from '../services/CPCH_API/coal-usage.service';
+import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { EmplModel, CoalShiftModel, CoalUsageModel, CoalScraprLogModel, CoalRunSupplyModel, CoalBulkMoistModel, MaintDataModel, CoalRunSummaryModel} from '../Models/CPCH_API.model';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { CoalScraprLogService } from '../CPCH_API/coal-scrapr-log.service';
+import { CoalScraprLogService } from '../services/CPCH_API/coal-scrapr-log.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { CoalRunSupplyService } from '../CPCH_API/coal-run-supply.service';
-import { CoalBulkMoistService } from '../CPCH_API/coal-bulk-moist.service';
-import { MaintService } from '../CPCH_API/maint.service';
+import { CoalRunSupplyService } from '../services/CPCH_API/coal-run-supply.service';
+import { CoalBulkMoistService } from '../services/CPCH_API/coal-bulk-moist.service';
+import { MaintService } from '../services/CPCH_API/maint.service';
 import { MatTabChangeEvent } from '@angular/material/tabs';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
-import { AuthService } from '../CPCH_API/auth.service';
+import { AuthService } from '../services/CPCH_API/auth.service';
 
 interface Operator {
   isOperator: boolean;

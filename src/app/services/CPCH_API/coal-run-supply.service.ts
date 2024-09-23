@@ -3,10 +3,10 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Observable, BehaviorSubject, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { ShiftCommentsService } from '../CID_API/shift-comments.service';
-import { ScrapperLogModel } from '../Models/shift-comments.model';
-import { CoalScraprLogModel, CoalRunSupplyModel, CoalRunSummaryModel } from '../Models/CPCH_API.model';
+import { ScrapperLogModel } from '../../Models/CID_API.model';
+import { CoalScraprLogModel, CoalRunSupplyModel, CoalRunSummaryModel } from '../../Models/CPCH_API.model';
 import { CoalScraprLogService } from './coal-scrapr-log.service';
-import { selectedGuard } from '../selected.guard';
+import { selectedGuard } from '../../../guards/selected.guard';
 
 // export interface CoalRunSupply {
 //   coal: string,

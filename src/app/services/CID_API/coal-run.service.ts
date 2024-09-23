@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { ShiftCommentsService } from './shift-comments.service';
-import { CoalToCokePlantModel } from '../Models/shift-comments.model';
+import { CoalToCokePlantModel } from '../../Models/CID_API.model';
 
 export interface CoalRun {
   type: '2CP' | '3CP';

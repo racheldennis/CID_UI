@@ -1,14 +1,14 @@
 import { Component, Inject, OnInit, OnDestroy, ViewChild, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
 import { Router } from '@angular/router';
-import { StateService } from '../state.service';
-import { ShiftCommentsService } from '../CID_API/shift-comments.service';
-import { CoalHandlingModel } from '../Models/shift-comments.model';
+import { StateService } from '../services/state.service';
+import { ShiftCommentsService } from '../services/CID_API/shift-comments.service';
+import { CoalHandlingModel } from '../Models/CID_API.model';
 import { ShiftsDataService } from './shifts.service';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { matSelectAnimations } from '@angular/material/select';
-import { CoalShiftService } from '../CPCH_API/coal-shift.service';
+import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { CoalShiftModel, EmplModel } from '../Models/CPCH_API.model';
 import { MatTableDataSource } from '@angular/material/table';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -18,8 +18,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'; 
 import { HttpClient } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TabService } from '../tab.service';
-import { AuthService } from '../CPCH_API/auth.service';
+import { TabService } from '../services/tab.service';
+import { AuthService } from '../services/CPCH_API/auth.service';
 
 
 export interface ShiftLog {

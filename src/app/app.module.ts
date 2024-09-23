@@ -3,7 +3,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { RouterModule, Routes, CanActivateFn} from '@angular/router';
-import { MaterialModule } from './Models/material-module';
+import { MaterialModule } from './material-module';
 
 import { AppComponent } from './app.component';
 
@@ -32,7 +32,7 @@ import { MatMenuTrigger } from '@angular/material/menu';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBar, MatProgressBarModule} from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { ContentFetchService } from './content-fetch.service';
+import { ContentFetchService } from './services/content-fetch.service';
 import { FooterComponent } from './footer/footer.component';
 import { MatNativeDateModule } from '@angular/material/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -46,7 +46,7 @@ import { MatSortModule } from '@angular/material/sort';
 import { MatDialogModule } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { AuthService } from './CPCH_API/auth.service';
+import { AuthService } from './services/CPCH_API/auth.service';
 
 
 @NgModule({

@@ -1,17 +1,17 @@
 import { Component, OnInit, OnDestroy, TemplateRef, enableProdMode } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { CoalHandlingModel, CoalToCokePlantModel, CoalTreatmentModel } from '../Models/shift-comments.model';
-import { ShiftCommentsService } from '../CID_API/shift-comments.service';
-import { CoalRunService } from '../CID_API/coal-run.service';
+import { CoalHandlingModel, CoalToCokePlantModel, CoalTreatmentModel } from '../Models/CID_API.model';
+import { ShiftCommentsService } from '../services/CID_API/shift-comments.service';
+import { CoalRunService } from '../services/CID_API/coal-run.service';
 // import { CokePlant2Resolver } from '../coke-plant-2-resolver.service';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { CoalShiftService } from '../CPCH_API/coal-shift.service';
-import { CoalRunSupplyService } from '../CPCH_API/coal-run-supply.service';
+import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
+import { CoalRunSupplyService } from '../services/CPCH_API/coal-run-supply.service';
 import { CoalRunSupplyModel, EmplModel } from '../Models/CPCH_API.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { StateService } from '../state.service';
+import { StateService } from '../services/state.service';
 import { MatDialog } from '@angular/material/dialog';
-import { AuthService } from '../CPCH_API/auth.service';
+import { AuthService } from '../services/CPCH_API/auth.service';
 
 
 interface CP2 {

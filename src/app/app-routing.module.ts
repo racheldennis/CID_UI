@@ -7,9 +7,9 @@ import { CokePlant2Component } from './coke-plant-2/coke-plant-2.component';
 import { CokePlant3Component } from './coke-plant-3/coke-plant-3.component';
 import { CoalKpisComponent } from './coal-kpis/coal-kpis.component';
 import { BlendChangeComponent } from './blend-change/blend-change.component';
-import { externalUrlGuard } from './external-url.guard';
+import { externalUrlGuard } from '../guards/external-url.guard';
 // import { CokePlant2Resolver } from './coke-plant-2-resolver.service';
-import { selectedGuard } from './selected.guard';
+import { selectedGuard } from '../guards/selected.guard';
 
 const routes: Routes = [
   { path: 'shifts', component: ShiftsComponent},

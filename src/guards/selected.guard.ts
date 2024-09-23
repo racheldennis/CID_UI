@@ -1,6 +1,6 @@
 import { inject} from '@angular/core';
 import { CanActivateFn, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
-import { ShiftsComponent } from './shifts/shifts.component';
+import { ShiftsComponent } from '../app/shifts/shifts.component';
 
 export const selectedGuard: CanActivateFn = (
   route: ActivatedRouteSnapshot, 

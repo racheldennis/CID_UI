@@ -1,16 +1,16 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { Subscription, catchError, of } from 'rxjs';
-import { ShiftCommentsService } from '../CID_API/shift-comments.service';
-import { ScrapperLogModel } from '../Models/shift-comments.model';
-import { CoalShiftService } from '../CPCH_API/coal-shift.service';
-import { CoalScraprLogService } from '../CPCH_API/coal-scrapr-log.service';
+import { ShiftCommentsService } from '../services/CID_API/shift-comments.service';
+import { ScrapperLogModel } from '../Models/CID_API.model';
+import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
+import { CoalScraprLogService } from '../services/CPCH_API/coal-scrapr-log.service';
 import { CoalScraprLogModel, CoalEquipNamesModel, CoalNamesModel, EmplModel } from '../Models/CPCH_API.model';
-import { CoalBlendsService } from '../CPCH_API/coal-blends.service';
+import { CoalBlendsService } from '../services/CPCH_API/coal-blends.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
-import { StateService } from '../state.service';
-import { AuthService } from '../CPCH_API/auth.service';
+import { StateService } from '../services/state.service';
+import { AuthService } from '../services/CPCH_API/auth.service';
 
 
 export interface ScraperLog {
