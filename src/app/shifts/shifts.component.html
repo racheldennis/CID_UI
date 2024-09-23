@@ -1,8 +1,9 @@
-<button 
+<div class="mainContainer">
+
+  <button 
   mat-raised-button 
   color="accent" 
-  class="add-button" 
-  style="float: right;" 
+  style="float: right; margin: 10px;" 
   [disabled]="disableShiftButton || operation_hide" 
    (click)="openShiftDialog()"
    [matTooltip]="disableShiftButton ? 'Exceeded number of Shift Reports for Today' : ''"
@@ -10,9 +11,7 @@
   Add New Shift
 </button>
 
-<div class="mainContainer">
-
-  <mat-card>
+  <!-- <mat-card> -->
     <table mat-table [dataSource]="pagedShiftLogs" class="mat-elevation-z8" >
       <!-- Action Column -->
       <ng-container matColumnDef="action">
@@ -80,7 +79,7 @@
                    showFirstLastButtons
                    aria-label="Select page of periodic elements">
     </mat-paginator>
-  </mat-card>
+  <!-- </mat-card> -->
 </div>
 
 <!-- <ng-template #shiftDialogTemplate>
