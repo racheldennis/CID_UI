@@ -4,10 +4,10 @@ import { MatPaginator } from '@angular/material/paginator';
 import { CoalBulkMoistService } from '../CPCH_API/coal-bulk-moist.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CoalBulkMoistModel } from '../Models/CPCH_API.model';
-import { WindowsAuth } from '../CPCH_API/windowsAuth.service';
 import moment from 'moment';
 import { Subscription } from 'rxjs';
 import { MatSort } from '@angular/material/sort';
+import { AuthService } from '../CPCH_API/auth.service';
 
 interface HistoricalData {
   date: string;
@@ -60,7 +60,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   constructor(
     private coalBulkMoistService: CoalBulkMoistService,
     private snackBar: MatSnackBar,
-    private windowsAuth: WindowsAuth
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -68,7 +68,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     this.selectedFilterPlant = '0';
     this.getLastTenRecords();
     this.getCurrentUser();
-    this.subscription = this.windowsAuth.operationHide$.subscribe({
+    this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
       },
@@ -101,7 +101,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
 
   getCurrentUser(): void {
-    this.windowsAuth.getUserName().subscribe(
+    this.authService.getUserName().subscribe(
       (userData) => {
         this.currentuser = userData[0].OS_User_Name;
         console.log('Current user:', this.currentuser);

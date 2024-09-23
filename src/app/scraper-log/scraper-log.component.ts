@@ -1,6 +1,5 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
-import { WindowsAuth } from '../CPCH_API/windowsAuth.service';
 import { Subscription, catchError, of } from 'rxjs';
 import { ShiftCommentsService } from '../CID_API/shift-comments.service';
 import { ScrapperLogModel } from '../Models/shift-comments.model';
@@ -11,6 +10,7 @@ import { CoalBlendsService } from '../CPCH_API/coal-blends.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { StateService } from '../state.service';
+import { AuthService } from '../CPCH_API/auth.service';
 
 
 export interface ScraperLog {
@@ -115,7 +115,7 @@ export class ScraperLogComponent implements OnInit {
   
   selectedCoalType: string | null = null; // Variable to hold the selected coal type
 
-  constructor(private windowsAuth: WindowsAuth,
+  constructor(private authService: AuthService,
     private shiftCommentsService: ShiftCommentsService,
     private coalShiftService: CoalShiftService,
     private coalScraprLogService: CoalScraprLogService,
@@ -126,7 +126,7 @@ export class ScraperLogComponent implements OnInit {
     ) {}
 
   ngOnInit(): void {
-    this.subscription = this.windowsAuth.operationHide$.subscribe({
+    this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
       },
@@ -198,7 +198,7 @@ export class ScraperLogComponent implements OnInit {
   //   }
 
   getCurrentUser(): void {
-    this.windowsAuth.getUserName().subscribe(
+    this.authService.getUserName().subscribe(
       (userData) => {
         this.currentuser = userData[0].OS_User_Name;
         console.log('Current user:', this.currentuser);
