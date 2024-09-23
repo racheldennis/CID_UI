@@ -10,11 +10,11 @@ import { MatTableDataSource } from '@angular/material/table';
 import { MatSort } from '@angular/material/sort';
 import { RouterLinkActive } from '@angular/router';
 import { MatMenuTrigger, MatMenu } from '@angular/material/menu';
-import { SaveChangesService } from '../save-changes.service';
+import { SaveChangesService } from '../services/save-changes.service';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MatInputModule } from '@angular/material/input';
-import { TabService } from '../tab.service';
-import { AuthService } from '../CPCH_API/auth.service';
+import { TabService } from '../services/tab.service';
+import { AuthService } from '../services/CPCH_API/auth.service';
 
 
 
@@ -25,62 +25,19 @@ import { AuthService } from '../CPCH_API/auth.service';
 })
 
 @Injectable()
-export class HeaderComponent implements OnInit {
-  navLinks: any[];
-  mainMenu!: MatMenuTrigger;
-  activeLinkIndex = -1;
-  activeLink: any;
-  Current_DateTime: string = '';
-  UserName!: string;
-  Login!: string;
-  WindowsAuthentication!: WindowsAuthenticationModel[];
-  operation_hide = true;
-  highlightedAction = false;
-
-  // _userCds : UserCd[];
-  // someUser : string;
-
-  // User_List: any[] = [
-  //   {
-  //     Index: 0,
-  //     OS_User_Name: 'amosca',
-  //     Full_Name: 'Angelo Mosca'
-  //   }, {
-  //     Index: 1,
-  //     OS_User_Name: 'ktaylor',
-  //     Full_Name: 'Karen Taylor'
-  //   }, {
-  //     Index: 2,
-  //     OS_User_Name: 'vvaculik',
-  //     Full_Name: 'Vit Vaculik'
-  //   }, {
-  //     Index: 3,
-  //     OS_User_Name: 'mwemekam',
-  //     Full_Name: 'Mark Wemekamp'
-  //     },
-  //      {
-  //       Index: 4,
-  //       OS_User_Name: 'mtolton',
-  //       Full_Name: 'Mike Tolton'
-  //     },
-  //     {
-  //       Index: 5,
-  //       OS_User_Name: 'vroy',
-  //       Full_Name: 'Vince Roy'
-  //     },
-  //     {
-  //       Index: 6,
-  //       OS_User_Name: 'rdennis',
-  //       Full_Name: 'Rachel Dennis'
-  //     }
-
-  // ];
-
-    // Confirmation Dialog
-  // dialogRef: MatDialogRef<ConfirmationDialogComponent>;
-  // ErrorOKdialogRef: MatDialogRef<ConfirmationErrorOKDialogComponent>;
-
-  currentTab: string;
+export class HeaderComponent implements OnInit { 
+  navLinks: any[]; // Array for storing tab links
+  mainMenu!: MatMenuTrigger; // Main menu trigger variable
+  activeLinkIndex = -1; // Index of the active link
+  activeLink: any; // Currently active link
+  current_DateTime: string = ''; // Current date and time string
+  userName!: string; // Logged-in user's name
+  login!: string; // User login name (OS)
+  windowsAuthentication!: WindowsAuthenticationModel[]; // Array to hold Windows authentication data
+  operation_hide = true; // Boolean to hide certain operations based on access
+  highlightedAction = false; // Boolean to track whether tabs should be enabled
+  retreivedAllData = false;
+  currentTab: string; // Holds the currently selected tab
 
   constructor(
     private authService: AuthService, 
@@ -92,88 +49,59 @@ export class HeaderComponent implements OnInit {
     private tabService: TabService
 
   ) {
-
-
+    // Initialize navigation links for the header tabs
     this.navLinks = [
-      { label: 'Shifts', link: '/shifts'},
-      { 
-        label: 'Main', 
-        link: '/main', disabled: !this.highlightedAction 
-      },
-      { label: 'Scraper Log', link: '/scraper-log', disabled: !this.highlightedAction  },
-      { label: 'Coke Plant 2', link: '/coke-plant-2', disabled: !this.highlightedAction  },
-      { label: 'Coke Plant 3', link: '/coke-plant-3', disabled: !this.highlightedAction  },
+      { label: 'Shifts', link: '/shifts' },
+      { label: 'Main', link: '/main', disabled: !this.highlightedAction },
+      { label: 'Scraper Log', link: '/scraper-log', disabled: !this.highlightedAction },
+      { label: 'Coke Plant 2', link: '/coke-plant-2', disabled: !this.highlightedAction },
+      { label: 'Coke Plant 3', link: '/coke-plant-3', disabled: !this.highlightedAction },
       { label: 'Coal KPI\'s', link: '/coal-kpis' },
       { label: 'Blend Change', link: '/blend-change' },
     ];
 
-    this.currentTab = this.router.url;
-
+    this.currentTab = this.router.url; // Set the initial tab based on the router's current URL
   }
-
-  // isSelected(route: string): boolean {
-  //   return this.router.url === route;
-  // }
-
-  // isSelected(route: string): boolean {
-  //   console.log("isSelected ran");
-  //   return this.router.isActive(route, true);
-  // }
-
-  retreivedAllData: boolean = false;
 
   ngOnInit(): void {
+    this.checkHighlightedAction(); // Check if tabs should be enabled or disabled
+    this.updateNavLinksBasedOnAction(); // Update tabs based on the highlighted action
 
-    this.checkHighlightedAction();
-    this.updateNavLinksBasedOnAction();
-
+    // Fetch user AD groups from the authService
     this.authService.getUserADGroups().subscribe(
-      (value)=> {
-        console.log("ADCalled, value is "+JSON.stringify(value) + "--And the authService.ActiveDirectorySecurity is set ");
-        this.authService.ActiveDirectorySecurity=value;
-        this.getAdministratorAccess(); // check if user has admin access
-        this.retreivedAllData=true;
+      (value) => {
+        console.log("ADCalled, value is " + JSON.stringify(value) + "--And the authService.ActiveDirectorySecurity is set ");
+        this.authService.ActiveDirectorySecurity = value;
+        this.getAdministratorAccess(); // Check if the user has admin access
+        this.retreivedAllData = true; // Data retrieval flag
       },
-      (error) => {console.log('Cant get getUserADGroups() ', error); }
-    )
+      (error) => { console.log('Cant get getUserADGroups()', error); }
+    );
 
-  //   this.router.events.subscribe((res) => {
-  //     this.activeLinkIndex = this.navLinks.indexOf(this.navLinks.find(tab => tab.link === '.' + this.router.url));
-  // });
+    // Subscribe to tab enabling state from tabService
+    this.tabService.getTabsEnabled().subscribe(enabled => {
+      this.highlightedAction = enabled;
+      this.updateNavLinksBasedOnAction();
+    });
 
-  this.tabService.getTabsEnabled().subscribe(enabled => {
-    this.highlightedAction = enabled;
-    this.updateNavLinksBasedOnAction();
-  });
+    // Listen for route changes to update the current tab
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        this.currentTab = this.router.url;
+        this.updateActiveLink(); // Update the active tab link based on the URL
+      }
+    });
 
-  this.router.events.subscribe(event => {
-    if (event instanceof NavigationEnd) {
-      this.currentTab = this.router.url;
-      this.updateActiveLink();
-    }
-  });
-  // this.updateActiveLink();
-
-    // this.restService.getUserPA().subscribe(  
-    //   (usercds: UserCd[]) => {
-    //     this._userCds = usercds;
-    //     console.log("User  called" + this._userCds);    
-    //   }
-    // );
-    // this.someUser = this.compService.getUser();
-    
+    // Set up an interval to update the current date and time every second
     setInterval(() => {
-      this.Current_DateTime = moment().format('ddd MMM Do YYYY h:mm:ss A');      
-    }, 1000); // Updates the time every second
+      this.current_DateTime = moment().format('ddd MMM Do YYYY h:mm:ss A'); // Format the date and time
+    }, 1000);
 
-    this.getUserName();
-
-    this.currentTab = this.router.url; // Initialize the current tab
-
-    
-
+    this.getUserName(); // Fetch the username from the authService
+    this.currentTab = this.router.url; // Initialize the current tab based on the router's URL
   }
 
+// if shift Log is selected then the following tabs is accessible to the user
   updateNavLinksBasedOnAction() {
     this.navLinks = this.navLinks.map(tab => {
       if (['/main', '/scraper-log', '/coke-plant-2', '/coke-plant-3'].includes(tab.link)) {
@@ -183,6 +111,7 @@ export class HeaderComponent implements OnInit {
     });
   }
 
+// check if shift log is selected
   checkHighlightedAction() {
     // Simulating the highlightedAction check
     if (this.highlightedAction === null) {
@@ -217,10 +146,12 @@ export class HeaderComponent implements OnInit {
     
   // }
 
- updateActiveLink() {
+  // Update the currently active tab based on the router URL
+  updateActiveLink() {
     this.activeLink = this.navLinks.find(link => this.router.url.startsWith(link.link));
   }
 
+  // Check if a specific route is selected
   isSelected(route: string): boolean {
     return this.router.isActive(route, true);
   }
@@ -231,11 +162,12 @@ export class HeaderComponent implements OnInit {
   //   this.activeLink = this.navLinks.find(link => url.startsWith(link.link));
   // }
 
+  // Navigate to the main menu and open it
   toggleMainMenu(event: Event) {
     event.preventDefault();
     this.router.navigate(['/main']).then(() => {
       if (this.mainMenu) {
-        this.mainMenu.openMenu();
+        this.mainMenu.openMenu(); // Open the main menu if the menu trigger exists
       }
     });
   }
@@ -253,70 +185,47 @@ export class HeaderComponent implements OnInit {
   //   }
   // }
   
-
+  // Determine if the main tab is active based on the link
   isActiveMainTab(link: string): boolean {
     // Add logic to determine if the tab is active
     return this.router.url === link;
   }
   
 
-
+  // Fetch administrator access from authService and hide operations based on admin status
   getAdministratorAccess() {
     const isAdmin = this.authService.getAdminAccess();
-    this.authService.setOperationHide(!isAdmin);
+    this.authService.setOperationHide(!isAdmin); // Hide operations if the user is not an admin
     this.operation_hide = this.authService.getOperationHide();
     console.log("admin: " + isAdmin);
     return isAdmin;
   }
 
-  getUserName() 
-  {
-    //AMOS-Oct 27,2022-testing the updated function of WindowsAuthentication
-    //If I ALREADY HAVE the username
-
-    // get user name Web API call
-     this.authService.getUserName().subscribe((WindowsAuthenticationData) => {
-      this.WindowsAuthentication = WindowsAuthenticationData;
-      // console.log(this.WindowsAuthentication);
-      if (this.WindowsAuthentication.length === 0)
-      {
-        console.log('Web API Error - WindowsAuthentication.length is empty.');
-      } 
-      else 
-      {
-        // create username session variable
-        this.UserName = this.WindowsAuthentication[0].Full_User_Name;
-        this.Login = this.WindowsAuthentication[0].OS_User_Name;
-        localStorage.setItem('Full_Name', this.WindowsAuthentication[0].Full_User_Name);
-        localStorage.setItem('OS_User_Name', this.WindowsAuthentication[0].OS_User_Name);
-      
-        //AMOS-TESTING ONLY
-        /*
-        this.WindowsAuthentication[0].OS_User_Name = 'amosca';
-        this.WindowsAuthentication[0].Full_User_Name =  'AMOS-HARDCODED';
-        this.UserName = 'AMOS-HARDCODED';
-        localStorage.setItem('Full_Name', 'AMOS-HARDCODED');
-        localStorage.setItem('OS_User_Name', 'amosca');
-        */
-        
-        //console.log('getUserName:OS_User_name:' +  this.WindowsAuthentication[0].OS_User_Name);
-
-      //not needed anymore since User_List not being used for Admin Access (replaced code with getAdministratorAccess())
-      //   for (let i = 0; i < this.User_List.length; i++) {
-      //     if (this.WindowsAuthentication[0].OS_User_Name === this.User_List[i].OS_User_Name) {
-      //       this.operation_hide = false;
-      //     }
-      //   }
-     }
+  // Fetch the username from the authentication service
+  getUserName() {
+    this.authService.getUserName().subscribe((WindowsAuthenticationData) => {
+      this.windowsAuthentication = WindowsAuthenticationData; // Set Windows authentication data
+      if (this.windowsAuthentication.length === 0) {
+        console.log('Web API Error - windowsAuthentication.length is empty.');
+      } else {
+        this.userName = this.windowsAuthentication[0].Full_User_Name; // Set the user's full name
+        this.login = this.windowsAuthentication[0].OS_User_Name; // Set the user's OS login name
+        localStorage.setItem('Full_Name', this.windowsAuthentication[0].Full_User_Name); // Save full name to localStorage
+        localStorage.setItem('OS_User_Name', this.windowsAuthentication[0].OS_User_Name); // Save OS username to localStorage
+      }
     }, (error) => {
-      // this.openErrorOKDialog(error['error']['Message']);
-    }
-    
-    );
+      // Handle error (optional)
+    });
   }
 
-  ClicktoHomeComponent() {
-    this.router.navigate(['/']);
+  // Navigate to the home component when clicked
+  homeClicked() {
+    this.router.navigate(['/home']);
+  }
+
+  // Set the current tab based on navigation
+  setCurrentTab() {
+    this.currentTab = this.router.url;
   }
 
 }
