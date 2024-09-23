@@ -3,7 +3,6 @@ import moment from 'moment';
 import { Router, NavigationEnd} from '@angular/router';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterModule } from '@angular/router';
-import { WindowsAuth } from '../windowsAuth.service';
 import { WindowsAuthenticationModel} from '../Models/header.model';
 import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatIconRegistry } from '@angular/material/icon';
@@ -12,23 +11,10 @@ import { MatSort } from '@angular/material/sort';
 import { RouterLinkActive } from '@angular/router';
 import { MatMenuTrigger, MatMenu } from '@angular/material/menu';
 import { SaveChangesService } from '../save-changes.service';
-
 import { DomSanitizer } from '@angular/platform-browser';
-// import { ErrorConfirmDialogComponent, ConfirmationErrorOKDialogComponent, ConfirmationDialogComponent } from '../ConfirmDialog/confirmation-dialog.component';
-// import { AddEditBannerDialogComponent} from '../add-edit-banner-dialog/add-edit-banner-dialog.component';
-
-
-//AMOS-TEST-APRIL7,2021 - tryint to call AUDIT function
-// import {  UpdateTabDataModel}  from '../Models/landing-page.model';
-
-//rden 05-23-2024 (To use for ActiveDirectory)
-import { AuthServiceService } from '../auth-service.service';
-
-// import { UserCd } from '../Models/User';
-// import { AnnotRestService } from '../Annotation/annot-rest.service';
-// import { AnnotCompService } from '../Annotation/annot-comp.service';
 import { MatInputModule } from '@angular/material/input';
 import { TabService } from '../tab.service';
+import { AuthService } from '../CPCH_API/auth.service';
 
 
 
@@ -97,8 +83,7 @@ export class HeaderComponent implements OnInit {
   currentTab: string;
 
   constructor(
-    private AuthService: AuthServiceService, 
-    private WindowsAuth: WindowsAuth, 
+    private authService: AuthService, 
     private router: Router,
     private dialog: MatDialog,
     iconRegistry: MatIconRegistry,
@@ -142,10 +127,10 @@ export class HeaderComponent implements OnInit {
     this.checkHighlightedAction();
     this.updateNavLinksBasedOnAction();
 
-    this.AuthService.getUserADGroups().subscribe(
+    this.authService.getUserADGroups().subscribe(
       (value)=> {
-        console.log("ADCalled, value is "+JSON.stringify(value) + "--And the AuthService.ActiveDirectorySecurity is set ");
-        this.AuthService.ActiveDirectorySecurity=value;
+        console.log("ADCalled, value is "+JSON.stringify(value) + "--And the authService.ActiveDirectorySecurity is set ");
+        this.authService.ActiveDirectorySecurity=value;
         this.getAdministratorAccess(); // check if user has admin access
         this.retreivedAllData=true;
       },
@@ -277,9 +262,9 @@ export class HeaderComponent implements OnInit {
 
 
   getAdministratorAccess() {
-    const isAdmin = this.AuthService.getAdminAccess();
-    this.WindowsAuth.setOperationHide(!isAdmin);
-    this.operation_hide = this.WindowsAuth.getOperationHide();
+    const isAdmin = this.authService.getAdminAccess();
+    this.authService.setOperationHide(!isAdmin);
+    this.operation_hide = this.authService.getOperationHide();
     console.log("admin: " + isAdmin);
     return isAdmin;
   }
@@ -290,7 +275,7 @@ export class HeaderComponent implements OnInit {
     //If I ALREADY HAVE the username
 
     // get user name Web API call
-     this.WindowsAuth.getUserName().subscribe((WindowsAuthenticationData) => {
+     this.authService.getUserName().subscribe((WindowsAuthenticationData) => {
       this.WindowsAuthentication = WindowsAuthenticationData;
       // console.log(this.WindowsAuthentication);
       if (this.WindowsAuthentication.length === 0)

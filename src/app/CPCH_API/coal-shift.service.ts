@@ -155,10 +155,10 @@ export class CoalShiftService {
     return this.http.put<boolean>(this._baseApiUrl + 'updaterubberside', null, { params });
   }
 
-  updateEmployees(shiftRptNo: number, empl1No: string, empl2No: string, empl3No: string, empl1NoHrs: string, empl2NoHrs: string, empl3NoHrs: string, empl1PosFlg: string, empl2PosFlg: string, empl3PosFlg: string, opEmplNo: string): Observable<boolean> {
+  updateEmployees(shiftRptNo: number, opEmplNo: string, empl2No: string, empl3No: string, empl1NoHrs: string, empl2NoHrs: string, empl3NoHrs: string, empl1PosFlg: string, empl2PosFlg: string, empl3PosFlg: string): Observable<boolean> {
     const params = new HttpParams()
     .set('shift_rpt_no', shiftRptNo.toString())
-    .set('empl_1_no', empl1No)
+    .set('op_empl_no', opEmplNo)
     .set('empl_2_no', empl2No)
     .set('empl_3_no', empl3No)
     .set('empl_1_no_hrs', empl1NoHrs)
@@ -167,7 +167,6 @@ export class CoalShiftService {
     .set('empl_1_pos_flg', empl1PosFlg)
     .set('empl_2_pos_flg', empl2PosFlg)
     .set('empl_3_pos_flg', empl3PosFlg)
-    .set('op_empl_no', opEmplNo)
       ;
     return this.http.put<boolean>(this._baseApiUrl + 'updateemployees', null, { params });
   }

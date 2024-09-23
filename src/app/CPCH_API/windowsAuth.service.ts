@@ -4,8 +4,8 @@ import { Injectable } from '@angular/core';
 import { Observable, throwError, BehaviorSubject } from 'rxjs';
 import { catchError, delay } from 'rxjs/operators';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { BaseApiUrl } from './base-api-url';
-import { WindowsAuthenticationModel} from './Models/header.model';
+import { BaseApiUrl } from '../base-api-url';
+import { WindowsAuthenticationModel} from '../Models/header.model';
 //import { stringify } from 'querystring';
 //import { Console } from 'console';
 
@@ -20,7 +20,7 @@ let httpOptions = {
 
 @Injectable()
 export class WindowsAuth {
-    private apiUrl = 'http://dofpavmwebdev/Launch/LaunchAPI/api/';
+    private apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/api/';
     operationHide: boolean = true;
     private operationHideSource = new BehaviorSubject<boolean>(this.operationHide);
     operationHide$ = this.operationHideSource.asObservable();

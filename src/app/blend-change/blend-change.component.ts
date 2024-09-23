@@ -1,6 +1,6 @@
 import { Component, Inject, OnInit, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
-import { WindowsAuth } from '../windowsAuth.service';
+import { WindowsAuth } from '../CPCH_API/windowsAuth.service';
 import { Observable, Subscription, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { CoalShiftService } from '../CPCH_API/coal-shift.service';
 import { CoalBlendsService } from '../CPCH_API/coal-blends.service';
@@ -83,6 +83,9 @@ export class BlendChangeComponent implements OnInit {
   shiftRptNo : number | null = null;
   private subscription!: Subscription;
   coalTypes: string[] = [];
+  employeeNames!: { emplNo: string, emplName: string }[];
+  previousBlendIds: number[] = [];
+
 
   newBlend = {
     previous_blend_id: 0,
@@ -96,8 +99,8 @@ export class BlendChangeComponent implements OnInit {
     coal_c_name: '',
     coal_d_name: '',
     comnt: '',
-    change_edt: '',
-    change_usr_cd: '',
+    change_edt: new Date().toISOString(),
+    operator: '',
   };
 
   //   coalTypes = [
@@ -148,6 +151,7 @@ ngOnInit(): void {
     });
     this.getBlendChanges();
     this.getCoalTypes();
+    this.getEmployeeData();
 
     // this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
     //   this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
@@ -202,6 +206,22 @@ ngOnInit(): void {
   // }
 
 
+  getEmployeeData() {
+    this.coalShiftService.getEmployees().subscribe({
+      next: (data: EmplModel[]) => {
+        console.log('Employee data:', data);
+        // Mapping the data array to employeeNames with only emplNo and emplName
+        this.employeeNames = data.map(employee => ({
+          emplNo: employee.EMPL_NO,
+          emplName: employee.NOVL_IDENT_NAME
+        }));
+        console.log('Employee Names:', this.employeeNames);
+      },
+      error: (err) => {
+        console.error('Error fetching Employee names:', err);
+      }
+    });
+  }
 
   getCoalTypes(){
     this.coalBlendsService.getCoalNames().subscribe({
@@ -221,43 +241,18 @@ ngOnInit(): void {
     return isNaN(num) ? '' : num.toString();
   }
 
-  // updatePercentage(event: any, index: number): void {
-  //   const newValue = event.target.value + '%'; // Append % to ensure it remains in the input
-  //   this.dataSource.data[index].newBlend[index] = 'Coal ' + this.getCoalLetter(index) + ': ' + newValue;
-  // }
-
   getCoalLetter(index: number): string {
     return String.fromCharCode(65 + index); // A, B, C, ... for Coal A, Coal B, Coal C, ...
   }
 
-  // addCoal(element: BlendChange, arrayType: 'previousBlend' | 'newBlend'): void {
-  //   const nextCoalLetter = String.fromCharCode(65 + element[arrayType].length); // Calculate next Coal letter
-  //   const newCoal = `Coal ${nextCoalLetter}: xx%`;
-  //   element[arrayType].push(newCoal);
-  // }
-
-  // getEmployees(emplNo: string): Observable<string> {
-  //   console.log('emplNo:', emplNo);
-  
-  //   return this.coalShiftService.getEmployeeData(+emplNo).pipe(
-  //     map((data: EmplModel) => {
-  //       console.log('Empl data:', data);
-  //       console.log('data.NOVL_IDENT_NAME:', data.NOVL_IDENT_NAME);
-  //       return data.NOVL_IDENT_NAME || ''; // Return the employee full name or an empty string if not available
-  //     }),
-  //     catchError((error) => {
-  //       console.error('Error fetching employee data:', error);
-  //       return of(emplNo); // Return the original emplNo in case of an error
-  //     })
-  //   );
-  // }
-
   saveLog(element: BlendChange) {
-        this.coalBlendsService.updateBlend(element.newBlend.blendId, element.previousBlend.blendId, +element.cokePlant, element.newBlend.coalAPct, element.newBlend.coalBPct, element.newBlend.coalCPct, element.newBlend.coalDPct, element.newBlend.coalAName, element.newBlend.coalBName, element.newBlend.coalCName, element.newBlend.coalDName, element.comment, this.formatDate(element.deliveredOn), element.operator.emplNo).subscribe(
+    const date = this.formatDate(new Date().toISOString());
+        this.coalBlendsService.updateBlend(element.newBlend.blendId, element.previousBlend.blendId, +element.cokePlant, element.newBlend.coalAPct, element.newBlend.coalBPct, element.newBlend.coalCPct, element.newBlend.coalDPct, element.newBlend.coalAName, element.newBlend.coalBName, element.newBlend.coalCName, element.newBlend.coalDName, element.comment, date, element.operator.emplNo).subscribe(
         response => {
           console.log(response);
           if (response) {
-            this.dataSource.data = [element, ...this.dataSource.data];
+            // this.dataSource.data = [element, ...this.dataSource.data];
+            this.getBlendChanges();
             this.snackBar.open('Log saved successfully!', 'Close', {
               duration: 2000,
               verticalPosition: 'bottom',
@@ -283,17 +278,10 @@ ngOnInit(): void {
       );
     // Implement logic to save the log
     console.log('Saving log:', element);
-    this.getBlendChanges();
+        setTimeout(() => {
+          this.getBlendChanges();
+        }, 1000); 
   }
-
-
-  addNewBlend(){
-    
-  }
-
-
-
-
 
   private updateOpName(emplNo: number, blendLog: BlendChange): void {
     this.coalShiftService.getEmployeeData(emplNo).subscribe({
@@ -328,6 +316,12 @@ ngOnInit(): void {
           this.dataSource.data.forEach(blendLog => {
             this.updateOpName(blendLog.operator.emplNo as unknown as number, blendLog); // Assuming operator is initially an employee number
           });
+
+          this.dataSource.data.forEach(blendLog => {
+            this.previousBlendIds.push(blendLog.previousBlend.blendId);
+          });
+
+          console.log('previousBlendIds', this.previousBlendIds)
         },
         error: error => {
           console.error('Error fetching blend changes:', error);
@@ -345,7 +339,7 @@ ngOnInit(): void {
   //   this.coalBlendsService.getBlends().pipe(
   //     switchMap(data => {
   //       // Map employee requests
-  //       const employeeRequests = data.map(item => this.getEmployees(item.CHANGE_USR_CD));
+  //       const employeeRequests = data.map(item => this.getEmployees(item.operator));
   
   //       // Wait for all employee requests to complete
   //       return forkJoin(employeeRequests).pipe(
@@ -467,7 +461,7 @@ ngOnInit(): void {
         this.newBlend.coal_d_name,
         this.newBlend.comnt,
         this.formatDate(this.newBlend.change_edt),
-        this.newBlend.change_usr_cd
+        this.newBlend.operator
       )
       .subscribe(
         {
@@ -575,7 +569,7 @@ ngOnInit(): void {
 //     coal_d_name: '',
 //     comnt: '',
 //     change_edt: '',
-//     change_usr_cd: '',
+//     operator: '',
 //   };
 
 //   coalTypes: string[];
@@ -589,7 +583,7 @@ ngOnInit(): void {
 //     private stateService: StateService,
 //     @Inject(MAT_DIALOG_DATA) public data: any
 //   ) {
-//     this.newBlend.change_usr_cd = data.currentuser; // Use the operator passed from the main component
+//     this.newBlend.operator = data.currentuser; // Use the operator passed from the main component
 //     this.coalTypes = data.coalTypes; // Coal types passed from the main component
 //   }
 
@@ -609,7 +603,7 @@ ngOnInit(): void {
 //         this.newBlend.coal_d_name,
 //         this.newBlend.comnt,
 //         this.blendChangesComponent.formatDate(this.newBlend.change_edt),
-//         this.newBlend.change_usr_cd
+//         this.newBlend.operator
 //       )
 //       .subscribe({
 //         next: (result: boolean) => {
