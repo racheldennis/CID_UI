@@ -23,6 +23,12 @@
     
 }
 
+.scraper-container {
+  display: flex; align-items: center; 
+  /* margin-left: 10px; */
+  gap: 10px;
+}
+
 .add-button {
   margin: 10px; /* Optional: Add some margin to separate it from the table */
 }

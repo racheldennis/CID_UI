@@ -13,7 +13,7 @@
   <div>
     <h2>Coal Bulk Density / Moisture Entry</h2>
     <div class="report" style="  display: flex; align-items: center;  gap: 10px; width: 100%;">
-      <div>
+      <!-- <div>
         <mat-form-field appearance="fill" style="flex: 1; 
     display: grid;
     flex-direction: column; 
@@ -34,7 +34,7 @@
             [touchUi]="true"
           ></ngx-mat-datetime-picker>
         </mat-form-field>
-      </div>
+      </div> -->
       <div>
         <mat-form-field appearance="fill" style="flex: 1; 
     display: grid;
@@ -95,34 +95,45 @@
       <mat-form-field appearance="fill" style="flex: 1; 
       display: grid;
       flex-direction: column; 
-      justify-content: stretch;">
+      justify-content: stretch;"
+      [ngClass]="{'error-field': dateError}">
         <mat-label>Start</mat-label>
-        <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate" [disabled]="operation_hide" readonly>
+        <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate" (ngModelChange)="validateDates()" [disabled]="operation_hide" readonly>
         <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
         <mat-datepicker #startPicker></mat-datepicker>
       </mat-form-field>
       <mat-form-field appearance="fill" style="flex: 1; 
       display: grid;
       flex-direction: column; 
-      justify-content: stretch;">
+      justify-content: stretch;"
+      [ngClass]="{'error-field': dateError}">
         <mat-label>End</mat-label>
-        <input matInput [matDatepicker]="endPicker" [(ngModel)]="endDate" [disabled]="operation_hide" readonly>
+        <input matInput [matDatepicker]="endPicker" [(ngModel)]="endDate" (ngModelChange)="validateDates()" [disabled]="operation_hide" readonly>
         <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
         <mat-datepicker #endPicker></mat-datepicker>
       </mat-form-field>
       <mat-form-field appearance="fill" style="flex: 1; 
       display: grid;
       flex-direction: column; 
-      justify-content: stretch;">
+      justify-content: stretch;"
+      [ngClass]="{'error-field': dateError}">
         <mat-label>Plant #</mat-label>
         <mat-select [(ngModel)]="selectedFilterPlant" [disabled]="operation_hide" >
           <mat-option value="ALL">ALL</mat-option>
           <mat-option *ngFor="let plant of plants" [value]="plant">{{plant}}</mat-option>
         </mat-select>
       </mat-form-field>
-      <button mat-raised-button (click)="requeryData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide">ReQuery</button>
-      <button mat-raised-button (click)="exportData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide">Export</button>
+
+
+      
+      <button mat-raised-button (click)="requeryData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide || dateError">ReQuery</button>
+      <button mat-raised-button (click)="exportData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide || dateError">Export</button>
+
+    
     </div>
+          <div *ngIf="dateError" class="error-message">
+        **Start date cannot be later than the end date
+      </div>
   </div>
   <div>
     <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">

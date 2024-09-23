@@ -69,3 +69,28 @@
   ::ng-deep .mat-calendar-body-cell-content {
     border: none !important;
   }
+
+  .error-field .mat-form-field-wrapper {
+    border-color: red;
+    border: 1px solid red;
+
+  }
+  
+  .error-message {
+    color: red;
+    font-weight: 500;
+
+  }
+
+  .error-input {
+    border: 1px solid red;
+  }
+
+  /* Add this to your global styles or component-specific CSS/SCSS */
+.snack-bar-error {
+  background-color: red;
+  color: white;
+}
+
+
+

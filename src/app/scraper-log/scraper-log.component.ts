@@ -1,12 +1,12 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
-import { WindowsAuth } from '../windowsAuth.service';
+import { WindowsAuth } from '../CPCH_API/windowsAuth.service';
 import { Subscription, catchError, of } from 'rxjs';
 import { ShiftCommentsService } from '../CID_API/shift-comments.service';
 import { ScrapperLogModel } from '../Models/shift-comments.model';
 import { CoalShiftService } from '../CPCH_API/coal-shift.service';
 import { CoalScraprLogService } from '../CPCH_API/coal-scrapr-log.service';
-import { CoalScraprLogModel, CoalEquipNamesModel, CoalNamesModel } from '../Models/CPCH_API.model';
+import { CoalScraprLogModel, CoalEquipNamesModel, CoalNamesModel, EmplModel } from '../Models/CPCH_API.model';
 import { CoalBlendsService } from '../CPCH_API/coal-blends.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
@@ -54,6 +54,7 @@ export class ScraperLogComponent implements OnInit {
   coalTypes : CoalNamesModel[] = [];
   equipments : CoalEquipNamesModel[] = [];
     isView = false;
+  employeeNames!: { emplNo: string, emplName: string }[];
 
   // coalTypes = [
   //   '2023 Logan County B',
@@ -107,7 +108,7 @@ export class ScraperLogComponent implements OnInit {
     coal: { COAL_TYPE_CD: '', COAL_NAME: '' },
     loadTime: (new Date).toISOString(),
     equip: { COAL_EQUIP_CD: '', COAL_EQUIP_NAME: '' },
-    operator: this.currentuser
+    operator: ''
   };
 
 
@@ -147,6 +148,7 @@ export class ScraperLogComponent implements OnInit {
     this.getCurrentUser();
     this.getCoalTypes();
     this.getEquipNames();
+    this.getEmployeeData();
 
   }
 
@@ -207,6 +209,23 @@ export class ScraperLogComponent implements OnInit {
     );
   }
 
+  getEmployeeData() {
+  this.coalShiftService.getEmployees().subscribe({
+    next: (data: EmplModel[]) => {
+      console.log('Employee data:', data);
+      // Mapping the data array to employeeNames with only emplNo and emplName
+      this.employeeNames = data.map(employee => ({
+        emplNo: employee.EMPL_NO,
+        emplName: employee.NOVL_IDENT_NAME
+      }));
+      console.log('Employee Names:', this.employeeNames);
+    },
+    error: (err) => {
+      console.error('Error fetching Employee names:', err);
+    }
+  });
+}
+
   getCoalTypes(){
     this.coalBlendsService.getCoals().subscribe({
       next: (coalNames: CoalNamesModel[]) => {
@@ -257,6 +276,24 @@ onEquipChange(element: any) {
     element.equip.COAL_EQUIP_CD = selectedEquip.COAL_EQUIP_CD;
   }
 }
+
+updateOpName(emplNo: string, scraprLog: ScraperLog): void {
+  console.log(emplNo, scraprLog);
+  this.coalShiftService.getEmployeeData(+emplNo).subscribe({
+    next: (employee: EmplModel) => {
+      if (employee.NOVL_IDENT_NAME){
+        console.log(employee.NOVL_IDENT_NAME);
+        scraprLog.operator = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
+      }
+      else {
+        scraprLog.operator = emplNo.toString(); // Assuming 'name' is the property in EmplModel that you want to use for operator
+      }
+    },
+    error: error => {
+      console.error(`Error fetching employee data for EMPL_NO ${emplNo}:`, error);
+    }
+  });
+}
   
   private getScrapper(): void {
     if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
@@ -280,6 +317,11 @@ onEquipChange(element: any) {
           
           this.dataSource.forEach(scrapLog => {
             this.updateEquipName(scrapLog.equip.COAL_EQUIP_CD, scrapLog); // Update equipment name
+          });
+
+            this.dataSource.forEach(scrapLog => {
+              this.updateOpName(scrapLog.operator, scrapLog); // Update equipment name
+        
         });
 
         console.log('Mapped Scraper data:', this.dataSource);
@@ -328,10 +370,11 @@ openAddLogDialog(dialogTemplate: TemplateRef<any>): void {
 addNewLog(): void {
   console.log(this.newLog);
   if (this.shiftRptNo !== null) {
-    this.coalScraprLogService.addScraprLog(this.shiftRptNo, +this.newLog.coal.COAL_TYPE_CD, this.formatDate(this.newLog.loadTime), this.newLog.equip.COAL_EQUIP_CD, 'rdennis').subscribe(
+    this.coalScraprLogService.addScraprLog(this.shiftRptNo, +this.newLog.coal.COAL_TYPE_CD, this.formatDate(this.newLog.loadTime), this.newLog.equip.COAL_EQUIP_CD, this.newLog.operator).subscribe(
       response => {
         if (response) {
-          this.dataSource = [this.newLog, ...this.dataSource];
+          this.getScrapper();
+          // this.dataSource = [this.newLog, ...this.dataSource];
           this.snackBar.open('Log saved successfully!', 'Close', {
             duration: 2000,
             verticalPosition: 'bottom',
@@ -434,7 +477,8 @@ if (this.shiftRptNo !== null) {
 , element.equip.COAL_EQUIP_CD, element.operator).subscribe(
         response => {
           if (response) {
-            this.dataSource = [element, ...this.dataSource];
+            this.getScrapper();
+            // this.dataSource = [element, ...this.dataSource];
             this.snackBar.open('Log saved successfully!', 'Close', {
               duration: 2000,
               verticalPosition: 'bottom',
@@ -469,6 +513,7 @@ if (this.shiftRptNo !== null) {
       this.coalScraprLogService.deleteScraprLog(element.scraperId)
         .subscribe((success) => {
           if (success) {
+            this.getScrapper();
             this.snackBar.open('Data deleted successfully', 'Close', {
               duration: 2000,
               horizontalPosition: 'center',

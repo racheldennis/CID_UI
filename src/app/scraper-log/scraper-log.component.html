@@ -163,9 +163,12 @@
   
 <!-- Add Log Dialog -->
 <ng-template #addLogDialog>
-  <h2 mat-dialog-title>Add New Log</h2>
-  <mat-dialog-content>
-    <mat-form-field appearance="fill">
+  <h2 mat-dialog-title style="text-align: center;">Add New Log</h2>
+
+  <mat-dialog-content style="display: flex; flex-direction: column; align-items: center;">
+    <form style="width: 100%; max-width: 500px;">
+      <div>
+      <mat-form-field appearance="fill">
       <mat-label>Coal Type</mat-label>
       <mat-select [(ngModel)]="newLog.coal.COAL_NAME" (selectionChange)="onCoalTypeChange(newLog)">
         <mat-option *ngFor="let type of coalTypes" [value]="type.COAL_NAME">
@@ -173,8 +176,12 @@
         </mat-option>
       </mat-select>
     </mat-form-field>
+    </div>
 
-    <mat-form-field appearance="fill">
+
+    <div>
+
+      <mat-form-field appearance="fill">
       <mat-label>Equipment</mat-label>
       <mat-select [(ngModel)]="newLog.equip.COAL_EQUIP_NAME" (selectionChange)="onEquipChange(newLog)">
         <mat-option *ngFor="let equip of equipments" [value]="equip.COAL_EQUIP_NAME">
@@ -182,8 +189,11 @@
         </mat-option>
       </mat-select>
     </mat-form-field>
+    </div>
 
-    <mat-form-field appearance="fill">
+
+    <div>
+      <mat-form-field appearance="fill">
       <mat-label>Load Time</mat-label>
       <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" [(ngModel)]="newLog.loadTime">
       <!-- (dateChange)="onDateChange($event)"> -->
@@ -193,15 +203,25 @@
    </ngx-mat-datetime-picker>
     </mat-form-field>
 
-    <mat-form-field appearance="fill">
+  </div>
+
+
+  <div>
+      <mat-form-field appearance="fill">
       <mat-label>Operator</mat-label>
-      <input matInput [(ngModel)]="newLog.operator" [value]="currentuser" disabled>
+      <mat-select [(ngModel)]="newLog.operator" name="operator" required>
+        <mat-option *ngFor="let employee of employeeNames" [value]="employee.emplNo">
+          {{ employee.emplName }}
+        </mat-option>
+      </mat-select>
     </mat-form-field>
+    </div>
+  </form>
   </mat-dialog-content>
 
-  <mat-dialog-actions>
-    <button mat-button mat-dialog-close>Cancel</button>
-    <button mat-button (click)="addNewLog()">Save</button>
+  <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
+    <button mat-raised-button color="primary" mat-dialog-close>Cancel</button>
+    <button mat-raised-button color="primary" [disabled]="!newLog.coal.COAL_NAME || !newLog.equip.COAL_EQUIP_NAME || !newLog.loadTime || !newLog.operator " (click)="addNewLog()">Save</button>
   </mat-dialog-actions>
 </ng-template>
   
