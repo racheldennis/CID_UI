@@ -1,5 +1,5 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { WindowsAuth } from '../windowsAuth.service';
+import { Component, OnInit, OnDestroy, TemplateRef, enableProdMode } from '@angular/core';
+import { WindowsAuth } from '../CPCH_API/windowsAuth.service';
 import { Subscription } from 'rxjs';
 import { CoalHandlingModel, CoalToCokePlantModel, CoalTreatmentModel } from '../Models/shift-comments.model';
 import { ShiftCommentsService } from '../CID_API/shift-comments.service';
@@ -8,9 +8,10 @@ import { CoalRunService } from '../CID_API/coal-run.service';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { CoalShiftService } from '../CPCH_API/coal-shift.service';
 import { CoalRunSupplyService } from '../CPCH_API/coal-run-supply.service';
-import { CoalRunSupplyModel } from '../Models/CPCH_API.model';
+import { CoalRunSupplyModel, EmplModel } from '../Models/CPCH_API.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { StateService } from '../state.service';
+import { MatDialog } from '@angular/material/dialog';
 
 
 interface CP2 {
@@ -21,7 +22,7 @@ interface CP2 {
   tons: number;
   comment: string;
   deliveredOn: string;
-  operator: number;
+  operator: string;
   // action: boolean;
   // isNew: boolean;
 }
@@ -46,6 +47,29 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   cp2: CP2[] = [];
   displayedColumns: string[] = ['from', 'to', 'eventMinutes', 'tons', 'comment', 'deliveredOn', 'operator', 'action'];
 
+  newLog: CP2 = {
+    seqId: '',
+    // from: (new Date).toISOString(), // Set default values as needed
+    // to: new Date((new Date).getTime() + 1.5 * 60 * 60 * 1000).toISOString(), // 1.5 hours later\
+    from: (() => {
+      const fromDate = new Date();
+      fromDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
+      return fromDate.toISOString();
+    })(),
+    
+    to: (() => {
+      const toDate = new Date(new Date().getTime() + 1.5 * 60 * 60 * 1000); // 1.5 hours later
+      toDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
+      return toDate.toISOString();
+    })(),
+    
+    eventMinutes: 0,
+    tons: 0,
+    comment: '',
+    operator: '',
+    deliveredOn: (new Date).toISOString(), // Set default values as needed
+  };
+
   running = {
     minutes: this.cp2.reduce((sum, cp2) => sum + cp2.eventMinutes, 0),
     tons: this.cp2.reduce((sum, cp2) => sum + cp2.tons, 0),
@@ -59,9 +83,9 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   totalMinutes = this.running.minutes + this.delay.minutes;
 
   footerRows = [
-    { from: '', to: 'Running:', eventMinutes: this.running.minutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: 0},
-    { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: 0},
-    { from: '', to: 'Total Minutes:', eventMinutes: this.totalMinutes, tons: 0, comment: '', deliveredOn: '', operator: 0}
+    { from: '', to: 'Running:', eventMinutes: this.running.minutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: ''},
+    { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: ''},
+    { from: '', to: 'Total Minutes:', eventMinutes: this.totalMinutes, tons: 0, comment: '', deliveredOn: '', operator: ''}
   ];
 
   combinedDataSource: any[] = [];
@@ -69,12 +93,16 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   plantNo!: number;
   tonsPerHr!: number;
   searchTerm!: string;
+  employeeNames!: { emplNo: string, emplName: string }[];
+
 
   constructor(private windowsAuth: WindowsAuth, private shiftCommentsService: ShiftCommentsService, private coalShiftService: CoalShiftService, private router: Router,
     private coalRunService: CoalRunService, 
     private coalRunSupplyService: CoalRunSupplyService,
     private snackBar: MatSnackBar,
-    private stateService: StateService
+    private stateService: StateService,
+    private dialog: MatDialog,
+
     // private cokePlant2Resolver: CokePlant2Resolver,
     //  private route: ActivatedRoute
      ) { }
@@ -102,9 +130,12 @@ export class CokePlant2Component implements OnInit, OnDestroy {
       if (this.shiftRptNo) {
         this.plantNo = 2;
         this.loadCoalRuns();
+        this.getEmployeeData();
         // this.getCokePlant2Data();
       }
     });
+
+
 
     // Fetch initial data
   }
@@ -122,39 +153,78 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   //   }
   // }
 
-  addNewEntry(): void {
-    this.addCoal = true;
-    // Get the current time
-    const now = new Date();
-  
-    // Create the 'from' and 'to' times
-    const fromTime = now;
-    const toTime = new Date(now.getTime() + 1.5 * 60 * 60 * 1000); // 1.5 hours later
-  
-    // Calculate the difference in milliseconds
-    const differenceMs = toTime.getTime() - fromTime.getTime();
-  
-    // Convert milliseconds to minutes
-    const eventMinutes = Math.round(differenceMs / (1000 * 60)); // 1000 ms in a second, 60 seconds in a minute
-  
-    // Create a new entry object with calculated eventMinutes
-    const newEntry = {
-      seqId: '',
-      from: fromTime.toISOString(), // Set default values as needed
-      to: toTime.toISOString(),
-      eventMinutes: eventMinutes,
-      tons: 0,
-      comment: '',
-      operator: 0,
-      deliveredOn: now.toISOString(), // Set default values as needed
-      action: true,
-      isNew: true
-    };
-    
-    // Add the new entry to the data source
-    this.cp2 = [newEntry, ...this.cp2];
-    this.updateFooterRows();
+  openAddCP2Dialog(dialogTemplate: TemplateRef<any>): void {
+    this.dialog.open(dialogTemplate);
   }
+
+  updateOpName(emplNo: string, cpLog: CP2): void {
+    console.log(emplNo, cpLog);
+    this.coalShiftService.getEmployeeData(+emplNo).subscribe({
+      next: (employee: EmplModel) => {
+        if (employee.NOVL_IDENT_NAME){
+          console.log(employee.NOVL_IDENT_NAME);
+          cpLog.operator = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
+        }
+        else {
+          cpLog.operator = emplNo.toString(); // Assuming 'name' is the property in EmplModel that you want to use for operator
+        }
+      },
+      error: error => {
+        console.error(`Error fetching employee data for EMPL_NO ${emplNo}:`, error);
+      }
+    });
+  }
+
+  getEmployeeData() {
+    this.coalShiftService.getEmployees().subscribe({
+      next: (data: EmplModel[]) => {
+        console.log('Employee data:', data);
+        // Mapping the data array to employeeNames with only emplNo and emplName
+        this.employeeNames = data.map(employee => ({
+          emplNo: employee.EMPL_NO,
+          emplName: employee.NOVL_IDENT_NAME
+        }));
+        console.log('Employee Names:', this.employeeNames);
+      },
+      error: (err) => {
+        console.error('Error fetching Employee names:', err);
+      }
+    });
+  }
+
+  // addNewEntry(): void {
+  //   this.addCoal = true;
+  //   // Get the current time
+  //   const now = new Date();
+  
+  //   // Create the 'from' and 'to' times
+  //   const fromTime = now;
+  //   const toTime = new Date(now.getTime() + 1.5 * 60 * 60 * 1000); // 1.5 hours later
+  
+  //   // Calculate the difference in milliseconds
+  //   const differenceMs = toTime.getTime() - fromTime.getTime();
+  
+  //   // Convert milliseconds to minutes
+  //   const eventMinutes = Math.round(differenceMs / (1000 * 60)); // 1000 ms in a second, 60 seconds in a minute
+  
+  //   // Create a new entry object with calculated eventMinutes
+  //   const newEntry = {
+  //     seqId: '',
+  //     from: fromTime.toISOString(), // Set default values as needed
+  //     to: toTime.toISOString(),
+  //     eventMinutes: eventMinutes,
+  //     tons: 0,
+  //     comment: '',
+  //     operator: '',
+  //     deliveredOn: now.toISOString(), // Set default values as needed
+  //     action: true,
+  //     isNew: true
+  //   };
+    
+  //   // Add the new entry to the data source
+  //   this.cp2 = [newEntry, ...this.cp2];
+  //   this.updateFooterRows();
+  // }
   
 
 
@@ -170,11 +240,16 @@ export class CokePlant2Component implements OnInit, OnDestroy {
               eventMinutes: +item.EVENT_MIN/* Uncomment and adjust if needed */,
               tons: +item.TONS,
               comment: item.COMNT,
-              operator: +item.EMPL_NO,
+              operator: item.EMPL_NO,
               deliveredOn: item.UPD_EST,
               action: true,
-              isNew: false
+              // isNew: false
             }));
+
+            this.cp2.forEach(cpLog => {
+              this.updateOpName(cpLog.operator, cpLog); // Update equipment name
+        
+        });
 
             console.log('cp2', this.cp2);
   
@@ -249,23 +324,23 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   // }
   // }
 
-  calculateEventMinutes(element: any): number {
-    const fromTime = new Date(`1970-01-01T${element.from}:00`);
-    const toTime = new Date(`1970-01-01T${element.to}:00`);
+  // calculateEventMinutes(element: any): number {
+  //   const fromTime = new Date(`1970-01-01T${element.from}:00`);
+  //   const toTime = new Date(`1970-01-01T${element.to}:00`);
   
-    console.log('From Time:', fromTime);
-    console.log('To Time:', toTime);
+  //   console.log('From Time:', fromTime);
+  //   console.log('To Time:', toTime);
   
-    // Calculate difference in minutes
-    const differenceInMs = toTime.getTime() - fromTime.getTime();
-    const differenceInMinutes = Math.round(differenceInMs / (1000 * 60));
+  //   // Calculate difference in minutes
+  //   const differenceInMs = toTime.getTime() - fromTime.getTime();
+  //   const differenceInMinutes = Math.round(differenceInMs / (1000 * 60));
   
-    console.log('Difference in Milliseconds:', differenceInMs);
-    console.log('Difference in Minutes:', differenceInMinutes);
+  //   console.log('Difference in Milliseconds:', differenceInMs);
+  //   console.log('Difference in Minutes:', differenceInMinutes);
   
-    // Return the result
-    return differenceInMinutes;
-  }
+  //   // Return the result
+  //   return differenceInMinutes;
+  // }
   
   
   onTimeChange(event: any, element: any) {
@@ -276,9 +351,9 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     }
   
     // Recalculate event minutes after time change
-    element.eventMinutes = this.calculateEventMinutes(element);
+    // element.eventMinutes = this.calculateEventMinutes(element);
 
-    this.updateFooterRows();
+    // this.updateFooterRows();
   }
 
 
@@ -299,9 +374,9 @@ export class CokePlant2Component implements OnInit, OnDestroy {
 
     updateFooterRows() {
       this.footerRows = [
-        { from: '', to: 'Running:', eventMinutes: this.running.minutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: 0 },
-        { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: 0 },
-        { from: '', to: 'Total Minutes:', eventMinutes: this.totalMinutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: 0 }
+        { from: '', to: 'Running:', eventMinutes: this.running.minutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: '' },
+        { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: '' },
+        { from: '', to: 'Total Minutes:', eventMinutes: this.totalMinutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: '' }
       ];
       this.combinedDataSource = [...this.cp2, ...this.footerRows];
       console.log("Combined CP2 Data: ", this.combinedDataSource );
@@ -313,45 +388,122 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     this.showTemplate1 = !this.showTemplate1;
   }
 
-  saveLog(element: CP2) {
-    element.operator = 37597;
+  calculateDiffInTime(startTime: string, endTime: string): number {
+    const startDate = new Date(startTime);
+    const endDate = new Date(endTime);
 
-    if (this.shiftRptNo !== null) {
+    console.log(startDate, endDate);
+    console.log(startDate.getTime(), endDate.getTime());
 
-    if (element.seqId !== null && element.seqId == '') {
-          this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, element.from, element.to, element.operator, element.eventMinutes, element.tons, element.comment).subscribe(
-            response => {
-              if (response) {
-                this.cp2 = [element, ...this.cp2];
-                this.snackBar.open('Log saved successfully!', 'Close', {
-                  duration: 2000,
-                  verticalPosition: 'bottom',
-                  horizontalPosition: 'center',
-                });
-              } else {
-                console.error('Failed to save data');
-                this.snackBar.open('Failed to save log.', 'Close', {
-                  duration: 2000,
-                  verticalPosition: 'bottom',
-                  horizontalPosition: 'center',
-                });
-              }
-            },
-            error => {
-              console.error('Error saving data:', error);
-              this.snackBar.open('Error occurred while saving log.', 'Close', {
-                duration: 2000,
-                verticalPosition: 'bottom',
-                horizontalPosition: 'center',
-              });
-            }
-          );
+  
+    // Calculate the difference in milliseconds
+    const diffInMs = endDate.getTime() - startDate.getTime();
+  
+    // Convert milliseconds to minutes (1000 ms = 1 second, 60 seconds = 1 minute)
+    const diffInMinutes = diffInMs / (1000 * 60);
+  
+
+    console.log(diffInMs);
+    // Return rounded value or just return without rounding
+    return Math.round(diffInMinutes);
+  }
+
+  addCurrentDateToTime(time: string): string {
+    // Regular expression to validate ISO date format
+
+    const isoRegex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  
+    // Check if the time is already in ISO format
+    if (isoRegex.test(time)) {
+      console.log('ISO format detected, returning time as is');
+      return time;
+    } else {
+      // Normalize time if in format 'HH"mm' by replacing the double quote with colon
+      // let normalizedTime = time.replace('"', ':');
+  
+      // Validate the time string to ensure it matches 'HH:mm' format
+      const timeRegex = /^\d{2}:\d{2}$/;
+      if (!timeRegex.test(time)) {
+        throw new Error('Invalid time format. Expected format is HH:mm or HH"mm"');
+      }
+  
+      // Get the current date
+      const currentDate = new Date();
+  
+      // Extract the current year, month, and day
+      const year = currentDate.getFullYear();
+      const month = String(currentDate.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+      const day = String(currentDate.getDate()).padStart(2, '0');
+  
+      // Combine the current date with the normalized time string
+      const dateTimeString = `${year}-${month}-${day}T${time}:00.000Z`; // Adding ":00" for seconds
+  
+      console.log('dateTimeString', dateTimeString);
+      return dateTimeString;
     }
-    else if (element.seqId !== null) {
-      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, element.operator, element.eventMinutes, element.tons, element.comment).subscribe(
+  }
+
+  formatDate(date: string): string {
+    let loadTimeDate = (new Date(date));
+    loadTimeDate.setHours(loadTimeDate.getHours() - 4);
+    return loadTimeDate.toISOString();
+  }
+  
+  
+  addNewLog(): void {
+        // Calculate the difference in milliseconds
+        console.log(this.newLog);
+
+      
+    this.newLog.from = this.addCurrentDateToTime(this.newLog.from);
+    this.newLog.to = this.addCurrentDateToTime(this.newLog.to);
+    console.log(this.newLog);
+
+    this.newLog.eventMinutes = this.calculateDiffInTime(this.newLog.from, this.newLog.to);
+  
+    console.log(this.newLog);
+    if (this.shiftRptNo !== null) {
+    this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, this.newLog.from, this.newLog.to, +this.newLog.operator, this.newLog.eventMinutes, this.newLog.tons, this.newLog.comment).subscribe(
+    response => {
+          if (response) {
+            // this.cp2 = [this.newLog, ...this.cp2];
+            console.log('Add log:', this.newLog);
+            this.loadCoalRuns();
+            // this.dataSource = [this.newLog, ...this.dataSource];
+            this.snackBar.open('Log saved successfully!', 'Close', {
+              duration: 2000,
+              verticalPosition: 'bottom',
+              horizontalPosition: 'center',
+            });
+            this.dialog.closeAll();
+          } else {
+            console.error('Failed to save data');
+            this.snackBar.open('Failed to save log.', 'Close', {
+              duration: 2000,
+              verticalPosition: 'bottom',
+              horizontalPosition: 'center',
+            });
+          }
+        },
+        error => {
+          console.error('Error saving data:', error);
+          this.snackBar.open('Error occurred while saving log.', 'Close', {
+            duration: 2000,
+            verticalPosition: 'bottom',
+            horizontalPosition: 'center',
+          });
+        }
+      );
+    }
+  }
+
+  saveLog(element: CP2) {
+    if (this.shiftRptNo !== null) {
+      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator, element.eventMinutes, element.tons, element.comment).subscribe(
         response => {
           if (response) {
-            this.cp2 = [element, ...this.cp2];
+            this.loadCoalRuns();
+            // this.cp2 = [element, ...this.cp2];
             this.snackBar.open('Log saved successfully!', 'Close', {
               duration: 2000,
               verticalPosition: 'bottom',
@@ -377,13 +529,84 @@ export class CokePlant2Component implements OnInit, OnDestroy {
       );
 
     } 
-    }
+    
     // Implement logic to save the log
     console.log('Saving log:', element);
-    setTimeout(() => {
+    // setTimeout(() => {
       this.loadCoalRuns();
-    }, 1000); 
+    // }, 1000); 
     }
+  
+
+  // saveLog(element: CP2) {
+  //   if (this.shiftRptNo !== null) {
+
+  //   if (element.seqId !== null && element.seqId == '') {
+  //         this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator, element.eventMinutes, element.tons, element.comment).subscribe(
+  //           response => {
+  //             if (response) {
+  //               this.cp2 = [element, ...this.cp2];
+  //               this.snackBar.open('Log saved successfully!', 'Close', {
+  //                 duration: 2000,
+  //                 verticalPosition: 'bottom',
+  //                 horizontalPosition: 'center',
+  //               });
+  //             } else {
+  //               console.error('Failed to save data');
+  //               this.snackBar.open('Failed to save log.', 'Close', {
+  //                 duration: 2000,
+  //                 verticalPosition: 'bottom',
+  //                 horizontalPosition: 'center',
+  //               });
+  //             }
+  //           },
+  //           error => {
+  //             console.error('Error saving data:', error);
+  //             this.snackBar.open('Error occurred while saving log.', 'Close', {
+  //               duration: 2000,
+  //               verticalPosition: 'bottom',
+  //               horizontalPosition: 'center',
+  //             });
+  //           }
+  //         );
+  //   }
+  //   else if (element.seqId !== null) {
+  //     this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator, element.eventMinutes, element.tons, element.comment).subscribe(
+  //       response => {
+  //         if (response) {
+  //           this.cp2 = [element, ...this.cp2];
+  //           this.snackBar.open('Log saved successfully!', 'Close', {
+  //             duration: 2000,
+  //             verticalPosition: 'bottom',
+  //             horizontalPosition: 'center',
+  //           });
+  //         } else {
+  //           console.error('Failed to save data');
+  //           this.snackBar.open('Failed to save log.', 'Close', {
+  //             duration: 2000,
+  //             verticalPosition: 'bottom',
+  //             horizontalPosition: 'center',
+  //           });
+  //         }
+  //       },
+  //       error => {
+  //         console.error('Error saving data:', error);
+  //         this.snackBar.open('Error occurred while saving log.', 'Close', {
+  //           duration: 2000,
+  //           verticalPosition: 'bottom',
+  //           horizontalPosition: 'center',
+  //         });
+  //       }
+  //     );
+
+  //   } 
+  //   }
+  //   // Implement logic to save the log
+  //   console.log('Saving log:', element);
+  //   setTimeout(() => {
+  //     this.loadCoalRuns();
+  //   }, 1000); 
+  //   }
       
       
       deleteLog(element: CP2) {

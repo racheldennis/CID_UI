@@ -1,6 +1,6 @@
 import { Component, Inject, OnInit, OnDestroy, ViewChild, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { AuthServiceService } from '../auth-service.service';
-import { WindowsAuth } from '../windowsAuth.service';
+import { WindowsAuth } from '../CPCH_API/windowsAuth.service';
 import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { StateService } from '../state.service';
@@ -200,7 +200,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     });
 
       // Enable tabs if highlightedAction is not null
-      this.tabService.setTabsEnabled(this.highlightedAction !== null);
+      this.tabService.setTabsEnabled(this.highlightedAction !== null && this.highlightedAction != 0);
 
   }
 
@@ -288,7 +288,9 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           });
           this.shiftLogs = this.shiftLogs.filter(data => data !== element);
           this.getShiftComments();
-          this.disableAddShift();
+          this.coalShiftService.setSelectedShiftRptNo(0);
+          this.selectedShift();
+
         } else {
           this.snackBar.open('Failed to delete data', 'Close', {
             duration: 2000,
@@ -463,6 +465,30 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         }
       );
     }
+
+    filteredEmployees(field: string): any[] {
+      return this.employeeNames.filter(employee => {
+        const empNo = employee.emplNo;
+        
+        // For 'operator', exclude employee 2 and employee 3
+        if (field === 'operator') {
+          return empNo !== this.empl2No?.emplNo && empNo !== this.empl3No?.emplNo;
+        }
+    
+        // For 'empl2', exclude operator and employee 3
+        if (field === 'empl2') {
+          return empNo !== this.opEmplNo?.emplNo && empNo !== this.empl3No?.emplNo;
+        }
+    
+        // For 'empl3', exclude operator and employee 2
+        if (field === 'empl3') {
+          return empNo !== this.opEmplNo?.emplNo && empNo !== this.empl2No?.emplNo;
+        }
+    
+        return true;
+      });
+    }
+    
     
 
     onDateChange(event: any) {

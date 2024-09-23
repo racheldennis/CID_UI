@@ -4,7 +4,7 @@ import { MatTableModule } from '@angular/material/table';
 import { SaveChangesService } from '../save-changes.service';
 import { StateService } from '../state.service';
 import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
-import { WindowsAuth } from '../windowsAuth.service';
+import { WindowsAuth } from '../CPCH_API/windowsAuth.service';
 import { ShiftCommentsService } from '../CID_API/shift-comments.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CoalUsageService } from '../CPCH_API/coal-usage.service';
@@ -285,6 +285,7 @@ export class MainComponent implements OnInit {
     console.log('coalflw', element.coalFlw);
 
     if (this.shiftRptNo !== null) {
+
       this.coalUsageService.updateData(
         element.coal.coalId,
         this.shiftRptNo,
@@ -307,8 +308,15 @@ export class MainComponent implements OnInit {
           }
         },
         error => {
-          console.error('Error saving data:', error);
-          this.snackBar.open('Error updating log!', 'Close', { duration: 3000 });
+          if (element.bin === undefined || element.coalFlw === undefined || element.comment == ""){
+            console.error('All values must be filled');
+            this.snackBar.open('Error updating log! : All values must be filled', 'Close', { duration: 3000 });
+          }
+          else{
+            console.error('Error saving data:', error);
+            this.snackBar.open('Error updating log!', 'Close', { duration: 3000 });
+          }
+
         }
       );
     }
@@ -541,7 +549,7 @@ console.log('Deleting log:', element);  }
         }
     
         // Make the service call to update employee data
-        this.coalShiftService.updateEmployees(this.shiftRptNo, empl1No, empl2No, empl3No, empl1NoHrs, empl2NoHrs, empl3NoHrs, empl1PosFlg, empl2PosFlg, empl3PosFlg, this.opLogs[0].operator)
+        this.coalShiftService.updateEmployees(this.shiftRptNo, empl1No, empl2No, empl3No, empl1NoHrs, empl2NoHrs, empl3NoHrs, empl1PosFlg, empl2PosFlg, empl3PosFlg)
           .subscribe(
             (response: boolean) => {
               if (response) {
@@ -565,8 +573,27 @@ console.log('Deleting log:', element);  }
         this.snackBar.open('Shift report number is missing. Unable to save operations.', 'Close', { duration: 3000 });
       }
     }
-    
 
+    // filteredEmployeeNamesForOpLogs(): string[] {
+    //   // Collect the employee numbers already selected in the opLogs
+    //   const selectedEmplNos = this.opLogs
+    //     .map(opLog => opLog.employee.emplNo)
+    //     .filter(emplNo => !!emplNo); // Filter out null or undefined values
+      
+    //   // Filter out the employees whose emplNo is already selected in the opLogs
+    //   return this.employeeNames.filter(employeeName => {
+    //     const employee = this.employeeList.find(emp => emp.emplName === employeeName); // Assuming you have employeeList with both names and numbers
+    //     return employee && !selectedEmplNos.includes(employee.emplNo);
+    //   });
+    // }
+
+    filteredEmployeeNames(): string[] {
+      // Collect currently selected employee numbers from opLogs
+      const selectedEmployeeNumbers = this.opLogs.map(log => log.employee.emplNo);
+    
+      // Filter the employeeNames to exclude those that are currently selected
+      return this.employeeNames.filter(emp => !selectedEmployeeNumbers.includes(emp));
+    }
 
     getComments(): void {
       if (this.shiftRptNo !== null) {
@@ -844,7 +871,7 @@ getCoalUsage(): void {
             scraperLoads: +item.SCRPR_LOAD_CNT,
             bin: +item.BIN_ID,
             coalFlw: item.COAL_FLW_DESC,
-            comment: this.processObjString(item.COMNT)
+            comment: item.COMNT
           }));
           console.log('Mapped Coal Usage data:', this.coalUsage);
           this.calculateCoalUsageTotals();
