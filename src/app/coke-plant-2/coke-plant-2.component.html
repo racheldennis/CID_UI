@@ -11,7 +11,9 @@
     <span id="tonsPerHour" >{{ this.tonsPerHr }} </span>
   </div>
   
-  <button mat-raised-button color="accent" class="add-button" style="float: right;" [disabled]="isView || operation_hide || shiftRptNo == null" (click)="addNewEntry()">Add New Entry</button>
+  <!-- <button mat-raised-button color="accent" class="add-button" style="float: right;" [disabled]="isView || operation_hide || shiftRptNo == null" (click)="addNewEntry()">Add New Entry</button> -->
+
+  <button mat-raised-button color="accent" class="add-button" style="float: right;" [disabled]="isView || operation_hide || shiftRptNo == null" (click)="openAddCP2Dialog(addLogDialog)">Add New Entry</button>
 
   
   <table mat-table [dataSource]="combinedDataSource" class="mat-elevation-z8">
@@ -58,7 +60,8 @@
           {{ element.to | date: 'hh:mm a' }}
         </ng-container> -->
         <ng-template #displayTo>
-          <span class="bold-16">{{ element.to | date: 'hh:mm a' }}</span>           </ng-template>
+          <span class="bold-16">{{ element.to === 'Running:' || element.to === 'Delay:' || element.to === 'Total Minutes:' ? element.to : (element.to | date: 'hh:mm a') }}</span>
+        </ng-template>
         </td>
     </ng-container>
 
@@ -177,3 +180,134 @@
 </div> -->
 
 </div>
+
+<!-- Add Log Dialog -->
+<ng-template #addLogDialog>
+  <h2 mat-dialog-title style="text-align: center;">Add New Log</h2>
+  <mat-dialog-content style="display: flex; flex-direction: column; align-items: center;">
+    <form style="width: 100%; max-width: 500px;">    <!-- <form style="max-width: 300px;"> -->
+      <mat-label>From</mat-label>
+
+      <div style="margin-bottom: 20px;">
+        <!-- From Field -->
+    <!-- <mat-form-field appearance="fill"> -->
+      <ng-container>
+      <input
+        matInput
+        type="time"
+        name="from"
+        [value]="newLog.from | date: 'HH:mm'"
+        (change)="onTimeChange($event, newLog)"
+        [disabled]="isView || operation_hide"
+      />
+    </ng-container>
+    <!-- </mat-form-field> -->
+  </div>
+  <mat-label>To</mat-label>
+
+  <div style="margin-bottom: 20px;">
+    <!-- To Field -->
+    <ng-container>
+      <input
+        matInput
+        type="time"
+        name="to"
+        [value]="newLog.to | date: 'HH:mm'"
+        (change)="onTimeChange($event, newLog)"
+        [disabled]="isView || operation_hide"
+      />
+    </ng-container>
+  </div>
+
+  <div>
+    <!-- Operator Selection -->
+    <mat-form-field appearance="fill">
+      <mat-label>Operator</mat-label>
+      <mat-select [(ngModel)]="newLog.operator" name="operator" required>
+        <mat-option *ngFor="let employee of employeeNames" [value]="employee.emplNo">
+          {{ employee.emplName }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div>
+    <!-- Comments Field -->
+    <mat-form-field appearance="fill">
+      <mat-label>Comments</mat-label>
+      <textarea
+        matInput
+        [(ngModel)]="newLog.comment"
+        [disabled]="isView || operation_hide"
+        placeholder="Enter comments"
+      ></textarea>
+    </mat-form-field>
+  </div>
+  
+  </form>
+  </mat-dialog-content>
+
+  <!-- Dialog Actions -->
+  <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
+    <button mat-raised-button color="primary" mat-dialog-close>Cancel</button>
+    <button mat-raised-button color="primary" [disabled]="!newLog.comment  || !newLog.operator || !newLog.from || !newLog.to" (click)="addNewLog()">Save</button>
+  </mat-dialog-actions>
+</ng-template>
+
+<!-- Add Log Dialog -->
+<!-- <ng-template #addLogDialog>
+  <h2 mat-dialog-title style="text-align: center;">Add New Log</h2>
+  <mat-dialog-content class="dialog-content">
+
+    <mat-form-field appearance="fill">
+      <mat-label>From</mat-label>
+      <input
+          matInput
+          type="time"
+          name="from"
+          [value]="newLog.from | date: 'HH:mm'"
+          (change)="onTimeChange($event, newLog)"
+          [disabled]="isView || operation_hide"
+        />
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>To</mat-label>
+      <input
+      matInput
+      type="time"
+      name="to"
+      [value]="newLog.to | date: 'HH:mm'"
+      (change)="onTimeChange($event, newLog)"
+      [disabled]="isView || operation_hide"
+    />
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Comments</mat-label>
+      <ng-container>
+      <mat-form-field>
+          <textarea matInput type="text" [(ngModel)]="newLog.comment" [disabled]="isView || operation_hide"></textarea>
+        </mat-form-field>
+      </ng-container>
+
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Operator</mat-label>
+      <mat-select [(ngModel)]="newLog.operator" name="operator" required>
+        <mat-option *ngFor="let employee of employeeNames" [value]="employee.emplNo">
+          {{ employee.emplName }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions>
+    <button mat-button mat-dialog-close>Cancel</button>
+    <button mat-button (click)="addNewLog()">Save</button>
+  </mat-dialog-actions>
+</ng-template> -->
+  
+
+

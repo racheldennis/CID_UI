@@ -32,7 +32,7 @@ import { MatMenuTrigger } from '@angular/material/menu';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBar, MatProgressBarModule} from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { WindowsAuth } from './windowsAuth.service';
+import { WindowsAuth } from './CPCH_API/windowsAuth.service';
 import { AuthServiceService } from './auth-service.service';
 import { ContentFetchService } from './content-fetch.service';
 import { FooterComponent } from './footer/footer.component';
