@@ -43,11 +43,10 @@
   </a>
   </nav>
   </mat-toolbar> -->
-  <mat-toolbar>
+  <!-- <mat-toolbar>
     <nav mat-tab-nav-bar>
       <ng-container *ngFor="let link of navLinks; let i = index">
         <ng-container *ngIf="!link.disabled; else disabledTab">
-        <!-- <ng-container *ngIf="!link.subLinks; else mainDropdown"> Use SubTabs under Main -->
           <a mat-tab-link [routerLink]="link.link" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive">
             <span [class.active-tab]="isActiveMainTab(link.link)">{{ link.label }}</span>
           </a>
@@ -58,20 +57,34 @@
             </a>
           </ng-template>
         </ng-container>
-        <!-- <ng-template #mainDropdown>
-          <a mat-tab-link (click)="toggleMainMenu($event)" [matMenuTriggerFor]="mainMenu">
+
+    </nav>
+  </mat-toolbar> -->
+
+    <!-- Main Tab Navigation Bar -->
+    <mat-toolbar>
+      <nav mat-tab-nav-bar>
+        <ng-container *ngFor="let link of mainNavLinks" class="sub-nav">
+          <a mat-tab-link [routerLink]="link.link" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive">
             <span [class.active-tab]="isActiveMainTab(link.link)">{{ link.label }}</span>
           </a>
-          <mat-menu #mainMenu="matMenu">
-            <button mat-menu-item *ngFor="let subLink of link.subLinks" [routerLink]="subLink.link">
-              {{ subLink.label }}
-            </button>
-          </mat-menu>
-        </ng-template> -->
-      <!-- </ng-container> -->
-    </nav>
-  </mat-toolbar>
-
+        </ng-container>
+      </nav>
+    </mat-toolbar>
+  
+    <!-- Sub Tab Navigation Bar (for Main, Scraper Log, Coke Plant 2, Coke Plant 3) -->
+    <!-- Show this only when 'Shifts' tab is selected and highlightedAction is true -->
+    <ng-container *ngIf="isShiftTabActive() && highlightedAction" class="sub-nav">
+      <mat-toolbar>
+        <nav mat-tab-nav-bar>
+          <ng-container *ngFor="let subLink of subNavLinks">
+            <a mat-tab-link [routerLink]="subLink.link" routerLinkActive #rlaSub="routerLinkActive" [active]="rlaSub.isActive">
+              <span [class.active-tab]="isActiveMainTab(subLink.link)">{{ subLink.label }}</span>
+            </a>
+          </ng-container>
+        </nav>
+      </mat-toolbar>
+    </ng-container>
   
 
   <!-- <mat-toolbar>

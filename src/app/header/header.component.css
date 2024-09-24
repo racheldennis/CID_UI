@@ -132,6 +132,37 @@ mat-toolbar, mat-menu {
     text-decoration: underline;
   }
 
+.main-nav {
+  background-color: #0059b3; /* Example: dark blue for the main nav */
+  color: white;
+  
+  a.mat-tab-link {
+    color: white;
+  }
+
+  a.mat-tab-link.mat-tab-label-active {
+    color: #ffcc00; /* Example: active tab in yellow */
+  }
+}
+
+
+  .sub-nav {
+    background-color: #f1f1f1; /* Light gray background for the sub nav */
+    border-top: 5px solid black; /* Blue top border for the sub nav */
+    
+    a.mat-tab-link {
+      color: #0059b3; /* Blue links */
+    }
+  
+    a.mat-tab-link.mat-tab-label-active {
+      color: indigo; /* Orange color for the active link */
+      font-weight: bold; /* Make the active link bold */
+    }
+    
+    a.mat-tab-link:hover {
+      color: indigo; /* Orange on hover */
+    }
+  }
 
 
 

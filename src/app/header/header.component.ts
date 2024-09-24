@@ -26,7 +26,7 @@ import { AuthService } from '../services/CPCH_API/auth.service';
 
 @Injectable()
 export class HeaderComponent implements OnInit { 
-  navLinks: any[]; // Array for storing tab links
+  navLinks!: any[]; // Array for storing tab links
   mainMenu!: MatMenuTrigger; // Main menu trigger variable
   activeLinkIndex = -1; // Index of the active link
   activeLink: any; // Currently active link
@@ -38,6 +38,8 @@ export class HeaderComponent implements OnInit {
   highlightedAction = false; // Boolean to track whether tabs should be enabled
   retreivedAllData = false;
   currentTab: string; // Holds the currently selected tab
+  mainNavLinks: any[];  // Main Navigation Links
+  subNavLinks: any[];   // Sub Navigation Links for the Shifts
 
   constructor(
     private authService: AuthService, 
@@ -50,15 +52,31 @@ export class HeaderComponent implements OnInit {
 
   ) {
     // Initialize navigation links for the header tabs
-    this.navLinks = [
+    // this.mainNavLinks = [
+    //   { label: 'Shifts', link: '/shifts' },
+    //   { label: 'Main', link: '/main', disabled: !this.highlightedAction },
+    //   { label: 'Scraper Log', link: '/scraper-log', disabled: !this.highlightedAction },
+    //   { label: 'Coke Plant 2', link: '/coke-plant-2', disabled: !this.highlightedAction },
+    //   { label: 'Coke Plant 3', link: '/coke-plant-3', disabled: !this.highlightedAction },
+    //   { label: 'Coal KPI\'s', link: '/coal-kpis' },
+    //   { label: 'Blend Change', link: '/blend-change' },
+    // ];
+
+     // Initialize the Main Navigation Links
+     this.mainNavLinks = [
       { label: 'Shifts', link: '/shifts' },
-      { label: 'Main', link: '/main', disabled: !this.highlightedAction },
-      { label: 'Scraper Log', link: '/scraper-log', disabled: !this.highlightedAction },
-      { label: 'Coke Plant 2', link: '/coke-plant-2', disabled: !this.highlightedAction },
-      { label: 'Coke Plant 3', link: '/coke-plant-3', disabled: !this.highlightedAction },
       { label: 'Coal KPI\'s', link: '/coal-kpis' },
       { label: 'Blend Change', link: '/blend-change' },
     ];
+
+    // Initialize Sub Tab Links for Shifts
+    this.subNavLinks = [
+      { label: 'Main', link: '/main' },
+      { label: 'Scraper Log', link: '/scraper-log' },
+      { label: 'Coke Plant 2', link: '/coke-plant-2' },
+      { label: 'Coke Plant 3', link: '/coke-plant-3' },
+    ];
+
 
     this.currentTab = this.router.url; // Set the initial tab based on the router's current URL
   }
@@ -99,11 +117,20 @@ export class HeaderComponent implements OnInit {
 
     this.getUserName(); // Fetch the username from the authService
     this.currentTab = this.router.url; // Initialize the current tab based on the router's URL
+
+    // this.highlightedAction = true;
+
+    // this.router.events.subscribe(event => {
+    //   if (event instanceof NavigationEnd) {
+    //     this.currentTab = this.router.url;
+    //     console.log('Route Changed to:', this.currentTab);
+    //   }
+    // });
   }
 
 // if shift Log is selected then the following tabs is accessible to the user
   updateNavLinksBasedOnAction() {
-    this.navLinks = this.navLinks.map(tab => {
+    this.mainNavLinks = this.mainNavLinks.map(tab => {
       if (['/main', '/scraper-log', '/coke-plant-2', '/coke-plant-3'].includes(tab.link)) {
         tab.disabled = !this.highlightedAction;
       }
@@ -116,13 +143,25 @@ export class HeaderComponent implements OnInit {
     // Simulating the highlightedAction check
     if (this.highlightedAction === null) {
       // Disable specific tabs
-      this.navLinks = this.navLinks.map(tab => {
+      this.mainNavLinks = this.mainNavLinks.map(tab => {
         if (['/main', '/scraper-log', '/coke-plant-2', '/coke-plant-3'].includes(tab.link)) {
           tab.disabled = true;
         }
         return tab;
       });
     }
+  }
+
+
+  // Check if the 'Shifts' tab is active and if highlightedAction is true
+  isShiftTabActive(): boolean {
+    console.log('Checking if Shift Tab is active');
+    console.log('Current Route:', this.router.url);
+    console.log('highlightedAction:', this.highlightedAction);
+  
+    // Only return true if the current tab is 'Shifts' and highlightedAction is true
+    const isShiftRoute = this.router.url === '/shifts' || this.subNavLinks.some(sub => this.router.url.startsWith(sub.link));
+    return isShiftRoute && this.highlightedAction;
   }
 
   // onTabChange(newTab: string): void {
@@ -148,7 +187,7 @@ export class HeaderComponent implements OnInit {
 
   // Update the currently active tab based on the router URL
   updateActiveLink() {
-    this.activeLink = this.navLinks.find(link => this.router.url.startsWith(link.link));
+    this.activeLink = this.mainNavLinks.find(link => this.router.url.startsWith(link.link));
   }
 
   // Check if a specific route is selected
@@ -159,7 +198,7 @@ export class HeaderComponent implements OnInit {
 
   // updateActiveLink() {
   //   const url = this.router.url;
-  //   this.activeLink = this.navLinks.find(link => url.startsWith(link.link));
+  //   this.activeLink = this.mainNavLinks.find(link => url.startsWith(link.link));
   // }
 
   // Navigate to the main menu and open it
