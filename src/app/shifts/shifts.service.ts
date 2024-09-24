@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { ShiftLog } from './shifts.component';
-import { CoalHandlingModel } from '../Models/CID_API.model';
+import { CoalHandlingModel } from '../models/CID_API.model';
 import { ShiftCommentsService } from '../services/CID_API/shift-comments.service';
 
 @Injectable({

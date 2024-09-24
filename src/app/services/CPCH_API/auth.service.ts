@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { WindowsAuthenticationModel } from '../../Models/header.model';
-import { User } from '../../Models/common-data-interface';
-import { ActiveDirectoryGroupsModel, ActiveDirectorySecurityModel } from '../../Models/Authentication.model';
+import { WindowsAuthenticationModel } from '../../models/header.model';
+import { User } from '../../models/common-data-interface';
+import { ActiveDirectoryGroupsModel, ActiveDirectorySecurityModel } from '../../models/Authentication.model';
 
 @Injectable({
   providedIn: 'root',

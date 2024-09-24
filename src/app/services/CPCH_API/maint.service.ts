@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, BehaviorSubject, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { CoalScraprLogModel, MaintDataModel } from '../../Models/CPCH_API.model';
+import { CoalScraprLogModel, MaintDataModel } from '../../models/CPCH_API.model';
 import { CoalScraprLogService } from './coal-scrapr-log.service';
 
 

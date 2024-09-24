@@ -8,7 +8,7 @@ import { ShiftCommentsService } from '../services/CID_API/shift-comments.service
 import { ActivatedRoute, Router } from '@angular/router';
 import { CoalUsageService } from '../services/CPCH_API/coal-usage.service';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
-import { EmplModel, CoalShiftModel, CoalUsageModel, CoalScraprLogModel, CoalRunSupplyModel, CoalBulkMoistModel, MaintDataModel, CoalRunSummaryModel} from '../Models/CPCH_API.model';
+import { EmplModel, CoalShiftModel, CoalUsageModel, CoalScraprLogModel, CoalRunSupplyModel, CoalBulkMoistModel, MaintDataModel, CoalRunSummaryModel} from '../models/CPCH_API.model';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CoalScraprLogService } from '../services/CPCH_API/coal-scrapr-log.service';
 import { MatSnackBar } from '@angular/material/snack-bar';

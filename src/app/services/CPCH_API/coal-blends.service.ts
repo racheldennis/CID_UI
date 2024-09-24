@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, catchError, map, of } from 'rxjs';
-import { CoalBlendsModel, CoalNamesModel } from '../../Models/CPCH_API.model';
+import { CoalBlendsModel, CoalNamesModel } from '../../models/CPCH_API.model';
 
 @Injectable({
   providedIn: 'root'

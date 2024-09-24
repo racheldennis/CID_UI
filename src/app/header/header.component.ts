@@ -3,7 +3,7 @@ import moment from 'moment';
 import { Router, NavigationEnd} from '@angular/router';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterModule } from '@angular/router';
-import { WindowsAuthenticationModel} from '../Models/header.model';
+import { WindowsAuthenticationModel} from '../models/header.model';
 import { MatDialogRef, MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatIconRegistry } from '@angular/material/icon';
 import { MatTableDataSource } from '@angular/material/table';

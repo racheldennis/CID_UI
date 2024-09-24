@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, Observable, catchError, map, of } from 'rxjs';
-import { CoalShiftModel, EmplModel } from '../../Models/CPCH_API.model';
+import { CoalShiftModel, EmplModel } from '../../models/CPCH_API.model';
 
 
 @Injectable({

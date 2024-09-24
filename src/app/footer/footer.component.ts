@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { WindowsAuthenticationModel } from '../Models/header.model';
+import { WindowsAuthenticationModel } from '../models/header.model';
 import { AuthService } from '../services/CPCH_API/auth.service';
 
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
-import { CoalCrewModel, CoalHandlingModel, CoalToCokePlantModel, CoalTreatmentModel, ScrapperLogModel } from '../../Models/CID_API.model';
+import { CoalCrewModel, CoalHandlingModel, CoalToCokePlantModel, CoalTreatmentModel, ScrapperLogModel } from '../../models/CID_API.model';
 
 @Injectable({
   providedIn: 'root'

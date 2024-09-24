@@ -3,7 +3,7 @@ import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
 import { CoalBulkMoistService } from '../services/CPCH_API/coal-bulk-moist.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { CoalBulkMoistModel } from '../Models/CPCH_API.model';
+import { CoalBulkMoistModel } from '../models/CPCH_API.model';
 import moment from 'moment';
 import { Subscription } from 'rxjs';
 import { MatSort } from '@angular/material/sort';

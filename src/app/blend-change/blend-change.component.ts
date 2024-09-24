@@ -3,7 +3,7 @@ import { MatTableDataSource } from '@angular/material/table';
 import { Observable, Subscription, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { CoalBlendsService } from '../services/CPCH_API/coal-blends.service';
-import { CoalBlendsModel, EmplModel } from '../Models/CPCH_API.model';
+import { CoalBlendsModel, EmplModel } from '../models/CPCH_API.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { StateService } from '../services/state.service';
