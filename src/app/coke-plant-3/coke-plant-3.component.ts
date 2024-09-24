@@ -134,7 +134,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
       this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
       console.log("CP3 shiftRptNo: ", this.shiftRptNo);
       if (this.shiftRptNo) {
-        this.plantNo = 2;
+        this.plantNo = 3;
         this.loadCoalRuns();
         this.getEmployeeData();
         // this.getCokePlant2Data();
@@ -469,7 +469,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   
     console.log(this.newLog);
     if (this.shiftRptNo !== null) {
-    this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, this.newLog.from, this.newLog.to, +this.newLog.operator, this.newLog.eventMinutes, this.newLog.tons, this.newLog.comment).subscribe(
+    this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, this.newLog.from, this.newLog.to, +this.newLog.operator, this.newLog.comment).subscribe(
     response => {
           if (response) {
             // this.cp3 = [this.newLog, ...this.cp3];
@@ -505,7 +505,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
 
   saveLog(element: CP3) {
     if (this.shiftRptNo !== null) {
-      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator, element.eventMinutes, element.tons, element.comment).subscribe(
+      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator, element.comment).subscribe(
         response => {
           if (response) {
             this.loadCoalRuns();

@@ -11,6 +11,9 @@
   Add New Shift
 </button>
 
+<h2 *ngIf="highlightedAction === null || highlightedAction === 0" class="mat-primary" style="float: center; margin-left: 8%; color:orangered;">-- SELECT SHIFT LOG --</h2>
+
+
   <!-- <mat-card> -->
     <table mat-table [dataSource]="pagedShiftLogs" class="mat-elevation-z8" >
       <!-- Action Column -->

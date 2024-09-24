@@ -100,6 +100,8 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   tonsPerHr!: number;
   searchTerm!: string;
   employeeNames!: { emplNo: string, emplName: string }[];
+    dateError: boolean = false;
+
 
 
   constructor(private authService: AuthService, private shiftCommentsService: ShiftCommentsService, private coalShiftService: CoalShiftService, private router: Router,
@@ -180,6 +182,39 @@ export class CokePlant2Component implements OnInit, OnDestroy {
       }
     });
   }
+
+  // validateDates(startDate: string, endDate: string) {
+  // if (startDate && endDate) {
+  //   this.dateError = startDate > endDate;
+  // }
+  // }
+
+
+  validateDates(startTime: string, endTime: string) {
+    console.log('Start Time:', startTime); // Debugging
+    console.log('End Time:', endTime); // Debugging
+  
+    if (!startTime || !endTime) {
+      console.log('One or both times are empty');
+      this.dateError = false;
+      return;
+    }
+  
+    const [startHour, startMinute] = startTime.split(':').map(Number);
+    const [endHour, endMinute] = endTime.split(':').map(Number);
+  
+    console.log('Parsed Start Time:', startHour, startMinute);
+    console.log('Parsed End Time:', endHour, endMinute);
+  
+    if (startHour > endHour || (startHour === endHour && startMinute > endMinute)) {
+      console.log('Start time is greater than end time');
+      this.dateError = true;
+    } else {
+      console.log('Start time is less than or equal to end time');
+      this.dateError = false;
+    }
+  }
+  
 
   getEmployeeData() {
     this.coalShiftService.getEmployees().subscribe({
@@ -469,7 +504,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   
     console.log(this.newLog);
     if (this.shiftRptNo !== null) {
-    this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, this.newLog.from, this.newLog.to, +this.newLog.operator, this.newLog.eventMinutes, this.newLog.tons, this.newLog.comment).subscribe(
+    this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, this.newLog.from, this.newLog.to, +this.newLog.operator, this.newLog.comment).subscribe(
     response => {
           if (response) {
             // this.cp2 = [this.newLog, ...this.cp2];
@@ -505,7 +540,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
 
   saveLog(element: CP2) {
     if (this.shiftRptNo !== null) {
-      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator, element.eventMinutes, element.tons, element.comment).subscribe(
+      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator, element.comment).subscribe(
         response => {
           if (response) {
             this.loadCoalRuns();

@@ -191,7 +191,7 @@
       <div style="margin-bottom: 20px;">
         <!-- From Field -->
     <!-- <mat-form-field appearance="fill"> -->
-      <ng-container>
+      <ng-container >
       <input
         matInput
         type="time"
@@ -199,6 +199,8 @@
         [value]="newLog.from | date: 'HH:mm'"
         (change)="onTimeChange($event, newLog)"
         [disabled]="isView || operation_hide"
+        [ngClass]="{'error-field': dateError}"
+        (ngModelChange)="validateDates(newLog.from, newLog.to)"
       />
     </ng-container>
     <!-- </mat-form-field> -->
@@ -215,6 +217,8 @@
         [value]="newLog.to | date: 'HH:mm'"
         (change)="onTimeChange($event, newLog)"
         [disabled]="isView || operation_hide"
+        [ngClass]="{'error-field': dateError}"
+        (ngModelChange)="validateDates(newLog.from, newLog.to)"
       />
     </ng-container>
   </div>
@@ -250,8 +254,15 @@
   <!-- Dialog Actions -->
   <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
     <button mat-raised-button color="primary" mat-dialog-close>Cancel</button>
-    <button mat-raised-button color="primary" [disabled]="!newLog.comment  || !newLog.operator || !newLog.from || !newLog.to" (click)="addNewLog()">Save</button>
+    <button mat-raised-button color="primary" [disabled]="!newLog.comment  || !newLog.operator || !newLog.from || !newLog.to || dateError" (click)="addNewLog()">Save</button>
+  
+  
+  
   </mat-dialog-actions>
+
+<div *ngIf="dateError" class="error-message">
+**Start date cannot be later than the end date
+</div>
 </ng-template>
 
 <!-- Add Log Dialog -->

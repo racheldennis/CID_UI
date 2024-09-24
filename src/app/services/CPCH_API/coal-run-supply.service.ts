@@ -79,8 +79,6 @@ export class CoalRunSupplyService {
     startTime: string,
     endTime: string,
     emplNo: number, 
-    eventMinutes: number,
-    tons: number,
     comnt: string
   ): Observable<boolean> {
     const params = new HttpParams()
@@ -89,8 +87,6 @@ export class CoalRunSupplyService {
     .set('StartTime', startTime)
     .set('EndTime', endTime)
     .set('EmplNo', emplNo)
-    .set('EventMinutes', eventMinutes)
-    .set('Tons', tons)
     .set('Comnt', comnt);
 
     console.log('Calling addrun API with params:', params.toString());
@@ -104,8 +100,6 @@ export class CoalRunSupplyService {
     startTime: string,
     endTime: string,
     emplNo: number, 
-    eventMinutes: number,
-    tons: number,
     comnt: string
   ): Observable<boolean> {
     const params = new HttpParams()
@@ -115,8 +109,6 @@ export class CoalRunSupplyService {
     .set('StartTime', startTime)
     .set('EndTime', endTime)
     .set('EmplNo', emplNo)
-    .set('EventMinutes', eventMinutes)
-    .set('Tons', tons)
     .set('Comnt', comnt);
 
     console.log('Calling updaterun API with params:', params.toString());

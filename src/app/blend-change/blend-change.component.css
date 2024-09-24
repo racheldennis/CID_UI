@@ -65,3 +65,15 @@ table {
   min-height: 50px;  /* Sets a minimum height for the textarea */
   resize: vertical;  /* Allows the user to resize the textarea vertically */
 }
+
+/* Add this to your component's CSS or global styles */
+.error-snackbar {
+  background-color: #f44336; /* Red background for error */
+  color: white; /* White text for better contrast */
+  font-weight: bold; /* Optional: make text bold */
+}
+
+/* Optionally, customize the action button as well */
+.mat-simple-snackbar .mat-button {
+  color: white; /* Change the button text color */
+}
