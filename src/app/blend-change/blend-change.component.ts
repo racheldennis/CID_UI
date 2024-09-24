@@ -206,6 +206,44 @@ ngOnInit(): void {
   //   });
   // }
 
+  validatePercentages(coalPcts: { [key: string]: number }): boolean {
+    // Get all values from the coalPcts object
+    const values = Object.values(coalPcts);
+  
+    // Sum the values
+    const total = values.reduce((acc, curr) => acc + curr, 0);
+
+    console.log('validatepcts', values, total);
+  
+    // Validate total percentage
+    if (total !== 100) {
+      this.snackBar.open(`Total percentage must equal 100%. Current total: ${total}%`, 'Close', {
+        duration: 3000,
+        panelClass: ['error-snackbar']
+      });
+      this.getBlendChanges();
+      return false;
+    }
+  
+    // Check individual percentages
+    const [coalAPct, coalBPct, coalCPct, coalDPct] = values;
+  
+    // if (
+    //   coalAPct < 0 || coalAPct > 100 ||
+    //   coalBPct < 0 || coalBPct > 100 ||
+    //   coalCPct < 0 || coalCPct > 100 ||
+    //   coalDPct < 0 || coalDPct > 100
+    // ) {
+    //   this.snackBar.open('Each percentage must be between 0 and 100.', 'Close', {
+    //     duration: 3000,
+    //     panelClass: ['error-snackbar']
+    //   });
+    //   return false;
+    // }
+  
+    return true; // Validation passed
+  }
+
 
   getEmployeeData() {
     this.coalShiftService.getEmployees().subscribe({
@@ -247,6 +285,8 @@ ngOnInit(): void {
   }
 
   saveLog(element: BlendChange) {
+    const {coalAPct, coalBPct, coalCPct, coalDPct} = element.newBlend;
+    if (this.validatePercentages({coalAPct, coalBPct, coalCPct, coalDPct})){
     const date = this.formatDate(new Date().toISOString());
         this.coalBlendsService.updateBlend(element.newBlend.blendId, element.previousBlend.blendId, +element.cokePlant, element.newBlend.coalAPct, element.newBlend.coalBPct, element.newBlend.coalCPct, element.newBlend.coalDPct, element.newBlend.coalAName, element.newBlend.coalBName, element.newBlend.coalCName, element.newBlend.coalDName, element.comment, date, element.operator.emplNo).subscribe(
         response => {
@@ -282,6 +322,7 @@ ngOnInit(): void {
         setTimeout(() => {
           this.getBlendChanges();
         }, 1000); 
+      }
   }
 
   private updateOpName(emplNo: number, blendLog: BlendChange): void {
@@ -447,7 +488,8 @@ ngOnInit(): void {
 
 
   addLog(): void {
-    // Call the service method and pass the blend data
+    const {coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct} = this.newBlend;
+    if (this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct})){
     this.coalBlendsService
       .addBlend(
         this.newBlend.previous_blend_id,
@@ -499,6 +541,7 @@ ngOnInit(): void {
           });
         },
       });
+    }
   }
 
   // addNewLog(): void {

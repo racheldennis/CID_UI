@@ -509,6 +509,8 @@ export class CokePlant2Component implements OnInit, OnDestroy {
           if (response) {
             // this.cp2 = [this.newLog, ...this.cp2];
             console.log('Add log:', this.newLog);
+            this.newLog.to = '';
+            this.newLog.from = '';
             this.loadCoalRuns();
             // this.dataSource = [this.newLog, ...this.dataSource];
             this.snackBar.open('Log saved successfully!', 'Close', {

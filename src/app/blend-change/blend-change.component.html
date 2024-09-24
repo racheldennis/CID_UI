@@ -372,7 +372,9 @@
         />
         <span matSuffix>%</span>
         <mat-error *ngIf="coalAPct.invalid && (coalAPct.dirty || coalAPct.touched)">
-          Percent between 0 and 100 ONLY.
+          <!-- Percent between 0 and 100 ONLY. -->
+            <ng-container *ngIf="coalAPct.errors?.['required']">Required</ng-container>
+            <ng-container *ngIf="coalAPct.value < 0 || coalAPct.value > 100">Between 0 - 100 only</ng-container>
         </mat-error>
       </mat-form-field>
     </div>
