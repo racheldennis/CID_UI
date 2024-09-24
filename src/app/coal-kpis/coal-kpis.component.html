@@ -41,39 +41,85 @@
     flex-direction: column; 
     justify-content: stretch; width: 100%;">
           <mat-label>Select Coke Plant</mat-label>
-          <mat-select [(ngModel)]="selectedPlant" [disabled]="operation_hide">
+          <mat-select [(ngModel)]="selectedPlant" [disabled]="operation_hide" required>
             <mat-option *ngFor="let plant of plants" [value]="plant">{{plant}}</mat-option>
           </mat-select>
-        </mat-form-field>
+          <mat-error *ngIf="!selectedPlant">
+            Required
+          </mat-error>
+          </mat-form-field>
       </div>
-      <div>
-        <mat-form-field appearance="fill" style="flex: 1; 
-    display: grid;
-    flex-direction: column; 
-    justify-content: stretch;">
+      <!-- <div>
+        <mat-form-field appearance="fill" style="flex: 1;">
           <mat-label>Oil Used</mat-label>
-          <input matInput type="number" [(ngModel)]="oilUsed" placeholder="0.0" [disabled]="operation_hide">
+          <input matInput type="number" [(ngModel)]="oilUsed" placeholder="0.0" 
+                 [disabled]="operation_hide" min="0" max="10" step="0.1" >
+          <mat-error *ngIf="+oilUsed < 0 || +oilUsed > 10">
+            Value must be between 0 and 10.
+          </mat-error>
+        </mat-form-field>
+      </div> -->
+
+      <div>
+        <mat-form-field appearance="fill">
+          <mat-label>Oil Used</mat-label>
+          <input matInput type="number" [(ngModel)]="oilUsed" placeholder="0" 
+                 [disabled]="operation_hide" pattern="^[0-9]+$" #oilUsedInput="ngModel" required>
+          <mat-error>
+          <ng-container *ngIf="oilUsedInput.invalid && oilUsed">
+            Oil Used must be a whole number.
+          </ng-container>
+          <ng-container *ngIf="!oilUsed">
+            Required
+          </ng-container>
+          </mat-error>
         </mat-form-field>
       </div>
+      
       <div>
         <mat-form-field appearance="fill">
           <mat-label>Water On</mat-label>
-          <mat-select [(ngModel)]="waterOn" placeholder="Select" [disabled]="operation_hide">
+          <mat-select [(ngModel)]="waterOn" placeholder="Select" [disabled]="operation_hide" required>
             <mat-option value="Off">Off</mat-option>
             <mat-option value="On">On</mat-option>
           </mat-select>
+          <mat-error *ngIf="!waterOn">
+            Required
+          </mat-error>
         </mat-form-field>
-      </div>      
+      </div> 
+
       <div>
         <mat-form-field appearance="fill">
           <mat-label>Bulk Density (lbs/ft³)</mat-label>
-          <input matInput type="number" [(ngModel)]="bulkDensity" placeholder="0.0" [disabled]="operation_hide">
+          <input matInput type="number" [(ngModel)]="bulkDensity" placeholder="0.0" 
+                 [disabled]="operation_hide" min="0" max="10" step="0.1" 
+                 pattern="^([0-9]|10)(\.\d{1})?$" #bulkDensityInput="ngModel" required>
+          <mat-error>
+          <ng-container *ngIf="(+bulkDensity < 0 || +bulkDensity > 10 || !isValidOneDecimalPlace(+bulkDensity)) && bulkDensity">
+            Value must be between 0 and 10 with at most one decimal place.
+            </ng-container>
+          <ng-container *ngIf="!bulkDensity">
+            Required
+          </ng-container>
+        </mat-error>
         </mat-form-field>
       </div>
+      
       <div>
         <mat-form-field appearance="fill">
           <mat-label>Moisture (%)</mat-label>
-          <input matInput type="number" [(ngModel)]="moisture" placeholder="0.0" [disabled]="operation_hide">
+          <input matInput type="number" [(ngModel)]="moisture" placeholder="0.0" 
+                 [disabled]="operation_hide" min="0" max="10" step="0.1" 
+                 pattern="^([0-9]|10)(\.\d{1})?$" #moistureInput="ngModel" required>
+                 <mat-error>
+                  <ng-container *ngIf="(+moisture < 0 || +moisture > 10 || !isValidOneDecimalPlace(+moisture)) && moisture">
+                    Value must be between 0 and 10 with at most one decimal place.
+                    </ng-container>
+                  <ng-container *ngIf="!moisture">
+                    Required
+                  </ng-container>
+                </mat-error>
         </mat-form-field>
       </div>
       <div>
@@ -83,7 +129,10 @@
         </mat-form-field>
       </div>
       <div style="text-align: right;">
-        <button mat-raised-button color="accent" (click)="saveData()" [disabled]="operation_hide">Save</button>
+        <button mat-raised-button color="accent" (click)="saveData()" 
+        [disabled]="operation_hide || oilUsedInput.invalid || bulkDensityInput.invalid || moistureInput.invalid || !selectedPlant || !waterOn ">
+        Save
+      </button>
       </div>
     </div>
   </div>
@@ -98,9 +147,12 @@
       justify-content: stretch;"
       [ngClass]="{'error-field': dateError}">
         <mat-label>Start</mat-label>
-        <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate" (ngModelChange)="validateDates()" [disabled]="operation_hide" readonly>
+        <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate" (ngModelChange)="validateDates()" [disabled]="operation_hide" readonly required>
         <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
         <mat-datepicker #startPicker></mat-datepicker>
+        <mat-error *ngIf="!startDate">
+          Required
+        </mat-error>
       </mat-form-field>
       <mat-form-field appearance="fill" style="flex: 1; 
       display: grid;
@@ -126,8 +178,8 @@
 
 
       
-      <button mat-raised-button (click)="requeryData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide || dateError">ReQuery</button>
-      <button mat-raised-button (click)="exportData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide || dateError">Export</button>
+      <button mat-raised-button (click)="requeryData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide || dateError || !startDate">ReQuery</button>
+      <button mat-raised-button (click)="exportData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide || dateError || !startDate">Export</button>
 
     
     </div>

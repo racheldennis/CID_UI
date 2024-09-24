@@ -112,6 +112,11 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     );
   }
 
+  isValidOneDecimalPlace(value: number): boolean {
+    const regex = /^([0-9]|10)(\.\d{1})?$/;
+    return regex.test(value.toString());
+  }
+
   getLastTenRecords(): void {
     this.coalBulkMoistService.getLastTenRecords(+this.selectedFilterPlant)
       .subscribe(
