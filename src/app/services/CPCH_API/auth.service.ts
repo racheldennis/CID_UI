@@ -51,7 +51,21 @@ export class AuthService {
   // Check if user has admin access
   getAdminAccess(): boolean | undefined {
     return this.ActiveDirectorySecurity.groups.find(
+      (x) => x.groupName === 'AMERICAS\\DOF-CokeCoalShiftReportAdmin'
+    )?.isInGroup;
+  }
+
+  // Check if user has admin access
+  getOpAccess(): boolean | undefined {
+    return this.ActiveDirectorySecurity.groups.find(
       (x) => x.groupName === 'AMERICAS\\DOF-CokeCoalShiftReportUsers'
+    )?.isInGroup;
+  }
+
+      // Check if user has admin access
+  getUserAccess(): boolean | undefined {
+    return this.ActiveDirectorySecurity.groups.find(
+      (x) => x.groupName === 'AMERICAS\\DOF-CokeCoalShiftReportView'
     )?.isInGroup;
   }
 
@@ -70,8 +84,18 @@ export class AuthService {
   }
 
   // Get AD string list
-  getADStringList(): string[] {
-    return ['AMERICAS\\DOF-PA_LaunchAppAdmin'];
+  getOpADStringList(): string[] {
+    return ['AMERICAS\\DOF-CokeCoalShiftReportAdmin'];
+  }
+
+  // Get AD string list
+  getUserADStringList(): string[] {
+    return ['AMERICAS\\DOF-CokeCoalShiftReportUsers'];
+  }
+
+      // Get AD string list
+  getViewADStringList(): string[] {
+    return ['AMERICAS\\DOF-CokeCoalShiftReportView'];
   }
 
   // Error handling
