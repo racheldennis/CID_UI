@@ -472,7 +472,7 @@ addNewLog(): void {
 
   saveLog(element: ScraperLog) {
 
-if (this.shiftRptNo !== null) {
+    if (this.shiftRptNo !== null) {
       this.coalScraprLogService.updateScraprLog(element.scraperId, this.shiftRptNo, +element.coal.COAL_TYPE_CD, this.formatDate(element.loadTime)
 , element.equip.COAL_EQUIP_CD, element.operator).subscribe(
         response => {

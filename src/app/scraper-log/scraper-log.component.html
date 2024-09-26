@@ -191,6 +191,21 @@
     </mat-form-field>
     </div>
 
+
+    <div>
+      <mat-form-field appearance="fill">
+      <mat-label>Load Time</mat-label>
+      <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" [(ngModel)]="newLog.loadTime">
+      <!-- (dateChange)="onDateChange($event)"> -->
+     <mat-datepicker-toggle matSuffix [for]="$any(picker)"></mat-datepicker-toggle>
+     <ngx-mat-datetime-picker #picker [showSpinners]="true" [showSeconds]="true" [stepHour]="1" [stepMinute]="1" [stepSecond]="1"
+     [enableMeridian]="true" [touchUi]="true">
+   </ngx-mat-datetime-picker>
+    </mat-form-field>
+
+  </div>
+
+
   <div>
       <mat-form-field appearance="fill">
       <mat-label>Operator</mat-label>
