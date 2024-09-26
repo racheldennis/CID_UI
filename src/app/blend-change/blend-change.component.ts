@@ -288,7 +288,7 @@ ngOnInit(): void {
     const {coalAPct, coalBPct, coalCPct, coalDPct} = element.newBlend;
     if (this.validatePercentages({coalAPct, coalBPct, coalCPct, coalDPct})){
     const date = this.formatDate(new Date().toISOString());
-        this.coalBlendsService.updateBlend(element.newBlend.blendId, element.previousBlend.blendId, +element.cokePlant, element.newBlend.coalAPct, element.newBlend.coalBPct, element.newBlend.coalCPct, element.newBlend.coalDPct, element.newBlend.coalAName, element.newBlend.coalBName, element.newBlend.coalCName, element.newBlend.coalDName, element.comment, date, element.operator.emplNo).subscribe(
+        this.coalBlendsService.updateBlend(element.newBlend.blendId, element.previousBlend.blendId, +element.cokePlant, element.newBlend.coalAPct, element.newBlend.coalBPct, element.newBlend.coalCPct, element.newBlend.coalDPct, element.newBlend.coalAName, element.newBlend.coalBName, element.newBlend.coalCName, element.newBlend.coalDName, element.comment, date, element.operator.emplName).subscribe(
         response => {
           console.log(response);
           if (response) {
