@@ -48,8 +48,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   shiftLogs: ShiftLog[] = [];
   pagedShiftLogs: ShiftLog[] = [];
   // pagedShiftLogs = new MatTableDataSource<ShiftLog>([]);
-  startEst = ''; // Replace with actual start date if needed
-  endEst = ''; // Replace with actual end date if needed
+  startEdt = ''; // Replace with actual start date if needed
+  endEdt = ''; // Replace with actual end date if needed
   today = new Date();
   private subscription!: Subscription;
   private viewsubscription!: Subscription;
@@ -109,7 +109,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       // Optionally, you can update local variables or perform other actions based on isView
     });
 
-    // this.startEst = this.today.toISOString().split('T')[0];
+    // this.startEdt = this.today.toISOString().split('T')[0];
     this.tabService.setTabsEnabled(false);
 
     this.getShiftComments();

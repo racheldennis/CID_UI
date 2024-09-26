@@ -17,7 +17,7 @@ export interface BlendChange {
   previousBlend: BlendData;
   newBlend: BlendData; 
   comment: string;
-  operator: {emplNo: string, emplName: string};
+  operator: string;
   // changeNo: number;
 }
 
@@ -288,7 +288,7 @@ ngOnInit(): void {
     const {coalAPct, coalBPct, coalCPct, coalDPct} = element.newBlend;
     if (this.validatePercentages({coalAPct, coalBPct, coalCPct, coalDPct})){
     const date = this.formatDate(new Date().toISOString());
-        this.coalBlendsService.updateBlend(element.newBlend.blendId, element.previousBlend.blendId, +element.cokePlant, element.newBlend.coalAPct, element.newBlend.coalBPct, element.newBlend.coalCPct, element.newBlend.coalDPct, element.newBlend.coalAName, element.newBlend.coalBName, element.newBlend.coalCName, element.newBlend.coalDName, element.comment, date, element.operator.emplName).subscribe(
+        this.coalBlendsService.updateBlend(element.newBlend.blendId, element.previousBlend.blendId, +element.cokePlant, element.newBlend.coalAPct, element.newBlend.coalBPct, element.newBlend.coalCPct, element.newBlend.coalDPct, element.newBlend.coalAName, element.newBlend.coalBName, element.newBlend.coalCName, element.newBlend.coalDName, element.comment, date, element.operator).subscribe(
         response => {
           console.log(response);
           if (response) {
@@ -325,18 +325,18 @@ ngOnInit(): void {
       }
   }
 
-  private updateOpName(emplNo: number, blendLog: BlendChange): void {
-    this.coalShiftService.getEmployeeData(emplNo).subscribe({
-      next: (employee: EmplModel) => {
-        blendLog.operator.emplName = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
-        console.log(`emplname:${blendLog.operator.emplName} and emplno:${blendLog.operator.emplNo}`);
-        // this.updatePagedData(); // Call updatePagedData after the operator is updated
-      },
-      error: error => {
-        console.error(`Error fetching employee data for EMPL_NO ${emplNo}:`, error);
-      }
-    });
-  }
+  // private updateOpName(emplNo: number, blendLog: BlendChange): void {
+  //   this.coalShiftService.getEmployeeData(emplNo).subscribe({
+  //     next: (employee: EmplModel) => {
+  //       blendLog.operator.emplName = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
+  //       console.log(`emplname:${blendLog.operator.emplName} and emplno:${blendLog.operator.emplNo}`);
+  //       // this.updatePagedData(); // Call updatePagedData after the operator is updated
+  //     },
+  //     error: error => {
+  //       console.error(`Error fetching employee data for EMPL_NO ${emplNo}:`, error);
+  //     }
+  //   });
+  // }
 
   getBlendChanges(): void {
     console.log('getting BlendChanges')
@@ -351,13 +351,13 @@ ngOnInit(): void {
             previousBlend: this.mapBlend(+item.PREVIOUS_BLEND_ID, data),
             newBlend: this.mapBlend(+item.BLEND_ID, data),
             comment: item.COMNT,
-            operator: {emplNo: item.CHANGE_USR_CD || '', emplName: ''}
+            operator: item.CHANGE_USR_CD
           }));
           this.dataSource.data = blendChanges;
 
-          this.dataSource.data.forEach(blendLog => {
-            this.updateOpName(blendLog.operator.emplNo as unknown as number, blendLog); // Assuming operator is initially an employee number
-          });
+          // this.dataSource.data.forEach(blendLog => {
+          //   this.updateOpName(blendLog.operator.emplNo as unknown as number, blendLog); // Assuming operator is initially an employee number
+          // });
 
           this.dataSource.data.forEach(blendLog => {
             this.previousBlendIds.push(blendLog.previousBlend.blendId);
