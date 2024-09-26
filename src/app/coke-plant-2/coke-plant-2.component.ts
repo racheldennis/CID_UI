@@ -22,7 +22,7 @@ interface CP2 {
   tons: number;
   comment: string;
   deliveredOn: string;
-  operator: string;
+  operator: {emplNo: string, emplName: string};
   // action: boolean;
   // isNew: boolean;
 }
@@ -72,7 +72,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     eventMinutes: 0,
     tons: 0,
     comment: '',
-    operator: '',
+    operator: {emplNo: '', emplName: ''},
     deliveredOn: (new Date).toISOString(), // Set default values as needed
   };
 
@@ -97,11 +97,11 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   combinedDataSource: any[] = [];
   shiftRptNo!: number | null;
   plantNo!: number;
-  tonsPerHr!: number;
+  tonsPerHr: number = 180;
   searchTerm!: string;
   employeeNames!: { emplNo: string, emplName: string }[];
-    dateError: boolean = false;
-
+  dateError: boolean = false;
+  timeError: boolean = false;
 
 
   constructor(private authService: AuthService, private shiftCommentsService: ShiftCommentsService, private coalShiftService: CoalShiftService, private router: Router,
@@ -165,17 +165,12 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     this.dialog.open(dialogTemplate);
   }
 
-  updateOpName(emplNo: string, cpLog: CP2): void {
-    console.log(emplNo, cpLog);
-    this.coalShiftService.getEmployeeData(+emplNo).subscribe({
+   updateOpName(emplNo: number, cpLog: CP2): void {
+    this.coalShiftService.getEmployeeData(emplNo).subscribe({
       next: (employee: EmplModel) => {
-        if (employee.NOVL_IDENT_NAME){
-          console.log(employee.NOVL_IDENT_NAME);
-          cpLog.operator = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
-        }
-        else {
-          cpLog.operator = emplNo.toString(); // Assuming 'name' is the property in EmplModel that you want to use for operator
-        }
+        cpLog.operator.emplName = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
+        console.log(`emplname:${cpLog.operator.emplName} and emplno:${cpLog.operator.emplNo}`);
+        // this.updatePagedData(); // Call updatePagedData after the operator is updated
       },
       error: error => {
         console.error(`Error fetching employee data for EMPL_NO ${emplNo}:`, error);
@@ -276,21 +271,20 @@ export class CokePlant2Component implements OnInit, OnDestroy {
             console.log('CP2 data:', data);
             this.cp2 = data.map(item => ({
               seqId: item.SEQ_ID,
-              from: item.START_TIME_EDT, // Assuming RUN_ST_EST is a timestamp
-              to: item.END_TIME_EDT, // Assuming RUN_END_EST is a timestamp
+              from: item.START_TIME_EDT, // Assuming RUN_ST_EDT is a timestamp
+              to: item.END_TIME_EDT, // Assuming RUN_END_EDT is a timestamp
               eventMinutes: +item.EVENT_MIN/* Uncomment and adjust if needed */,
               tons: +item.TONS,
               comment: item.COMNT,
-              operator: item.EMPL_NO,
-              deliveredOn: item.UPD_EST,
+              operator: {emplNo: item.EMPL_NO || '', emplName: ''},
+              deliveredOn: item.UPD_EDT,
               action: true,
               // isNew: false
             }));
 
-            this.cp2.forEach(cpLog => {
-              this.updateOpName(cpLog.operator, cpLog); // Update equipment name
-        
-        });
+            this.cp2.forEach(cp2Log => {
+              this.updateOpName(cp2Log.operator.emplNo as unknown as number, cp2Log); // Assuming operator is initially an employee number
+            });
 
             console.log('cp2', this.cp2);
   
@@ -300,7 +294,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   
           this.totalMinutes = this.running.minutes + this.delay.minutes;
   
-          this.getTonsPerHour();
+          // this.getTonsPerHour();
           this.updateFooterRows();
 
           // if (this.cp2.length > 0) {
@@ -384,33 +378,114 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   // }
   
   
+  // onTimeChange(event: any, element: any) {
+  //   // Assuming the 'from' and 'to' values are in "HH:mm" format
+
+  //   if (event.target) {
+  //     const timeType = event.target.name; // Use the name attribute to identify 'from' or 'to'
+  //     element[timeType] = event.target.value;
+  //   }
+
+  //   const input = event.target as HTMLInputElement;
+  //   const newTime = input.value;
+
+  //   if (input.name === 'from') {
+  //     element.from = newTime;
+  //   } else if (input.name === 'to') {
+  //     element.to = newTime;
+  //   }
+
+  //   // Compare times
+  //   if (element.from && element.to && element.from > element.to) {
+  //     this.timeError = true;
+  //   } else {
+  //     this.timeError = false;
+  //   }
+  
+  
+  //   // Recalculate event minutes after time change
+  //   // element.eventMinutes = this.calculateEventMinutes(element);
+
+  //   // this.updateFooterRows();
+  // }
+
+  // onTimeChange(event: any, element: any) {
+
+  //       if (event.target) {
+  //     const timeType = event.target.name; // Use the name attribute to identify 'from' or 'to'
+  //     element[timeType] = event.target.value;
+  //   }
+    
+  //   const input = event.target as HTMLInputElement;
+  //   const newTime = input.value;
+  //   console.log('newTime', newTime);
+  
+  //   if (input.name === 'from') {
+  //     element.from = newTime;
+  //   } else if (input.name === 'to') {
+  //     element.to = newTime;
+  //   }
+  
+  //   // Compare times and update isTimeInvalid property
+  //   if (element.from && element.to && element.from > element.to) {
+  //     this.timeError = true;
+  //   } else {
+  //     this.timeError = false;
+  //   }
+  //   console.log('element.from', element.from);
+
+  //   console.log('element.to', element.to);
+
+  //   console.log('TimeError', this.timeError);
+  // }
+
   onTimeChange(event: any, element: any) {
-    // Assuming the 'from' and 'to' values are in "HH:mm" format
-    if (event.target) {
-      const timeType = event.target.name; // Use the name attribute to identify 'from' or 'to'
-      element[timeType] = event.target.value;
+    const input = event.target as HTMLInputElement;
+    const newTime = input.value;  // 'HH:mm' value from the input
+    const timeType = input.name;  // 'from' or 'to'
+  
+    // Get the current date (or use the actual date you need)
+    const currentDate = new Date();
+    const dateString = currentDate.toISOString().split('T')[0];  // 'YYYY-MM-DD'
+  
+    // Combine the date with the new time value
+    const formattedDateTime = `${dateString}T${newTime}:00`;  // 'YYYY-MM-DDTHH:mm:ss'
+  
+    // Update the element's 'from' or 'to' field with the ISO date-time string
+    if (timeType === 'from') {
+      element.from = formattedDateTime;
+    } else if (timeType === 'to') {
+      element.to = formattedDateTime;
     }
   
-    // Recalculate event minutes after time change
-    // element.eventMinutes = this.calculateEventMinutes(element);
-
-    // this.updateFooterRows();
-  }
-
-
-  getTonsPerHour() {
-    if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
-      this.shiftCommentsService.getCoalFlowRate(this.shiftRptNo).subscribe({
-          next: value => {
-            this.tonsPerHr = value;
-            console.log('Tons per hour: ', this.tonsPerHr);          
-          },
-          error: err => {
-            console.error('Error occurred while subscribing to operationHide$: ', err);
-          }
-        });
-      }
+    // Compare the ISO strings (they include both date and time)
+    if (element.from && element.to && element.from > element.to) {
+      this.timeError = true;  // Set error flag if 'from' is later than 'to'
+    } else {
+      this.timeError = false;
     }
+  
+    console.log('element.from', element.from);  // Full ISO string
+    console.log('element.to', element.to);      // Full ISO string
+    console.log('TimeError', this.timeError);   // Validation flag
+  }
+  
+  
+
+
+  // getTonsPerHour() {
+  //   if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
+  //     this.shiftCommentsService.getCoalFlowRate(this.shiftRptNo).subscribe({
+  //         next: value => {
+  //           this.tonsPerHr = value;
+  //           console.log('Tons per hour: ', this.tonsPerHr);          
+  //         },
+  //         error: err => {
+  //           console.error('Error occurred while subscribing to operationHide$: ', err);
+  //         }
+  //       });
+  //     }
+  //   }
 
 
     updateFooterRows() {
@@ -493,18 +568,18 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   
   addNewLog(): void {
         // Calculate the difference in milliseconds
-        console.log(this.newLog);
+        console.log('addNewlog',this.newLog);
 
       
-    this.newLog.from = this.addCurrentDateToTime(this.newLog.from);
-    this.newLog.to = this.addCurrentDateToTime(this.newLog.to);
-    console.log(this.newLog);
+    // this.newLog.from = this.addCurrentDateToTime(this.newLog.from);
+    // this.newLog.to = this.addCurrentDateToTime(this.newLog.to);
+    // console.log(this.newLog);
 
-    this.newLog.eventMinutes = this.calculateDiffInTime(this.newLog.from, this.newLog.to);
+    // this.newLog.eventMinutes = this.calculateDiffInTime(this.newLog.from, this.newLog.to);
   
     console.log(this.newLog);
     if (this.shiftRptNo !== null) {
-    this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, this.newLog.from, this.newLog.to, +this.newLog.operator, this.newLog.comment).subscribe(
+    this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, this.newLog.from, this.newLog.to, +this.newLog.operator.emplNo, this.newLog.comment).subscribe(
     response => {
           if (response) {
             // this.cp2 = [this.newLog, ...this.cp2];
@@ -513,6 +588,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
             this.newLog.from = '';
             this.loadCoalRuns();
             // this.dataSource = [this.newLog, ...this.dataSource];
+            this.timeError = false;
             this.snackBar.open('Log saved successfully!', 'Close', {
               duration: 2000,
               verticalPosition: 'bottom',
@@ -541,11 +617,16 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   }
 
   saveLog(element: CP2) {
+    console.log(element.deliveredOn, this.lastDelivered);
+    console.log(element.deliveredOn > this.lastDelivered);
+
+    // if (!this.timeError){
     if (this.shiftRptNo !== null) {
-      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator, element.comment).subscribe(
+      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator.emplNo, element.comment).subscribe(
         response => {
           if (response) {
             this.loadCoalRuns();
+            this.timeError = false;
             // this.cp2 = [element, ...this.cp2];
             this.snackBar.open('Log saved successfully!', 'Close', {
               duration: 2000,
@@ -570,6 +651,13 @@ export class CokePlant2Component implements OnInit, OnDestroy {
           });
         }
       );
+    // }
+    // else {
+    //   this.snackBar.open(`"From" time cannot be later than "To" time`, 'Close', {
+    //     duration: 3000,
+    //     panelClass: ['error-snackbar']
+    //   });
+    // }
 
     } 
     
