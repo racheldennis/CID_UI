@@ -44,9 +44,9 @@
           <mat-select [(ngModel)]="selectedPlant" [disabled]="operation_hide" required>
             <mat-option *ngFor="let plant of plants" [value]="plant">{{plant}}</mat-option>
           </mat-select>
-          <mat-error *ngIf="!selectedPlant">
+          <!-- <mat-error *ngIf="!selectedPlant">
             Required
-          </mat-error>
+          </mat-error> -->
           </mat-form-field>
       </div>
       <!-- <div>
@@ -69,9 +69,9 @@
           <ng-container *ngIf="oilUsedInput.invalid && oilUsed">
             Oil Used must be a whole number.
           </ng-container>
-          <ng-container *ngIf="!oilUsed">
+          <!-- <ng-container *ngIf="!oilUsed">
             Required
-          </ng-container>
+          </ng-container> -->
           </mat-error>
         </mat-form-field>
       </div>
@@ -83,9 +83,9 @@
             <mat-option value="Off">Off</mat-option>
             <mat-option value="On">On</mat-option>
           </mat-select>
-          <mat-error *ngIf="!waterOn">
+          <!-- <mat-error *ngIf="!waterOn">
             Required
-          </mat-error>
+          </mat-error> -->
         </mat-form-field>
       </div> 
 
@@ -99,9 +99,9 @@
           <ng-container *ngIf="(+bulkDensity < 0 || +bulkDensity > 10 || !isValidOneDecimalPlace(+bulkDensity)) && bulkDensity">
             Value must be between 0 and 10 with at most one decimal place.
             </ng-container>
-          <ng-container *ngIf="!bulkDensity">
+          <!-- <ng-container *ngIf="!bulkDensity">
             Required
-          </ng-container>
+          </ng-container> -->
         </mat-error>
         </mat-form-field>
       </div>
@@ -116,16 +116,16 @@
                   <ng-container *ngIf="(+moisture < 0 || +moisture > 10 || !isValidOneDecimalPlace(+moisture)) && moisture">
                     Value must be between 0 and 10 with at most one decimal place.
                     </ng-container>
-                  <ng-container *ngIf="!moisture">
+                  <!-- <ng-container *ngIf="!moisture">
                     Required
-                  </ng-container>
+                  </ng-container> -->
                 </mat-error>
         </mat-form-field>
       </div>
       <div style="width: 36%" >
         <mat-form-field appearance="fill" style="width: 100%">
-          <mat-label>Comments</mat-label>
-          <textarea matInput [(ngModel)]="comments" placeholder="Comments..." [disabled]="operation_hide"></textarea>
+          <mat-label>Comment</mat-label>
+          <textarea matInput [(ngModel)]="comments" placeholder="Enter comment" [disabled]="operation_hide"></textarea>
         </mat-form-field>
       </div>
       <div style="text-align: right;">
@@ -147,9 +147,9 @@
         <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate" (ngModelChange)="validateDates()" [disabled]="operation_hide" readonly required>
         <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
         <mat-datepicker #startPicker></mat-datepicker>
-        <mat-error *ngIf="!startDate">
+        <!-- <mat-error *ngIf="!startDate">
           Required
-        </mat-error>
+        </mat-error> -->
       </mat-form-field>
       <mat-form-field appearance="fill" style="flex: 1; 
       display: grid;

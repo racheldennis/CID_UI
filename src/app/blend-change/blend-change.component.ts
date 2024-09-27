@@ -88,8 +88,8 @@ export class BlendChangeComponent implements OnInit {
 
 
   newBlend = {
-    previous_blend_id: 0,
-    coke_plant_no: 0,
+    previous_blend_id: undefined,
+    coke_plant_no: undefined,
     coal_a_pct: 0,
     coal_b_pct: 0,
     coal_c_pct: 0,
@@ -243,6 +243,7 @@ ngOnInit(): void {
   
     return true; // Validation passed
   }
+
 
 
   getEmployeeData() {
@@ -492,8 +493,8 @@ ngOnInit(): void {
     if (this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct})){
     this.coalBlendsService
       .addBlend(
-        this.newBlend.previous_blend_id,
-        this.newBlend.coke_plant_no,
+        this.newBlend.previous_blend_id || 0,
+        this.newBlend.coke_plant_no || 0,
         this.newBlend.coal_a_pct,
         this.newBlend.coal_b_pct,
         this.newBlend.coal_c_pct,

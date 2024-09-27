@@ -95,7 +95,8 @@
 
           <mat-form-field>
         <!-- <mat-form-field *ngIf="i < combinedDataSource.length - 3"> -->
-          <textarea matInput type="text" [(ngModel)]="element.comment" [disabled]="isView || operation_hide"></textarea>
+          <mat-label>Comment</mat-label>
+          <textarea matInput [(ngModel)]="element.comment" [disabled]="isView || operation_hide" placeholder="Enter comment" required></textarea>
         </mat-form-field>
       </ng-container>
 
@@ -248,7 +249,8 @@
         matInput
         [(ngModel)]="newLog.comment"
         [disabled]="isView || operation_hide"
-        placeholder="Enter comments"
+        placeholder="Enter comment"
+        required
       ></textarea>
     </mat-form-field>
   </div>

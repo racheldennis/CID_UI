@@ -22,7 +22,7 @@ interface CP2 {
   tons: number;
   comment: string;
   deliveredOn: string;
-  operator: {emplNo: string, emplName: string};
+  operator: string;
   // action: boolean;
   // isNew: boolean;
 }
@@ -47,7 +47,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   cp2: CP2[] = [];
   displayedColumns: string[] = ['from', 'to', 'eventMinutes', 'tons', 'comment', 'deliveredOn', 'operator', 'action'];
 
-  newLog: CP2 = {
+  newLog = {
     seqId: '',
     // from: (new Date).toISOString(), // Set default values as needed
     // to: new Date((new Date).getTime() + 1.5 * 60 * 60 * 1000).toISOString(), // 1.5 hours later\
@@ -72,7 +72,8 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     eventMinutes: 0,
     tons: 0,
     comment: '',
-    operator: {emplNo: '', emplName: ''},
+    operator: '',
+
     deliveredOn: (new Date).toISOString(), // Set default values as needed
   };
 
@@ -168,8 +169,8 @@ export class CokePlant2Component implements OnInit, OnDestroy {
    updateOpName(emplNo: number, cpLog: CP2): void {
     this.coalShiftService.getEmployeeData(emplNo).subscribe({
       next: (employee: EmplModel) => {
-        cpLog.operator.emplName = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
-        console.log(`emplname:${cpLog.operator.emplName} and emplno:${cpLog.operator.emplNo}`);
+        cpLog.operator = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
+        console.log(`operator:${cpLog.operator}`);
         // this.updatePagedData(); // Call updatePagedData after the operator is updated
       },
       error: error => {
@@ -276,14 +277,14 @@ export class CokePlant2Component implements OnInit, OnDestroy {
               eventMinutes: +item.EVENT_MIN/* Uncomment and adjust if needed */,
               tons: +item.TONS,
               comment: item.COMNT,
-              operator: {emplNo: item.EMPL_NO || '', emplName: ''},
+              operator: item.EMPL_NO,
               deliveredOn: item.UPD_EDT,
               action: true,
               // isNew: false
             }));
 
             this.cp2.forEach(cp2Log => {
-              this.updateOpName(cp2Log.operator.emplNo as unknown as number, cp2Log); // Assuming operator is initially an employee number
+              this.updateOpName(cp2Log.operator as unknown as number, cp2Log); // Assuming operator is initially an employee number
             });
 
             console.log('cp2', this.cp2);
@@ -579,7 +580,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   
     console.log(this.newLog);
     if (this.shiftRptNo !== null) {
-    this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, this.newLog.from, this.newLog.to, +this.newLog.operator.emplNo, this.newLog.comment).subscribe(
+    this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, this.newLog.from, this.newLog.to, +this.newLog.operator, this.newLog.comment).subscribe(
     response => {
           if (response) {
             // this.cp2 = [this.newLog, ...this.cp2];
@@ -622,7 +623,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
 
     // if (!this.timeError){
     if (this.shiftRptNo !== null) {
-      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator.emplNo, element.comment).subscribe(
+      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator, element.comment).subscribe(
         response => {
           if (response) {
             this.loadCoalRuns();

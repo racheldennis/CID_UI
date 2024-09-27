@@ -17,7 +17,7 @@
                   <div *ngIf="!operation_hide; else typeDisplay">
                     <mat-form-field appearance="fill">
                         <mat-label>Coal Type</mat-label>
-                        <mat-select [(value)]="element.coal.COAL_NAME" (selectionChange)="onCoalTypeChange(element)" [disabled]="isView || operation_hide">
+                        <mat-select [(value)]="element.coal.COAL_NAME" (selectionChange)="onCoalTypeChange(element)" [disabled]="isView || operation_hide" required>
                             <mat-option *ngFor="let type of coalTypes" [value]="type.COAL_NAME">{{ type.COAL_NAME }}</mat-option>
                         </mat-select>
                     </mat-form-field>
@@ -52,7 +52,7 @@
                 <td mat-cell *matCellDef="let element">
                     <div *ngIf="!operation_hide; else dateDisplay">
                       <mat-form-field>
-                        <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" [(ngModel)]="element.loadTime" [disabled]="isView || operation_hide">
+                        <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" [(ngModel)]="element.loadTime" [disabled]="isView || operation_hide" readonly required>
                          <!-- (dateChange)="onDateChange($event)"> -->
                         <mat-datepicker-toggle matSuffix [for]="$any(picker)"></mat-datepicker-toggle>
                         <ngx-mat-datetime-picker #picker [showSpinners]="true" [showSeconds]="true" [stepHour]="1" [stepMinute]="1" [stepSecond]="1"
@@ -92,7 +92,7 @@
                 <div *ngIf="!operation_hide; else equipDisplay">
                   <mat-form-field appearance="fill">
                     <mat-label>Equipment</mat-label>
-                    <mat-select [(value)]="element.equip.COAL_EQUIP_NAME" (selectionChange)="onEquipChange(element)" [disabled]="isView || operation_hide">
+                    <mat-select [(value)]="element.equip.COAL_EQUIP_NAME" (selectionChange)="onEquipChange(element)" [disabled]="isView || operation_hide" required>
                       <mat-option *ngFor="let equip of equipments" [value]="equip.COAL_EQUIP_NAME">{{ equip.COAL_EQUIP_NAME }}</mat-option>
                     </mat-select>
                   </mat-form-field>
@@ -137,7 +137,7 @@
               <th mat-header-cell *matHeaderCellDef> Action </th>
               <td mat-cell *matCellDef="let log">
                 <div class="button-container">
-                  <button mat-button color="accent" [disabled]="isView || operation_hide" (click)="saveLog(log)">Save</button>/ 
+                  <button mat-button color="accent" [disabled]="isView || operation_hide " (click)="saveLog(log)">Save</button>/ 
                   <button mat-button color="warn" [disabled]="isView || operation_hide" (click)="deleteLog(log)">Delete</button>
                 </div>
               </td>
@@ -170,7 +170,7 @@
       <div>
       <mat-form-field appearance="fill">
       <mat-label>Coal Type</mat-label>
-      <mat-select [(ngModel)]="newLog.coal.COAL_NAME" (selectionChange)="onCoalTypeChange(newLog)">
+      <mat-select [(ngModel)]="newLog.coal.COAL_NAME" (selectionChange)="onCoalTypeChange(newLog)" required>
         <mat-option *ngFor="let type of coalTypes" [value]="type.COAL_NAME">
           {{ type.COAL_NAME }}
         </mat-option>
@@ -183,7 +183,7 @@
 
       <mat-form-field appearance="fill">
       <mat-label>Equipment</mat-label>
-      <mat-select [(ngModel)]="newLog.equip.COAL_EQUIP_NAME" (selectionChange)="onEquipChange(newLog)">
+      <mat-select [(ngModel)]="newLog.equip.COAL_EQUIP_NAME" (selectionChange)="onEquipChange(newLog)" required>
         <mat-option *ngFor="let equip of equipments" [value]="equip.COAL_EQUIP_NAME">
           {{ equip.COAL_EQUIP_NAME }}
         </mat-option>
@@ -192,18 +192,17 @@
     </div>
 
 
-    <div>
+    <!-- <div>
       <mat-form-field appearance="fill">
       <mat-label>Load Time</mat-label>
       <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" [(ngModel)]="newLog.loadTime">
-      <!-- (dateChange)="onDateChange($event)"> -->
      <mat-datepicker-toggle matSuffix [for]="$any(picker)"></mat-datepicker-toggle>
      <ngx-mat-datetime-picker #picker [showSpinners]="true" [showSeconds]="true" [stepHour]="1" [stepMinute]="1" [stepSecond]="1"
      [enableMeridian]="true" [touchUi]="true">
    </ngx-mat-datetime-picker>
     </mat-form-field>
 
-  </div>
+  </div> -->
 
 
   <div>
@@ -221,7 +220,7 @@
 
   <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
     <button mat-raised-button color="primary" mat-dialog-close>Cancel</button>
-    <button mat-raised-button color="primary" [disabled]="!newLog.coal.COAL_NAME || !newLog.equip.COAL_EQUIP_NAME || !newLog.loadTime || !newLog.operator " (click)="addNewLog()">Save</button>
+    <button mat-raised-button color="primary" [disabled]="!newLog.coal || !newLog.equip || !newLog.loadTime || !newLog.operator " (click)="addNewLog()">Save</button>
   </mat-dialog-actions>
 </ng-template>
   
