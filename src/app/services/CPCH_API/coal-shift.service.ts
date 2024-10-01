@@ -92,6 +92,17 @@ export class CoalShiftService {
     return this.http.get<EmplModel>(this._baseApiUrl + 'GetEmployeeData', { params });
   }
 
+  getEmployeeDataByUsername(username: string): Observable<EmplModel> {
+    const params = new HttpParams()
+    .set('UserName', username);
+
+    console.log('Making GET request to:', this._baseApiUrl + 'GetEmployeeDataByUsername');
+    console.log('With parameters:', params.toString());
+
+
+    return this.http.get<EmplModel>(this._baseApiUrl + 'GetEmployeeDataByUsername', { params });
+  }
+
   getTodayCoalShiftData(rptDate: string): Observable<CoalShiftModel[]>{
     const params = new HttpParams()
     .set('RPT_DATE_EDT', rptDate);

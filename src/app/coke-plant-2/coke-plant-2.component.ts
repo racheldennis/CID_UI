@@ -34,6 +34,7 @@ interface CP2 {
 })
 export class CokePlant2Component implements OnInit, OnDestroy {
   private subscription!: Subscription;
+  operator! : string;
   operation_hide = true;
   showTemplate1 = true; // Flag to toggle between templates
   lastDelivered = new Date().toISOString();
@@ -138,6 +139,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
       console.log("CP2 shiftRptNo: ", this.shiftRptNo);
       if (this.shiftRptNo) {
         this.plantNo = 2;
+        this.getOperator();
         this.loadCoalRuns();
         this.getEmployeeData();
         // this.getCokePlant2Data();
@@ -166,11 +168,35 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     this.dialog.open(dialogTemplate);
   }
 
+  getOperator(): void {
+    let opName = '';
+    this.authService.getUserName().subscribe(
+      (userData) => {
+        opName = userData[0].OS_User_Name.toUpperCase();
+        console.log('opName', opName);
+        this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
+          (userData) => {
+            this.operator = userData.EMPL_NO;
+            console.log('operator', this.operator);
+
+          },
+          error => {
+            console.error('Error fetching current user:', error);
+          }
+        );
+      },
+      error => {
+        console.error('Error fetching current user:', error);
+      }
+    );
+  }
+
    updateOpName(emplNo: number, cpLog: CP2): void {
     this.coalShiftService.getEmployeeData(emplNo).subscribe({
       next: (employee: EmplModel) => {
         cpLog.operator = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
         console.log(`operator:${cpLog.operator}`);
+
         // this.updatePagedData(); // Call updatePagedData after the operator is updated
       },
       error: error => {
@@ -569,6 +595,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   
   addNewLog(): void {
         // Calculate the difference in milliseconds
+        this.newLog.operator = this.operator;
         console.log('addNewlog',this.newLog);
 
       

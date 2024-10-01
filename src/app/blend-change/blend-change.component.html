@@ -18,6 +18,7 @@
       <td mat-cell *matCellDef="let element">
         <div *ngIf="!operation_hide; else dateDisplay">
           <mat-form-field>
+            <mat-label>Delivered On</mat-label>
             <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" [(ngModel)]="element.deliveredOn" (dateChange)="onDateChange($event, element.deliveredOn)" readonly required>
             <mat-datepicker-toggle matSuffix [for]="$any(picker)"></mat-datepicker-toggle>
             <ngx-mat-datetime-picker #picker [showSpinners]="true" [showSeconds]="true" [stepHour]="1" [stepMinute]="1" [stepSecond]="1"
@@ -487,8 +488,7 @@
     </div>
 
     <!-- Comment -->
-    <div class="blend-container">
-      <mat-form-field appearance="fill">
+      <mat-form-field appearance="fill" style="display: flex;">
         <mat-label>Comment</mat-label>
         <textarea
           matInput
@@ -502,18 +502,14 @@
       </mat-form-field>
 
       <!-- Operator -->
-      <mat-form-field appearance="fill">
+      <!-- <mat-form-field appearance="fill">
         <mat-label>Operator</mat-label>
         <mat-select [(ngModel)]="newBlend.operator" name="operator" required>
           <mat-option *ngFor="let employee of employeeNames" [value]="employee">
             {{ employee.emplName }}
           </mat-option>
         </mat-select>
-        <!-- <mat-error *ngIf="!newBlend.operator">
-          Required
-        </mat-error> -->
-      </mat-form-field>
-    </div>
+      </mat-form-field> -->
   </mat-dialog-content>
 
   <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
@@ -531,7 +527,7 @@
         !newBlend.coal_b_name ||
         !newBlend.coal_c_name ||
         !newBlend.coal_d_name ||
-        !newBlend.operator
+        !newBlend.comnt
       " 
       (click)="addLog()">Save</button>
   </mat-dialog-actions>

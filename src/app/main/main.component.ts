@@ -8,7 +8,7 @@ import { ShiftCommentsService } from '../services/CID_API/shift-comments.service
 import { ActivatedRoute, Router } from '@angular/router';
 import { CoalUsageService } from '../services/CPCH_API/coal-usage.service';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
-import { EmplModel, CoalShiftModel, CoalUsageModel, CoalScraprLogModel, CoalRunSupplyModel, CoalBulkMoistModel, MaintDataModel, CoalRunSummaryModel} from '../models/CPCH_API.model';
+import { EmplModel, CoalShiftModel, CoalUsageModel, CoalScraprLogModel, CoalRunSupplyModel, CoalBulkMoistModel, MaintDataModel, CoalRunSummaryModel } from '../models/CPCH_API.model';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CoalScraprLogService } from '../services/CPCH_API/coal-scrapr-log.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -50,7 +50,7 @@ interface CoalUsage {
   blend2cp: {blendId: number, blendPct: number},
   blend3cp: {blendId: number, blendPct: number},
   scraperLoads: number,
-  bin: number,
+  bin: number | undefined,
   coalFlw: string,
   comment: string
 }
@@ -66,7 +66,7 @@ interface CoalRun {
   styleUrls: ['./main.component.css']
 })
 export class MainComponent implements OnInit {
-  currentuser!: string;
+  operator!: string;
   currentDate: string = new Date().toISOString().split('T')[0]; // Today's date without time
   data: any;
   totalBlend2cp!: number;
@@ -122,14 +122,14 @@ export class MainComponent implements OnInit {
 
   ngOnInit(): void {
 
-    this.getCurrentUser();
+    this.getOp();
 
     for (let i = 0; i < 3; i++) {
       this.opLogs[i] = {
         isOperator: false,
         employee: {emplNo: '', emplName: ''},
         workHours: '',
-        operator: this.currentuser,
+        operator: this.operator,
         deliveredOn: ''
       };
     }
@@ -214,11 +214,11 @@ export class MainComponent implements OnInit {
     }
   }
 
-  getCurrentUser(): void {
+  getOp(): void {
     this.authService.getUserName().subscribe(
       (userData) => {
-        this.currentuser = userData[0].OS_User_Name;
-        console.log('Current user:', this.currentuser);
+        this.operator = userData[0].OS_User_Name.toUpperCase();
+        console.log('op:', this.operator);
       },
       error => {
         console.error('Error fetching current user:', error);
@@ -308,14 +308,14 @@ export class MainComponent implements OnInit {
           }
         },
         error => {
-          if (element.bin === undefined || element.coalFlw === undefined || element.comment == ""){
-            console.error('All values must be filled');
-            this.snackBar.open('Error updating log! : All values must be filled', 'Close', { duration: 3000 });
-          }
-          else{
+          // if (element.bin === undefined || element.coalFlw === undefined || element.comment == ""){
+          //   console.error('All values must be filled');
+          //   this.snackBar.open('Error updating log! : All values must be filled', 'Close', { duration: 3000 });
+          // }
+          // else{
             console.error('Error saving data:', error);
             this.snackBar.open('Error updating log!', 'Close', { duration: 3000 });
-          }
+          // }
 
         }
       );
@@ -450,12 +450,19 @@ console.log('Deleting log:', element);  }
             console.log("oplog empl: ", employee.NOVL_IDENT_NAME);
 
           }
+          // if (!this.employeeNames.includes(employee.NOVL_IDENT_NAME)){
+          //   this.employeeNames.push(employee.NOVL_IDENT_NAME);
+          // }
           // this.updatePagedData(); // Call updatePagedData after the operator is updated
         },
         error: error => {
           console.error(`Error fetching employee data for EMPL_NO ${emplNo}:`, error);
         }
       });
+    }
+
+    isOpWorkHoursInvalid(): boolean {
+      return this.opLogs.some(log => !log.workHours || +log.workHours < 0 || +log.workHours > 12);
     }
 
     getOperators(): void {
@@ -645,128 +652,154 @@ console.log('Deleting log:', element);  }
     }
     }
 
-    saveComments(){
+    saveComments() {
       if (this.shiftRptNo !== null) {
-
         this.coalShiftService.updateComments(this.shiftRptNo, this.comments.hAndS, this.comments.shift)
-        .subscribe(
+          .subscribe(
+            (response: boolean) => {
+              if (response) {
+                // Handle successful update
+                console.log('Comments updated successfully');
+                this.snackBar.open('Comments saved successfully!', 'Close', {
+                  duration: 3000, // duration in milliseconds
+                });
+              } else {
+                // Handle failure scenario
+                console.error('Failed to update comments');
+                this.snackBar.open('Failed to save comments. Please try again.', 'Close', {
+                  duration: 3000,
+                });
+              }
+            },
+            (error) => {
+              // Handle error response
+              console.error('Error updating comments:', error);
+              this.snackBar.open('An error occurred while saving comments.', 'Close', {
+                duration: 3000,
+              });
+            }
+          );
+      }
+    }
+
+    saveHammerMill() {
+      if (this.shiftRptNo !== null) {
+        // Convert boolean values to 'Y' or 'N'
+        const chuteCleaningStatus = this.hammerMill.chuteCleaning ? 'Y' : 'N';
+        const pantLegChuteCleaningStatus = this.hammerMill.pantLegChuteCleaning ? 'Y' : 'N';
+    
+        // Call updateHammerMill with the converted values
+        this.coalShiftService.updateHammerMill(
+          this.shiftRptNo,
+          chuteCleaningStatus,
+          this.hammerMill.chuteCleaningCmnt,
+          pantLegChuteCleaningStatus,
+          this.hammerMill.pantLegChuteCleaningCmnt,
+          this.hammerMill.buildUpCondition[0],
+          this.hammerMill.comment
+        ).subscribe(
           (response: boolean) => {
             if (response) {
               // Handle successful update
               console.log('Comments updated successfully');
-              alert('Comments saved successfully!');
+              this.snackBar.open('Comments saved successfully!', 'Close', {
+                duration: 3000, // duration in milliseconds
+              });
             } else {
               // Handle failure scenario
               console.error('Failed to update comments');
-              alert('Failed to save comments. Please try again.');
+              this.snackBar.open('Failed to save comments. Please try again.', 'Close', {
+                duration: 3000,
+              });
             }
           },
           (error) => {
             // Handle error response
             console.error('Error updating comments:', error);
-            alert('An error occurred while saving comments.');
+            this.snackBar.open('An error occurred while saving comments.', 'Close', {
+              duration: 3000,
+            });
           }
         );
+      }
     }
-  }
+    
 
-  saveHammerMill() {
-    if (this.shiftRptNo !== null) {
-      // Convert boolean values to 'Y' or 'N'
-      const chuteCleaningStatus = this.hammerMill.chuteCleaning ? 'Y' : 'N';
-      const pantLegChuteCleaningStatus = this.hammerMill.pantLegChuteCleaning ? 'Y' : 'N';
-  
-      // Call updateHammerMill with the converted values
-      this.coalShiftService.updateHammerMill(
-        this.shiftRptNo,
-        chuteCleaningStatus,
-        this.hammerMill.chuteCleaningCmnt,
-        pantLegChuteCleaningStatus,
-        this.hammerMill.pantLegChuteCleaningCmnt,
-        this.hammerMill.buildUpCondition[0],
-        this.hammerMill.comment
-      ).subscribe(
-        (response: boolean) => {
-          if (response) {
-            // Handle successful update
-            console.log('Comments updated successfully');
-            alert('Comments saved successfully!');
-          } else {
-            // Handle failure scenario
-            console.error('Failed to update comments');
-            alert('Failed to save comments. Please try again.');
+    saveCoalBuildUp() {
+      if (this.shiftRptNo !== null) {
+        // Convert boolean values to 'Y' or 'N'
+        const vacTruckUsedStatus = this.coalBuildUp.vacTruckUsed ? 'Y' : 'N';
+    
+        this.coalShiftService.updateVacTruck(
+          this.shiftRptNo,
+          vacTruckUsedStatus,
+          this.coalBuildUp.areasCleaned,
+          this.coalBuildUp.buildUpCondition
+        ).subscribe(
+          (response: boolean) => {
+            if (response) {
+              // Handle successful update
+              console.log('Comments updated successfully');
+              this.snackBar.open('Comments saved successfully!', 'Close', {
+                duration: 3000, // duration in milliseconds
+              });
+            } else {
+              // Handle failure scenario
+              console.error('Failed to update comments');
+              this.snackBar.open('Failed to save comments. Please try again.', 'Close', {
+                duration: 3000,
+              });
+            }
+          },
+          (error) => {
+            // Handle error response
+            console.error('Error updating comments:', error);
+            this.snackBar.open('An error occurred while saving comments.', 'Close', {
+              duration: 3000,
+            });
           }
-        },
-        (error) => {
-          // Handle error response
-          console.error('Error updating comments:', error);
-          alert('An error occurred while saving comments.');
-        }
-      );
+        );
+      }
     }
-  }
+    
 
-  saveCoalBuildUp() {
-    if (this.shiftRptNo !== null) {
-      // Convert boolean values to 'Y' or 'N'
-      const vacTruckUsedStatus = this.coalBuildUp.vacTruckUsed ? 'Y' : 'N';
-  
-      this.coalShiftService.updateVacTruck(
-        this.shiftRptNo,
-        vacTruckUsedStatus,
-        this.coalBuildUp.areasCleaned,
-        this.coalBuildUp.buildUpCondition
-      ).subscribe(
-        (response: boolean) => {
-          if (response) {
-            // Handle successful update
-            console.log('Comments updated successfully');
-            alert('Comments saved successfully!');
-          } else {
-            // Handle failure scenario
-            console.error('Failed to update comments');
-            alert('Failed to save comments. Please try again.');
+    saveConveyorBelts() {
+      if (this.shiftRptNo !== null) {
+        // Convert boolean values to 'Y' or 'N'
+        const sideRubberAdjustmentsStatus = this.conveyorBelts.sideRubberAdjustments ? 'Y' : 'N';
+    
+        // Call updateRubberSide with the converted values
+        this.coalShiftService.updateRubberSide(
+          this.shiftRptNo,
+          sideRubberAdjustmentsStatus,
+          this.conveyorBelts.sideRubberAdjustmentsCmnt
+        ).subscribe(
+          (response: boolean) => {
+            if (response) {
+              // Handle successful update
+              console.log('Comments updated successfully');
+              this.snackBar.open('Comments saved successfully!', 'Close', {
+                duration: 3000, // duration in milliseconds
+              });
+            } else {
+              // Handle failure scenario
+              console.error('Failed to update comments');
+              this.snackBar.open('Failed to save comments. Please try again.', 'Close', {
+                duration: 3000,
+              });
+            }
+          },
+          (error) => {
+            // Handle error response
+            console.error('Error updating comments:', error);
+            this.snackBar.open('An error occurred while saving comments.', 'Close', {
+              duration: 3000,
+            });
           }
-        },
-        (error) => {
-          // Handle error response
-          console.error('Error updating comments:', error);
-          alert('An error occurred while saving comments.');
-        }
-      );
+        );
+      }
     }
-  }
-
-  saveConveyorBelts() {
-    if (this.shiftRptNo !== null) {
-      // Convert boolean values to 'Y' or 'N'
-      const sideRubberAdjustmentsStatus = this.conveyorBelts.sideRubberAdjustments ? 'Y' : 'N';
-  
-      // Call updateHammerMill with the converted values
-      this.coalShiftService.updateRubberSide(
-        this.shiftRptNo,
-        sideRubberAdjustmentsStatus,
-        this.conveyorBelts.sideRubberAdjustmentsCmnt
-      ).subscribe(
-        (response: boolean) => {
-          if (response) {
-            // Handle successful update
-            console.log('Comments updated successfully');
-            alert('Comments saved successfully!');
-          } else {
-            // Handle failure scenario
-            console.error('Failed to update comments');
-            alert('Failed to save comments. Please try again.');
-          }
-        },
-        (error) => {
-          // Handle error response
-          console.error('Error upsdating comments:', error);
-          alert('An error occurred while saving comments.');
-        }
-      );
-    }
-  }
+    
   
 
     processObjString(comment: any): string {
@@ -869,9 +902,9 @@ getCoalUsage(): void {
             blend2cp: {blendId: +item.CP2_BLEND_ID, blendPct: +item.CP2_BLEND_PCT},
             blend3cp: {blendId: +item.CP3_BLEND_ID, blendPct: +item.CP3_BLEND_PCT},
             scraperLoads: +item.SCRPR_LOAD_CNT,
-            bin: +item.BIN_ID,
-            coalFlw: item.COAL_FLW_DESC,
-            comment: item.COMNT
+            bin: typeof item.BIN_ID === 'string' ? +item.BIN_ID : undefined,
+            coalFlw: typeof item.COAL_FLW_DESC === 'string' ? item.COAL_FLW_DESC : '',
+            comment: typeof item.COMNT === 'string' ? item.COMNT : ''
           }));
           console.log('Mapped Coal Usage data:', this.coalUsage);
           this.calculateCoalUsageTotals();

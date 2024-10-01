@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, tap } from 'rxjs/operators';
 import { WindowsAuthenticationModel } from '../../models/header.model';
 import { User } from '../../models/common-data-interface';
 import { ActiveDirectoryGroupsModel, ActiveDirectorySecurityModel } from '../../models/Authentication.model';
@@ -49,24 +49,24 @@ export class AuthService {
   }
 
   // Check if user has admin access
-  getAdminAccess(): boolean | undefined {
-    return this.ActiveDirectorySecurity.groups.find(
-      (x) => x.groupName === 'AMERICAS\\DOF-CokeCoalShiftReportAdmin'
-    )?.isInGroup;
+  getAdminAccess(): boolean {
+    return this.ActiveDirectorySecurity.groups.some(group => 
+      group.groupName === "AMERICAS\\DOF-CokeCoalShiftReportAdmin" && group.isInGroup
+    );
   }
 
   // Check if user has admin access
-  getOpAccess(): boolean | undefined {
-    return this.ActiveDirectorySecurity.groups.find(
-      (x) => x.groupName === 'AMERICAS\\DOF-CokeCoalShiftReportUsers'
-    )?.isInGroup;
+  getOpAccess(): boolean {
+    return this.ActiveDirectorySecurity.groups.some(group => 
+      group.groupName === "AMERICAS\\DOF-CokeCoalShiftReportUsers" && group.isInGroup
+    );
   }
 
       // Check if user has admin access
-  getUserAccess(): boolean | undefined {
-    return this.ActiveDirectorySecurity.groups.find(
-      (x) => x.groupName === 'AMERICAS\\DOF-CokeCoalShiftReportView'
-    )?.isInGroup;
+  getUserAccess(): boolean {
+    return this.ActiveDirectorySecurity.groups.some(
+      group => group.groupName === "AMERICAS\\DOF-CokeCoalShiftReportView" && group.isInGroup
+    );
   }
 
   // Get AD groups

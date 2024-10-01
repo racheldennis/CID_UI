@@ -60,9 +60,9 @@ export class FooterComponent implements OnInit, OnDestroy {
     });
   }
 
-  allowOp(){
-    this.operation_hide = !this.operation_hide;
-    this.authService.setOperationHide(this.operation_hide);
+  // allowOp(){
+  //   this.operation_hide = !this.operation_hide;
+  //   this.authService.setOperationHide(this.operation_hide);
 
-  }
+  // }
 }

@@ -117,7 +117,7 @@
       <!-- Operator Column -->
       <ng-container matColumnDef="operator">
         <th mat-header-cell *matHeaderCellDef> Operator </th>
-        <td mat-cell *matCellDef="let element"> {{ element.operator.emplName }} </td>
+        <td mat-cell *matCellDef="let element"> {{ element.operator }} </td>
       </ng-container>
 
       <!-- Action Column -->
@@ -229,8 +229,7 @@
     </ng-container>
   </div>
 
-  <div>
-    <!-- Operator Selection -->
+  <!-- <div>
     <mat-form-field appearance="fill">
       <mat-label>Operator</mat-label>
       <mat-select [(ngModel)]="newLog.operator" name="operator" required>
@@ -239,7 +238,7 @@
         </mat-option>
       </mat-select>
     </mat-form-field>
-  </div>
+  </div> -->
 
   <div>
     <!-- Comments Field -->
@@ -261,7 +260,7 @@
   <!-- Dialog Actions -->
   <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
     <button mat-raised-button color="primary" mat-dialog-close>Cancel</button>
-    <button mat-raised-button color="primary" [disabled]="!newLog.comment  || !newLog.operator || !newLog.from || !newLog.to || (timeError || newLog.from >= newLog.to)" (click)="addNewLog()">Save</button>
+    <button mat-raised-button color="primary" [disabled]="!newLog.comment || !newLog.from || !newLog.to || (timeError || newLog.from >= newLog.to)" (click)="addNewLog()">Save</button>
   </mat-dialog-actions>
 </ng-template>
 

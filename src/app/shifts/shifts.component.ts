@@ -378,7 +378,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     crew!: string;
     empl2No!: {emplNo: string, emplName: string};
     empl3No!: {emplNo: string, emplName: string};
-    opEmplNo!: {emplNo: string, emplName: string};
+    operator!: string;
     rptDate!: string;
     shiftCd!: string;
     employeeNames!: { emplNo: string, emplName: string }[];
@@ -408,12 +408,35 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
         this.getEmployeeData();
         this.getCoalShiftDataForToday();
+        this.getOperator();
     
 
        
       }
   
 
+      getOperator(): void {
+        let opName = '';
+        this.authService.getUserName().subscribe(
+          (userData) => {
+            opName = userData[0].OS_User_Name.toUpperCase();
+            console.log('opName', opName);
+            this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
+              (userData) => {
+                this.operator = userData.EMPL_NO;
+                console.log('operator', this.operator);
+
+              },
+              error => {
+                console.error('Error fetching current user:', error);
+              }
+            );
+          },
+          error => {
+            console.error('Error fetching current user:', error);
+          }
+        );
+      }
 
     getEmployeeData() {
       this.coalShiftService.getEmployees().subscribe({
@@ -451,7 +474,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           // if (this.rowCount == 0){
           //   this.snackBar.open('Exceeded number of shift reports for today', 'Close', {
           //     duration: 3000,
-          //     verticalPosition: 'top',
+          //     verticalposition: 'bottom',
           //     horizontalPosition: 'center',
           //     panelClass: ['error-snackbar']
           //   });
@@ -469,18 +492,18 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         const empNo = employee.emplNo;
         
         // For 'operator', exclude employee 2 and employee 3
-        if (field === 'operator') {
-          return empNo !== this.empl2No?.emplNo && empNo !== this.empl3No?.emplNo;
-        }
+        // if (field === 'operator') {
+        //   return empNo !== this.empl2No?.emplNo && empNo !== this.empl3No?.emplNo;
+        // }
     
         // For 'empl2', exclude operator and employee 3
         if (field === 'empl2') {
-          return empNo !== this.opEmplNo?.emplNo && empNo !== this.empl3No?.emplNo;
+          return empNo !== this.empl3No?.emplNo;
         }
     
         // For 'empl3', exclude operator and employee 2
         if (field === 'empl3') {
-          return empNo !== this.opEmplNo?.emplNo && empNo !== this.empl2No?.emplNo;
+          return empNo !== this.empl2No?.emplNo;
         }
     
         return true;
@@ -509,7 +532,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       this.dialogRef.close();
     }
   
-    saveDialog(): void {
+    addDialog(): void {
       this.rptDate = new Date().toISOString(); // Outputs "2024-09-04"
       console.log(this.shiftCd, this.crew);
       // this.rptDate = new Date().toISOString().split('T')[0]; // Outputs "2024-09-04"
@@ -517,13 +540,13 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
       if (this.rowCount != 2){
 
-        this.coalShiftService.saveData(this.rptDate, this.shiftCd, this.crew, this.empl2No.emplNo, this.empl3No.emplNo, this.opEmplNo.emplNo).subscribe({
+        this.coalShiftService.saveData(this.rptDate, this.shiftCd, this.crew, this.empl2No.emplNo, this.empl3No.emplNo, this.operator).subscribe({
           next: (result: number) => {
-            if (result) {
+            if (result && result != -1) {
               console.log(`Data saved successfully with ID: ${result}`);
               this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
                 duration: 3000, // Duration in milliseconds
-                verticalPosition: 'top', // Position of the snackbar
+                verticalposition: 'bottom', // Position of the snackbar
                 horizontalPosition: 'center', // Position of the snackbar
                 panelClass: ['success-snackbar'] // Optional: Custom CSS class
               });
@@ -537,7 +560,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
               console.error('Failed to save data: unexpected result', result);
               this.snackBar.open('Failed to save data', 'Close', {
                 duration: 3000, // Duration in milliseconds
-                verticalPosition: 'top', // Position of the snackbar
+                verticalposition: 'bottom', // Position of the snackbar
                 horizontalPosition: 'center', // Position of the snackbar
                 panelClass: ['error-snackbar'] // Optional: Custom CSS class
               });
@@ -547,7 +570,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
             console.error('Error while saving data:', error);
             this.snackBar.open('Error while saving data', 'Close', {
               duration: 3000, // Duration in milliseconds
-              verticalPosition: 'top', // Position of the snackbar
+              verticalposition: 'bottom', // Position of the snackbar
               horizontalPosition: 'center', // Position of the snackbar
               panelClass: ['error-snackbar'] // Optional: Custom CSS class
             });
@@ -557,7 +580,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     else {
       this.snackBar.open('Exceeded number of shift reports for today', 'Close', {
         duration: 3000,
-        verticalPosition: 'top',
+        verticalposition: 'bottom',
         horizontalPosition: 'center',
         panelClass: ['error-snackbar']
       });

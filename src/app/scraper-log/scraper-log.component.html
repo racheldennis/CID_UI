@@ -52,6 +52,7 @@
                 <td mat-cell *matCellDef="let element">
                     <div *ngIf="!operation_hide; else dateDisplay">
                       <mat-form-field>
+                        <mat-label>Load Time</mat-label>
                         <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" [(ngModel)]="element.loadTime" [disabled]="isView || operation_hide" readonly required>
                          <!-- (dateChange)="onDateChange($event)"> -->
                         <mat-datepicker-toggle matSuffix [for]="$any(picker)"></mat-datepicker-toggle>
@@ -205,7 +206,7 @@
   </div> -->
 
 
-  <div>
+  <!-- <div>
       <mat-form-field appearance="fill">
       <mat-label>Operator</mat-label>
       <mat-select [(ngModel)]="newLog.operator" name="operator" required>
@@ -214,13 +215,13 @@
         </mat-option>
       </mat-select>
     </mat-form-field>
-    </div>
+    </div> -->
   </form>
   </mat-dialog-content>
 
   <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
     <button mat-raised-button color="primary" mat-dialog-close>Cancel</button>
-    <button mat-raised-button color="primary" [disabled]="!newLog.coal || !newLog.equip || !newLog.loadTime || !newLog.operator " (click)="addNewLog()">Save</button>
+    <button mat-raised-button color="primary" [disabled]="!newLog.coal || !newLog.equip || !newLog.loadTime " (click)="addNewLog()">Save</button>
   </mat-dialog-actions>
 </ng-template>
   

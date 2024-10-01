@@ -38,6 +38,8 @@ export class HeaderComponent implements OnInit {
   highlightedAction = false; // Boolean to track whether tabs should be enabled
   retreivedAllData = false;
   currentTab: string; // Holds the currently selected tab
+  isAdmin: boolean = false;
+  isOp: boolean = false;
 
   constructor(
     private authService: AuthService, 
@@ -72,7 +74,10 @@ export class HeaderComponent implements OnInit {
       (value) => {
         console.log("ADCalled, value is " + JSON.stringify(value) + "--And the authService.ActiveDirectorySecurity is set ");
         this.authService.ActiveDirectorySecurity = value;
-        this.getAdministratorAccess(); // Check if the user has admin access
+     // this.getAdministratorAccess(); // Check if the user has admin access
+        this.isAdmin = this.authService.getAdminAccess();
+        this.isOp = this.authService.getOpAccess();
+        this.authService.setOperationHide(!(this.isAdmin || this.isOp));
         this.retreivedAllData = true; // Data retrieval flag
       },
       (error) => { console.log('Cant get getUserADGroups()', error); }
