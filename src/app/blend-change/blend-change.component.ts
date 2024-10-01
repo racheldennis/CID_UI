@@ -529,7 +529,7 @@ ngOnInit(): void {
             console.log(`Data saved successfully`);
             this.snackBar.open(`Data saved successfully`, 'Close', {
               duration: 3000, // Duration in milliseconds
-              verticalposition: 'bottom', // Position of the snackbar
+              verticalPosition: 'bottom', // Position of the snackbar
               horizontalPosition: 'center', // Position of the snackbar
               panelClass: ['success-snackbar'], // Optional: Custom CSS class
             });
@@ -541,7 +541,7 @@ ngOnInit(): void {
             console.error('Failed to save data: unexpected result');
             this.snackBar.open('Failed to save data', 'Close', {
               duration: 3000, // Duration in milliseconds
-              verticalposition: 'bottom', // Position of the snackbar
+              verticalPosition: 'bottom', // Position of the snackbar
               horizontalPosition: 'center', // Position of the snackbar
               panelClass: ['error-snackbar'], // Optional: Custom CSS class
             });
@@ -551,7 +551,7 @@ ngOnInit(): void {
           console.error('Error while saving data:', error);
           this.snackBar.open('Error while saving data', 'Close', {
             duration: 3000, // Duration in milliseconds
-            verticalposition: 'bottom', // Position of the snackbar
+            verticalPosition: 'bottom', // Position of the snackbar
             horizontalPosition: 'center', // Position of the snackbar
             panelClass: ['error-snackbar'], // Optional: Custom CSS class
           });
@@ -671,7 +671,7 @@ ngOnInit(): void {
 //             console.log(`Data saved successfully with ID: ${result}`);
 //             this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
 //               duration: 3000, // Duration in milliseconds
-//               verticalposition: 'bottom', // Position of the snackbar
+//               verticalPosition: 'bottom', // Position of the snackbar
 //               horizontalPosition: 'center', // Position of the snackbar
 //               panelClass: ['success-snackbar'], // Optional: Custom CSS class
 //             });
@@ -683,7 +683,7 @@ ngOnInit(): void {
 //             console.error('Failed to save data: unexpected result', result);
 //             this.snackBar.open('Failed to save data', 'Close', {
 //               duration: 3000, // Duration in milliseconds
-//               verticalposition: 'bottom', // Position of the snackbar
+//               verticalPosition: 'bottom', // Position of the snackbar
 //               horizontalPosition: 'center', // Position of the snackbar
 //               panelClass: ['error-snackbar'], // Optional: Custom CSS class
 //             });
@@ -693,7 +693,7 @@ ngOnInit(): void {
 //           console.error('Error while saving data:', error);
 //           this.snackBar.open('Error while saving data', 'Close', {
 //             duration: 3000, // Duration in milliseconds
-//             verticalposition: 'bottom', // Position of the snackbar
+//             verticalPosition: 'bottom', // Position of the snackbar
 //             horizontalPosition: 'center', // Position of the snackbar
 //             panelClass: ['error-snackbar'], // Optional: Custom CSS class
 //           });
@@ -815,7 +815,7 @@ ngOnInit(): void {
 //     //         console.log(`Data saved successfully with ID: ${result}`);
 //     //         this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
 //     //           duration: 3000, // Duration in milliseconds
-//     //           verticalposition: 'bottom', // Position of the snackbar
+//     //           verticalPosition: 'bottom', // Position of the snackbar
 //     //           horizontalPosition: 'center', // Position of the snackbar
 //     //           panelClass: ['success-snackbar'] // Optional: Custom CSS class
 //     //         });
@@ -829,7 +829,7 @@ ngOnInit(): void {
 //     //         console.error('Failed to save data: unexpected result', result);
 //     //         this.snackBar.open('Failed to save data', 'Close', {
 //     //           duration: 3000, // Duration in milliseconds
-//     //           verticalposition: 'bottom', // Position of the snackbar
+//     //           verticalPosition: 'bottom', // Position of the snackbar
 //     //           horizontalPosition: 'center', // Position of the snackbar
 //     //           panelClass: ['error-snackbar'] // Optional: Custom CSS class
 //     //         });
@@ -839,7 +839,7 @@ ngOnInit(): void {
 //     //       console.error('Error while saving data:', error);
 //     //       this.snackBar.open('Error while saving data', 'Close', {
 //     //         duration: 3000, // Duration in milliseconds
-//     //         verticalposition: 'bottom', // Position of the snackbar
+//     //         verticalPosition: 'bottom', // Position of the snackbar
 //     //         horizontalPosition: 'center', // Position of the snackbar
 //     //         panelClass: ['error-snackbar'] // Optional: Custom CSS class
 //     //       });

@@ -474,7 +474,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           // if (this.rowCount == 0){
           //   this.snackBar.open('Exceeded number of shift reports for today', 'Close', {
           //     duration: 3000,
-          //     verticalposition: 'bottom',
+          //     verticalPosition: 'bottom',
           //     horizontalPosition: 'center',
           //     panelClass: ['error-snackbar']
           //   });
@@ -546,7 +546,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
               console.log(`Data saved successfully with ID: ${result}`);
               this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
                 duration: 3000, // Duration in milliseconds
-                verticalposition: 'bottom', // Position of the snackbar
+                verticalPosition: 'bottom', // Position of the snackbar
                 horizontalPosition: 'center', // Position of the snackbar
                 panelClass: ['success-snackbar'] // Optional: Custom CSS class
               });
@@ -560,7 +560,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
               console.error('Failed to save data: unexpected result', result);
               this.snackBar.open('Failed to save data', 'Close', {
                 duration: 3000, // Duration in milliseconds
-                verticalposition: 'bottom', // Position of the snackbar
+                verticalPosition: 'bottom', // Position of the snackbar
                 horizontalPosition: 'center', // Position of the snackbar
                 panelClass: ['error-snackbar'] // Optional: Custom CSS class
               });
@@ -570,7 +570,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
             console.error('Error while saving data:', error);
             this.snackBar.open('Error while saving data', 'Close', {
               duration: 3000, // Duration in milliseconds
-              verticalposition: 'bottom', // Position of the snackbar
+              verticalPosition: 'bottom', // Position of the snackbar
               horizontalPosition: 'center', // Position of the snackbar
               panelClass: ['error-snackbar'] // Optional: Custom CSS class
             });
@@ -580,7 +580,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     else {
       this.snackBar.open('Exceeded number of shift reports for today', 'Close', {
         duration: 3000,
-        verticalposition: 'bottom',
+        verticalPosition: 'bottom',
         horizontalPosition: 'center',
         panelClass: ['error-snackbar']
       });
