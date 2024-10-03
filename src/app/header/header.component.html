@@ -48,7 +48,7 @@
       <ng-container *ngFor="let link of navLinks; let i = index">
         <ng-container *ngIf="!link.disabled; else disabledTab">
         <!-- <ng-container *ngIf="!link.subLinks; else mainDropdown"> Use SubTabs under Main -->
-          <a mat-tab-link [routerLink]="link.link" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive">
+          <a mat-tab-link [routerLink]="link.link" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive" (click)="onTabChange(link.link)">
             <span [class.active-tab]="isActiveMainTab(link.link)">{{ link.label }}</span>
           </a>
         </ng-container>

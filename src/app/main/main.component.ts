@@ -176,6 +176,8 @@ export class MainComponent implements OnInit {
   ngAfterViewInit() {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort; // Connect MatSort to the dataSource
+    this.checkIfButtonsDisabled();
+
   
     // // Set default sorting to reportDate
     // this.dataSource.sortingDataAccessor = (data: MaintenanceCall, sortHeaderId: string) => {
@@ -210,6 +212,69 @@ export class MainComponent implements OnInit {
       this.subscription.unsubscribe();
       
     }
+  }
+
+  checkIfButtonsDisabled() {
+    let disabledButtons: string[] = [];
+
+
+    if (!this.isView){
+
+
+    // Check 'Save Ops' button
+    if (this.isOpWorkHoursInvalid()) {
+      disabledButtons.push('Save Ops');
+    }
+
+    // // Check 'Save Comments' button
+    // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
+    //   disabledButtons.push('Save Comments');
+    // }
+
+    // // Check 'Save Hammer Mill' button
+    // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
+    //   disabledButtons.push('Save Hammer Mill');
+    // }
+
+    // // Check 'Save Coal Build Up' button
+    // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
+    //   disabledButtons.push('Save Coal Build Up');
+    // }
+
+    // // Check 'Save Conveyor Belts' button
+    // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
+    //   disabledButtons.push('Save Conveyor Belts');
+    // }
+
+    // Check 'Save' buttons in 'Action' column of 'Coal Usage' table
+    console.log(this.coalUsage);
+    this.coalUsage.forEach(row => {
+      console.log('Row:', row); // Log the entire row to see its structure
+      const isDisabled = !row.bin || !row.coalFlw || !row.comment;
+      
+      console.log('isDisabled:', isDisabled, 'bin:', row.bin, 'coalFlw:', row.coalFlw, 'comment:', row.comment);
+      
+      if (isDisabled) {
+        if (row.coal && row.coal.coalName) {
+          disabledButtons.push(`Save Coal Usage for ${row.coal.coalName}`);
+        } else {
+          console.error('row.coal or row.coal.coalName is missing for row:', row);
+        }
+      }
+    });
+    
+
+    // If any buttons are disabled, show the snackbar with the list
+    if (disabledButtons.length > 0) {
+      this.snackBar.open(
+        `Fill in required values and save data for: ${disabledButtons.join(', ')}`,
+        'Close',
+        {
+          duration: 5000,
+        }
+      );
+    }
+  }
   }
 
   getOp(): void {
@@ -553,6 +618,7 @@ console.log('Deleting log:', element);  }
           return;
         }
     
+        console.log('updateEmployees', this.shiftRptNo, empl1No, empl2No, empl3No, empl1NoHrs, empl2NoHrs, empl3NoHrs, empl1PosFlg, empl2PosFlg, empl3PosFlg);
         // Make the service call to update employee data
         this.coalShiftService.updateEmployees(this.shiftRptNo, empl1No, empl2No, empl3No, empl1NoHrs, empl2NoHrs, empl3NoHrs, empl1PosFlg, empl2PosFlg, empl3PosFlg)
           .subscribe(
@@ -566,6 +632,7 @@ console.log('Deleting log:', element);  }
                 console.error('Failed to update operations');
                 this.snackBar.open('Failed to save operations. Please try again.', 'Close', { duration: 3000 });
               }
+              this.saveChangesService.setUnsavedChanges(false);
             },
             (error) => {
               // Handle error response
@@ -577,6 +644,7 @@ console.log('Deleting log:', element);  }
         console.warn('shiftRptNo is null. Unable to save operations.');
         this.snackBar.open('Shift report number is missing. Unable to save operations.', 'Close', { duration: 3000 });
       }
+      
     }
 
     // filteredEmployeeNamesForOpLogs(): string[] {

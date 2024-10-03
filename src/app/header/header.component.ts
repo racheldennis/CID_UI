@@ -130,26 +130,26 @@ export class HeaderComponent implements OnInit {
     }
   }
 
-  // onTabChange(newTab: string): void {
-  //     this.saveChanges.getUnsavedChanges().subscribe(hasUnsavedChanges => {
-  //       if (hasUnsavedChanges) {  // If there are unsaved changes
-  //         const confirmed = confirm('You have unsaved changes. Do you want to save them before switching tabs?');
-  //         if (confirmed) {
-  //           // Save changes and switch tabs if user confirms
-  //           this.saveChanges.saveChanges().subscribe(() => {
-  //             this.currentTab = newTab;
-  //             this.router.navigate([newTab]);
-  //           });
-  //         } 
+  onTabChange(newTab: string): void {
+      this.saveChanges.getUnsavedChanges().subscribe(hasUnsavedChanges => {
+        if (hasUnsavedChanges) {  // If there are unsaved changes
+          const confirmed = confirm('You have unsaved changes. Do you want to save them before switching tabs?');
+          if (confirmed) {
+            // Save changes and switch tabs if user confirms
+            this.saveChanges.saveChanges().subscribe(() => {
+              this.currentTab = newTab;
+              this.router.navigate([newTab]);
+            });
+          } 
           
-  //       } else {
-  //         // No unsaved changes, proceed to switch tabs
-  //         this.currentTab = newTab;
-  //         this.router.navigate([newTab]);
-  //       }
-  //     });
+        } else {
+          // No unsaved changes, proceed to switch tabs
+          this.currentTab = newTab;
+          this.router.navigate([newTab]);
+        }
+      });
     
-  // }
+  }
 
   // Update the currently active tab based on the router URL
   updateActiveLink() {
