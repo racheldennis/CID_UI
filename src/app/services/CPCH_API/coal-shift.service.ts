@@ -12,11 +12,9 @@ export class CoalShiftService {
   // apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalShift/CoalShiftData/'
     apiUrl = this._baseApiUrl.BaseApi + 'CoalShift/CoalShiftData/'
 
-
   private selectedShiftRptNoSubject: BehaviorSubject<number | null> = new BehaviorSubject<number | null>(null);
 
     constructor(private http: HttpClient, private _baseApiUrl: BaseApiUrl) {}
-
 
   setSelectedShiftRptNo(shiftRptNo: number) {
     console.log("SHIFT_RPT_NO selected: ", shiftRptNo);

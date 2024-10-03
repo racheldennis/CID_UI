@@ -11,8 +11,7 @@ export class CoalBulkMoistService {
   // apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalBulkMoist/CoalBulkMoistData/'
   apiUrl = this._baseApiUrl.BaseApi + 'CoalBulkMoist/CoalBulkMoistData/';
 
-    constructor(private http: HttpClient, private _baseApiUrl: BaseApiUrl) {
-    }
+    constructor(private http: HttpClient, private _baseApiUrl: BaseApiUrl) {}
 
 
 // Method to delete data

@@ -115,7 +115,6 @@ export class ScraperLogComponent implements OnInit {
   selectedCoalType: string | null = null; // Variable to hold the selected coal type
 
   constructor(private authService: AuthService,
-    
     private coalShiftService: CoalShiftService,
     private coalScraprLogService: CoalScraprLogService,
     private coalBlendsService: CoalBlendsService,

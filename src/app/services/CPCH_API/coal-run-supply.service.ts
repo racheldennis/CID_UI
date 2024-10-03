@@ -28,8 +28,7 @@ export class CoalRunSupplyService {
   // private coalRunSupply: { [key: string]: CoalRunSupply } = {};
   // private coalRunSupplySubject: BehaviorSubject<CoalRunSupply[]> = new BehaviorSubject<CoalRunSupply[]>([]);
 
-  constructor(private http: HttpClient,  private coalScraprLogService: CoalScraprLogService, private _baseApiUrl: BaseApiUrl) {
-   }
+  constructor(private http: HttpClient,  private coalScraprLogService: CoalScraprLogService, private _baseApiUrl: BaseApiUrl) {}
 
 
 

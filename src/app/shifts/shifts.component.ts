@@ -71,7 +71,6 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   constructor(private authService: AuthService,
     private router: Router,
     private stateService: StateService,
-    
     private coalShiftService: CoalShiftService,
     private dialog: MatDialog,
     private http: HttpClient,
@@ -264,10 +263,10 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         });
       },
       error: error => {
-        console.error('Error fetching shift comments:', error);
+        console.error('Error fetching coalShift Logs:', error);
       },
       complete: () => {
-        console.log('Fetch shift comments completed');
+        console.log('Fetch coalShift Logs completed');
       }
     });
   }
