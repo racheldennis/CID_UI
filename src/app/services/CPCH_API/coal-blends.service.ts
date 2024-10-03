@@ -2,25 +2,27 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, catchError, map, of } from 'rxjs';
 import { CoalBlendsModel, CoalNamesModel } from '../../models/CPCH_API.model';
+import { BaseApiUrl } from '../../base-api-url';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CoalBlendsService {
-  _baseApiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalBlends/CoalBlendsData/'
+  // apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalBlends/CoalBlendsData/'
+  apiUrl = this._baseApiUrl.BaseApi + 'CoalBlends/CoalBlendsData/';
 
 
-  constructor(private http: HttpClient) {}
-
+    constructor(private http: HttpClient, private _baseApiUrl: BaseApiUrl) {
+    }
 //   // Method to delete data
 //   deleteData(shiftRptNo: number): Observable<boolean> {
 //     const params = new HttpParams()
 //       .set('SHIFT_RPT_NO', shiftRptNo);
 
-//     console.log('Making DELETE request to:', this._baseApiUrl + 'delete');
+//     console.log('Making DELETE request to:', this.apiUrl + 'delete');
 //     console.log('With parameters:', params.toString());
 
-//     return this.http.delete<boolean>(this._baseApiUrl + 'delete', { params }).pipe(
+//     return this.http.delete<boolean>(this.apiUrl + 'delete', { params }).pipe(
 //       catchError((error: HttpErrorResponse) => {
 //         console.error('Error during delete request:', error);
 //         return of(false); // return a false observable in case of error
@@ -31,15 +33,15 @@ export class CoalBlendsService {
 
 getCoals(): Observable<CoalNamesModel[]> {
 
-  console.log('Making GET request to:', this._baseApiUrl + 'getcoals');
+  console.log('Making GET request to:', this.apiUrl + 'getcoals');
 
-  return this.http.get<CoalNamesModel[]>(this._baseApiUrl + 'getcoals');
+  return this.http.get<CoalNamesModel[]>(this.apiUrl + 'getcoals');
 }
 
 getCoalNames(): Observable<string[]> {
-  console.log('Making GET request to:', this._baseApiUrl + 'getcoals AND getting ONLY coalNames');
+  console.log('Making GET request to:', this.apiUrl + 'getcoals AND getting ONLY coalNames');
 
-  return this.http.get<CoalNamesModel[]>(this._baseApiUrl + 'getcoals').pipe(
+  return this.http.get<CoalNamesModel[]>(this.apiUrl + 'getcoals').pipe(
     map((coalNames: CoalNamesModel[]) => 
       coalNames.map(coal => coal.COAL_NAME).sort() // Sort the list if needed
     )
@@ -49,9 +51,9 @@ getCoalNames(): Observable<string[]> {
 
 getBlends(): Observable<CoalBlendsModel[]> {
 
-  console.log('Making GET request to:', this._baseApiUrl + 'getblends');
+  console.log('Making GET request to:', this.apiUrl + 'getblends');
 
-  return this.http.get<CoalBlendsModel[]>(this._baseApiUrl + 'getblends');
+  return this.http.get<CoalBlendsModel[]>(this.apiUrl + 'getblends');
 }
 
 addBlend( previousBlendId: number, 
@@ -83,9 +85,9 @@ addBlend( previousBlendId: number,
     .set('change_edt', changeEdt)
     .set('change_usr_cd', changeUsrCd);
 
-    // return this.http.post<boolean>(this._baseApiUrl + 'addblend', null, { params });
+    // return this.http.post<boolean>(this.apiUrl + 'addblend', null, { params });
   
-  return this.http.post<boolean>(this._baseApiUrl + 'addblend', null, { params });
+  return this.http.post<boolean>(this.apiUrl + 'addblend', null, { params });
 
     
   }
@@ -121,9 +123,9 @@ const params = new HttpParams()
 .set('change_edt', changeEdt)
 .set('change_usr_cd', changeUsrCd);
 
-// return this.http.put<boolean>(this._baseApiUrl + 'updateblend', null, { params });
+// return this.http.put<boolean>(this.apiUrl + 'updateblend', null, { params });
 
-return this.http.put<boolean>(this._baseApiUrl + 'updateblend', null, { params });
+return this.http.put<boolean>(this.apiUrl + 'updateblend', null, { params });
 
 }
 
@@ -132,10 +134,10 @@ return this.http.put<boolean>(this._baseApiUrl + 'updateblend', null, { params }
 //     const params = new HttpParams()
 //     .set('rowsToReturn', rowsToReturn);
 
-//   console.log('Making GET request to:', this._baseApiUrl + 'GetXCoalShiftHeaders');
+//   console.log('Making GET request to:', this.apiUrl + 'GetXCoalShiftHeaders');
 //   console.log('With parameters:', params.toString());
 
-//   return this.http.get<CoalShiftModel[]>(this._baseApiUrl + 'GetXCoalShiftHeaders', { params });
+//   return this.http.get<CoalShiftModel[]>(this.apiUrl + 'GetXCoalShiftHeaders', { params });
     
 //   }
 
@@ -143,23 +145,23 @@ return this.http.put<boolean>(this._baseApiUrl + 'updateblend', null, { params }
 //     const params = new HttpParams()
 //     .set('SHIFT_RPT_NO', shiftRptNo);
 
-//   console.log('Making GET request to:', this._baseApiUrl + 'GetCoalShiftData');
+//   console.log('Making GET request to:', this.apiUrl + 'GetCoalShiftData');
 //   console.log('With parameters:', params.toString());
 
-//   return this.http.get<CoalShiftModel[]>(this._baseApiUrl + 'GetCoalShiftData', { params });
+//   return this.http.get<CoalShiftModel[]>(this.apiUrl + 'GetCoalShiftData', { params });
     
 //   }
 
 //   // Method to get data from a specific start date
 //   getEmpl(): Observable<EmplModel[]> {
 
-//     console.log('Making GET request to:', this._baseApiUrl + 'GetEmployees');
+//     console.log('Making GET request to:', this.apiUrl + 'GetEmployees');
 
-//     return this.http.get<EmplModel[]>(this._baseApiUrl + 'GetEmployees');
+//     return this.http.get<EmplModel[]>(this.apiUrl + 'GetEmployees');
 //   }
 
 //   getEmplName(emplNo: string): Observable<string | null> {
-//     const url = `${this._baseApiUrl}GetEmployees`;
+//     const url = `${this.apiUrl}GetEmployees`;
 //     return this.http.get<EmplModel[]>(url).pipe(
 //       map((employees: EmplModel[]) => {
 //         const employee = employees.find(emp => emp.EMPL_NO === emplNo);
@@ -183,7 +185,7 @@ return this.http.put<boolean>(this._baseApiUrl + 'updateblend', null, { params }
 //       .set('EMPL_1_NO', empl2No);
 
 //     console.log('Calling saveData API with params:', params.toString());
-//     return this.http.post<boolean>(this._baseApiUrl + 'postsave', null, { params });
+//     return this.http.post<boolean>(this.apiUrl + 'postsave', null, { params });
 // }
 
 //   updateComments(shiftRptNo: number, healthSafetyComnt: string, shiftComnt: string): Observable<boolean> {
@@ -191,7 +193,7 @@ return this.http.put<boolean>(this._baseApiUrl + 'updateblend', null, { params }
 //       .set('SHIFT_RPT_NO', shiftRptNo.toString())
 //       .set('HEALTH_SAFETY_COMNT', healthSafetyComnt)
 //       .set('SHIFT_COMNT', shiftComnt);
-//     return this.http.put<boolean>(this._baseApiUrl + 'updatecomments', null, { params });
+//     return this.http.put<boolean>(this.apiUrl + 'updatecomments', null, { params });
 //   }
 
 //   updateHammerMill(shiftRptNo: number, hamMillChuteCleanFlg: string, hamMillChuteCleanCmts: string, pantLegChuteCleanFlg: string,
@@ -204,7 +206,7 @@ return this.http.put<boolean>(this._baseApiUrl + 'updateblend', null, { params }
 //       .set('PANT_LEG_CHUTE_CLEAN_COMNTS', pantLegChuteCleanCmts)
 //       .set('BUILD_UP_COND_CD', buildUpCondCd)
 //       .set('HAMMER_MILL_COMNTS', hamMillCmts);
-//     return this.http.put<boolean>(this._baseApiUrl + 'updatehammerMill', null, { params });
+//     return this.http.put<boolean>(this.apiUrl + 'updatehammerMill', null, { params });
 //   }
 
 //   updateVacTruck(shiftRptNo: number, vacTruckFlg: string, areasCmnts: string, buildUpCondCmnts: string): Observable<boolean> {
@@ -213,7 +215,7 @@ return this.http.put<boolean>(this._baseApiUrl + 'updateblend', null, { params }
 //       .set('VAC_TRUCK_FLG', vacTruckFlg)
 //       .set('AREAS_COMNTS', areasCmnts)
 //       .set('BUILD_UP_COND_COMNTS', buildUpCondCmnts);
-//     return this.http.put<boolean>(this._baseApiUrl + 'updatevacTruck', null, { params });
+//     return this.http.put<boolean>(this.apiUrl + 'updatevacTruck', null, { params });
 //   }
 
 //   updateRubberSide(shiftRptNo: number, rubberSideAdjFlg: string, rubberSideAdjCmnt: string): Observable<boolean> {
@@ -221,6 +223,6 @@ return this.http.put<boolean>(this._baseApiUrl + 'updateblend', null, { params }
 //       .set('SHIFT_RPT_NO', shiftRptNo.toString())
 //       .set('RUBBER_SIDE_ADJ_FLG', rubberSideAdjFlg)
 //       .set('RUBBER_SIDE_ADJ_COMNT', rubberSideAdjCmnt);
-//     return this.http.put<boolean>(this._baseApiUrl + 'updaterubberside', null, { params });
+//     return this.http.put<boolean>(this.apiUrl + 'updaterubberside', null, { params });
 //   }
 }

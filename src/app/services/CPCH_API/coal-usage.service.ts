@@ -2,10 +2,10 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, BehaviorSubject, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { ShiftCommentsService } from '../CID_API/shift-comments.service';
 import { ScrapperLogModel } from '../../models/CID_API.model';
 import { CoalScraprLogModel, CoalUsageModel } from '../../models/CPCH_API.model';
 import { CoalScraprLogService } from './coal-scrapr-log.service';
+import { BaseApiUrl } from '../../base-api-url';
 
 export interface CoalUsage {
   coal: string,
@@ -21,12 +21,13 @@ export interface CoalUsage {
   providedIn: 'root'
 })
 export class CoalUsageService {
-  _baseApiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalUsage/CoalUsageData/'
+  // apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalUsage/CoalUsageData/'
+  apiUrl = this._baseApiUrl.BaseApi + 'CoalUsage/CoalUsageData/';
 
   private coalUsage: { [key: string]: CoalUsage } = {};
   private coalUsageSubject: BehaviorSubject<CoalUsage[]> = new BehaviorSubject<CoalUsage[]>([]);
 
-  constructor(private http: HttpClient, private shiftCommentsService: ShiftCommentsService, private coalScraprLogService: CoalScraprLogService) { }
+  constructor(private http: HttpClient, private coalScraprLogService: CoalScraprLogService, private _baseApiUrl: BaseApiUrl) { }
 
 
 
@@ -34,10 +35,10 @@ export class CoalUsageService {
     const params = new HttpParams()
       .set('COAL_USAGE_ID', coalUsageId);
 
-    console.log('Making DELETE request to:', this._baseApiUrl + 'delete');
+    console.log('Making DELETE request to:', this.apiUrl + 'delete');
     console.log('With parameters:', params.toString());
 
-    return this.http.delete<boolean>(this._baseApiUrl + 'delete', { params }).pipe(
+    return this.http.delete<boolean>(this.apiUrl + 'delete', { params }).pipe(
       catchError((error: HttpErrorResponse) => {
         console.error('Error during delete request:', error);
         return of(false); // return a false observable in case of error
@@ -49,10 +50,10 @@ export class CoalUsageService {
     const params = new HttpParams()
     .set('SHIFT_RPT_NO', shiftRptNo);
 
-    console.log('Making GET request to:', this._baseApiUrl + 'getdata', { params });
+    console.log('Making GET request to:', this.apiUrl + 'getdata', { params });
     console.log('With parameters:', params.toString());
 
-    return this.http.get<CoalUsageModel[]>(this._baseApiUrl + 'getdata', { params });
+    return this.http.get<CoalUsageModel[]>(this.apiUrl + 'getdata', { params });
   }
 
   updateData(
@@ -81,7 +82,7 @@ export class CoalUsageService {
     .set('cp3_blend_pct', cp3BlendPct);
 
     console.log('Calling updatedata API with params:', params.toString());
-    return this.http.put<boolean>(this._baseApiUrl + 'updatedata', null, { params });
+    return this.http.put<boolean>(this.apiUrl + 'updatedata', null, { params });
 }
 
 

@@ -1,8 +1,6 @@
 import { Component, OnInit, OnDestroy, TemplateRef, enableProdMode } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CoalHandlingModel, CoalToCokePlantModel, CoalTreatmentModel } from '../models/CID_API.model';
-import { ShiftCommentsService } from '../services/CID_API/shift-comments.service';
-import { CoalRunService } from '../services/CID_API/coal-run.service';
 // import { CokePlant2Resolver } from '../coke-plant-2-resolver.service';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
@@ -104,8 +102,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   timeError: boolean = false;
 
 
-  constructor(private authService: AuthService, private shiftCommentsService: ShiftCommentsService, private coalShiftService: CoalShiftService, private router: Router,
-    private coalRunService: CoalRunService, 
+  constructor(private authService: AuthService,  private coalShiftService: CoalShiftService, private router: Router,
     private coalRunSupplyService: CoalRunSupplyService,
     private snackBar: MatSnackBar,
     private stateService: StateService,
@@ -307,10 +304,10 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   
           },
           error: error => {
-            console.error('Error fetching shift comments:', error);
+            console.error('Error fetching cp3 logs:', error);
           },
           complete: () => {
-          console.log('Fetch shift comments completed (coalCrew)');
+          console.log('Fetch cp3 logs completed (coalCrew)');
         }
       });
     } else {

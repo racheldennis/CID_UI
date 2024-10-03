@@ -2,9 +2,7 @@ import { Component, Inject, OnInit, OnDestroy, ViewChild, TemplateRef, ViewEncap
 import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { StateService } from '../services/state.service';
-import { ShiftCommentsService } from '../services/CID_API/shift-comments.service';
 import { CoalHandlingModel } from '../models/CID_API.model';
-import { ShiftsDataService } from './shifts.service';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { matSelectAnimations } from '@angular/material/select';
@@ -73,9 +71,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   constructor(private authService: AuthService,
     private router: Router,
     private stateService: StateService,
-    private shiftCommentsService: ShiftCommentsService,
+    
     private coalShiftService: CoalShiftService,
-    private shiftsDataService: ShiftsDataService,
     private dialog: MatDialog,
     private http: HttpClient,
     private snackBar: MatSnackBar,

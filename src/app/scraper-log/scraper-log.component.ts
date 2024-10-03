@@ -1,7 +1,6 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { Subscription, catchError, of } from 'rxjs';
-import { ShiftCommentsService } from '../services/CID_API/shift-comments.service';
 import { ScrapperLogModel } from '../models/CID_API.model';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { CoalScraprLogService } from '../services/CPCH_API/coal-scrapr-log.service';
@@ -116,7 +115,7 @@ export class ScraperLogComponent implements OnInit {
   selectedCoalType: string | null = null; // Variable to hold the selected coal type
 
   constructor(private authService: AuthService,
-    private shiftCommentsService: ShiftCommentsService,
+    
     private coalShiftService: CoalShiftService,
     private coalScraprLogService: CoalScraprLogService,
     private coalBlendsService: CoalBlendsService,

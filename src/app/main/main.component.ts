@@ -4,7 +4,6 @@ import { MatTableModule } from '@angular/material/table';
 import { SaveChangesService } from '../services/save-changes.service';
 import { StateService } from '../services/state.service';
 import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
-import { ShiftCommentsService } from '../services/CID_API/shift-comments.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CoalUsageService } from '../services/CPCH_API/coal-usage.service';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
@@ -106,9 +105,8 @@ export class MainComponent implements OnInit {
     private stateService: StateService,
     private authService: AuthService,
     private router: Router,
-    // private coalRunService: CoalRunService,
     private coalRunSupplyService: CoalRunSupplyService,
-    private shiftCommentsService: ShiftCommentsService,
+    
     private coalUsageService: CoalUsageService,
     private coalShiftService: CoalShiftService,
     private coalBulkMoistService: CoalBulkMoistService,
@@ -479,7 +477,7 @@ console.log('Deleting log:', element);  }
               operators.push({
                 isOperator: data.EMPL_1_POS_FLG === "Y", // or false depending on your logic
                 employee: {emplNo: data.EMPL_1_NO, emplName: ''},
-                workHours: data.EMPL_1_NO_HRS || '0',
+                workHours: data.EMPL_1_NO_HRS || '',
                 operator: data.OP_EMPL_NO || '',
                 deliveredOn: data.RPT_DATE_EDT || ''
               });
@@ -490,7 +488,7 @@ console.log('Deleting log:', element);  }
               operators.push({
                 isOperator: data.EMPL_2_POS_FLG === "Y", // or false depending on your logic
                 employee: {emplNo: data.EMPL_2_NO, emplName: ''},
-                workHours: data.EMPL_2_NO_HRS || '0',
+                workHours: data.EMPL_2_NO_HRS || '',
                 operator: data.OP_EMPL_NO || '',
                 deliveredOn: data.RPT_DATE_EDT || ''
               });
@@ -500,7 +498,7 @@ console.log('Deleting log:', element);  }
               operators.push({
                 isOperator: data.EMPL_3_POS_FLG === "Y", // or false depending on your logic
                 employee: {emplNo: data.EMPL_3_NO, emplName: ''},
-                workHours: data.EMPL_3_NO_HRS || '0',
+                workHours: data.EMPL_3_NO_HRS || '',
                 operator: data.OP_EMPL_NO || '',
                 deliveredOn: data.RPT_DATE_EDT || ''
               });
@@ -834,10 +832,10 @@ console.log('Deleting log:', element);  }
         }));
       },
       error: error => {
-        console.error('Error fetching shift comments (coalTreatment):', error);
+        console.error('Error fetching coalBulkMoist (coalTreatment):', error);
       },
       complete: () => {
-        console.log('Fetch shift comments completed (coalTreatment)');
+        console.log('Fetch coalBulkMoist completed (coalTreatment)');
       }
     });
   } else {
@@ -927,7 +925,7 @@ getCoalUsage(): void {
   }
 }
 
-onTabChange(event: MatTabChangeEvent) {
+maintTabChange(event: MatTabChangeEvent) {
   // Switch the dataSource based on the selected tab
   if (event.index === 0) {
     this.dataSource.data = this.maintenanceCalls; // ALL

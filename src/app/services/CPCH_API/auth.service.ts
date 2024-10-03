@@ -5,12 +5,14 @@ import { catchError, tap } from 'rxjs/operators';
 import { WindowsAuthenticationModel } from '../../models/header.model';
 import { User } from '../../models/common-data-interface';
 import { ActiveDirectoryGroupsModel, ActiveDirectorySecurityModel } from '../../models/Authentication.model';
+import { BaseApiUrl } from '../../base-api-url';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/api/';
+  // private apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/Authentication/Authentication/';
+  apiUrl = this._baseApiUrl.BaseApi + 'Authentication/Authentication/';
   private headers = new HttpHeaders({ 'Content-Type': 'application/json' });
   private currentUserSubject: BehaviorSubject<User>;
   public currentUserModel: Observable<User>;
@@ -27,7 +29,7 @@ export class AuthService {
     groups: []
   };
 
-  constructor(private httpClient: HttpClient) {
+  constructor(private http: HttpClient, private _baseApiUrl: BaseApiUrl) {
     const storedUser = localStorage.getItem('currentUser');
     this.currentUserSubject = new BehaviorSubject<User>(storedUser ? JSON.parse(storedUser) : null);
     this.currentUserModel = this.currentUserSubject.asObservable();
@@ -71,14 +73,14 @@ export class AuthService {
 
   // Get AD groups
   getUserADGroups(): Observable<ActiveDirectorySecurityModel> {
-    return this.httpClient
+    return this.http
       .get<ActiveDirectorySecurityModel>(`${this.apiUrl}getADGroups`, { headers: this.headers })
       .pipe(catchError(this.handleError));
   }
 
   // Get Windows Authentication
   getUserName(): Observable<WindowsAuthenticationModel[]> {
-    return this.httpClient
+    return this.http
       .get<WindowsAuthenticationModel[]>(`${this.apiUrl}getAuthentication`)
       .pipe(catchError(this.handleError));
   }
