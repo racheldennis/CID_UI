@@ -17,7 +17,7 @@ export interface BlendChange {
   previousBlend: BlendData;
   newBlend: BlendData; 
   comment: string;
-  operator: {emplNo: string, emplName: string};
+  operator: string;
   // changeNo: number;
 }
 
@@ -85,11 +85,12 @@ export class BlendChangeComponent implements OnInit {
   coalTypes: string[] = [];
   employeeNames!: { emplNo: string, emplName: string }[];
   previousBlendIds: number[] = [];
+  operator!: string;
 
 
   newBlend = {
-    previous_blend_id: 0,
-    coke_plant_no: 0,
+    previous_blend_id: undefined,
+    coke_plant_no: undefined,
     coal_a_pct: 0,
     coal_b_pct: 0,
     coal_c_pct: 0,
@@ -100,7 +101,7 @@ export class BlendChangeComponent implements OnInit {
     coal_d_name: '',
     comnt: '',
     change_edt: new Date().toISOString(),
-    operator: '',
+    operator: this.operator,
   };
 
   //   coalTypes = [
@@ -153,6 +154,7 @@ ngOnInit(): void {
     this.getBlendChanges();
     this.getCoalTypes();
     this.getEmployeeData();
+    this.getOperator();
 
     // this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
     //   this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
@@ -174,6 +176,18 @@ ngOnInit(): void {
     let loadTimeDate = (new Date(date));
     loadTimeDate.setHours(loadTimeDate.getHours() - 4);
     return loadTimeDate.toISOString();
+  }
+
+  getOperator(): void {
+    this.authService.getUserName().subscribe(
+      (userData) => {
+        this.operator = userData[0].OS_User_Name.toUpperCase();
+        console.log('Current user:', this.operator);
+      },
+      error => {
+        console.error('Error fetching current user:', error);
+      }
+    );
   }
 
   // addNewBlend(): void {
@@ -245,6 +259,7 @@ ngOnInit(): void {
   }
 
 
+
   getEmployeeData() {
     this.coalShiftService.getEmployees().subscribe({
       next: (data: EmplModel[]) => {
@@ -288,7 +303,7 @@ ngOnInit(): void {
     const {coalAPct, coalBPct, coalCPct, coalDPct} = element.newBlend;
     if (this.validatePercentages({coalAPct, coalBPct, coalCPct, coalDPct})){
     const date = this.formatDate(new Date().toISOString());
-        this.coalBlendsService.updateBlend(element.newBlend.blendId, element.previousBlend.blendId, +element.cokePlant, element.newBlend.coalAPct, element.newBlend.coalBPct, element.newBlend.coalCPct, element.newBlend.coalDPct, element.newBlend.coalAName, element.newBlend.coalBName, element.newBlend.coalCName, element.newBlend.coalDName, element.comment, date, element.operator.emplNo).subscribe(
+        this.coalBlendsService.updateBlend(element.newBlend.blendId, element.previousBlend.blendId, +element.cokePlant, element.newBlend.coalAPct, element.newBlend.coalBPct, element.newBlend.coalCPct, element.newBlend.coalDPct, element.newBlend.coalAName, element.newBlend.coalBName, element.newBlend.coalCName, element.newBlend.coalDName, element.comment, date, element.operator).subscribe(
         response => {
           console.log(response);
           if (response) {
@@ -325,18 +340,18 @@ ngOnInit(): void {
       }
   }
 
-  private updateOpName(emplNo: number, blendLog: BlendChange): void {
-    this.coalShiftService.getEmployeeData(emplNo).subscribe({
-      next: (employee: EmplModel) => {
-        blendLog.operator.emplName = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
-        console.log(`emplname:${blendLog.operator.emplName} and emplno:${blendLog.operator.emplNo}`);
-        // this.updatePagedData(); // Call updatePagedData after the operator is updated
-      },
-      error: error => {
-        console.error(`Error fetching employee data for EMPL_NO ${emplNo}:`, error);
-      }
-    });
-  }
+  // private updateOpName(emplNo: number, blendLog: BlendChange): void {
+  //   this.coalShiftService.getEmployeeData(emplNo).subscribe({
+  //     next: (employee: EmplModel) => {
+  //       blendLog.operator.emplName = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
+  //       console.log(`emplname:${blendLog.operator.emplName} and emplno:${blendLog.operator.emplNo}`);
+  //       // this.updatePagedData(); // Call updatePagedData after the operator is updated
+  //     },
+  //     error: error => {
+  //       console.error(`Error fetching employee data for EMPL_NO ${emplNo}:`, error);
+  //     }
+  //   });
+  // }
 
   getBlendChanges(): void {
     console.log('getting BlendChanges')
@@ -351,13 +366,13 @@ ngOnInit(): void {
             previousBlend: this.mapBlend(+item.PREVIOUS_BLEND_ID, data),
             newBlend: this.mapBlend(+item.BLEND_ID, data),
             comment: item.COMNT,
-            operator: {emplNo: item.CHANGE_USR_CD || '', emplName: ''}
+            operator: item.CHANGE_USR_CD
           }));
           this.dataSource.data = blendChanges;
 
-          this.dataSource.data.forEach(blendLog => {
-            this.updateOpName(blendLog.operator.emplNo as unknown as number, blendLog); // Assuming operator is initially an employee number
-          });
+          // this.dataSource.data.forEach(blendLog => {
+          //   this.updateOpName(blendLog.operator.emplNo as unknown as number, blendLog); // Assuming operator is initially an employee number
+          // });
 
           this.dataSource.data.forEach(blendLog => {
             this.previousBlendIds.push(blendLog.previousBlend.blendId);
@@ -488,12 +503,13 @@ ngOnInit(): void {
 
 
   addLog(): void {
+    this.newBlend.operator = this.operator;
     const {coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct} = this.newBlend;
     if (this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct})){
     this.coalBlendsService
       .addBlend(
-        this.newBlend.previous_blend_id,
-        this.newBlend.coke_plant_no,
+        this.newBlend.previous_blend_id || 0,
+        this.newBlend.coke_plant_no || 0,
         this.newBlend.coal_a_pct,
         this.newBlend.coal_b_pct,
         this.newBlend.coal_c_pct,
@@ -510,10 +526,10 @@ ngOnInit(): void {
         {
         next: (result: boolean) => {
           if (result) {
-            console.log(`Data saved successfully with ID: ${result}`);
-            this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
+            console.log(`Data saved successfully`);
+            this.snackBar.open(`Data saved successfully`, 'Close', {
               duration: 3000, // Duration in milliseconds
-              verticalPosition: 'top', // Position of the snackbar
+              verticalPosition: 'bottom', // Position of the snackbar
               horizontalPosition: 'center', // Position of the snackbar
               panelClass: ['success-snackbar'], // Optional: Custom CSS class
             });
@@ -522,10 +538,10 @@ ngOnInit(): void {
             // this.closeDialog(); // Optionally close the dialog after saving
             // this.getBlendChanges();
           } else {
-            console.error('Failed to save data: unexpected result', result);
+            console.error('Failed to save data: unexpected result');
             this.snackBar.open('Failed to save data', 'Close', {
               duration: 3000, // Duration in milliseconds
-              verticalPosition: 'top', // Position of the snackbar
+              verticalPosition: 'bottom', // Position of the snackbar
               horizontalPosition: 'center', // Position of the snackbar
               panelClass: ['error-snackbar'], // Optional: Custom CSS class
             });
@@ -535,7 +551,7 @@ ngOnInit(): void {
           console.error('Error while saving data:', error);
           this.snackBar.open('Error while saving data', 'Close', {
             duration: 3000, // Duration in milliseconds
-            verticalPosition: 'top', // Position of the snackbar
+            verticalPosition: 'bottom', // Position of the snackbar
             horizontalPosition: 'center', // Position of the snackbar
             panelClass: ['error-snackbar'], // Optional: Custom CSS class
           });
@@ -655,7 +671,7 @@ ngOnInit(): void {
 //             console.log(`Data saved successfully with ID: ${result}`);
 //             this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
 //               duration: 3000, // Duration in milliseconds
-//               verticalPosition: 'top', // Position of the snackbar
+//               verticalPosition: 'bottom', // Position of the snackbar
 //               horizontalPosition: 'center', // Position of the snackbar
 //               panelClass: ['success-snackbar'], // Optional: Custom CSS class
 //             });
@@ -667,7 +683,7 @@ ngOnInit(): void {
 //             console.error('Failed to save data: unexpected result', result);
 //             this.snackBar.open('Failed to save data', 'Close', {
 //               duration: 3000, // Duration in milliseconds
-//               verticalPosition: 'top', // Position of the snackbar
+//               verticalPosition: 'bottom', // Position of the snackbar
 //               horizontalPosition: 'center', // Position of the snackbar
 //               panelClass: ['error-snackbar'], // Optional: Custom CSS class
 //             });
@@ -677,7 +693,7 @@ ngOnInit(): void {
 //           console.error('Error while saving data:', error);
 //           this.snackBar.open('Error while saving data', 'Close', {
 //             duration: 3000, // Duration in milliseconds
-//             verticalPosition: 'top', // Position of the snackbar
+//             verticalPosition: 'bottom', // Position of the snackbar
 //             horizontalPosition: 'center', // Position of the snackbar
 //             panelClass: ['error-snackbar'], // Optional: Custom CSS class
 //           });
@@ -799,7 +815,7 @@ ngOnInit(): void {
 //     //         console.log(`Data saved successfully with ID: ${result}`);
 //     //         this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
 //     //           duration: 3000, // Duration in milliseconds
-//     //           verticalPosition: 'top', // Position of the snackbar
+//     //           verticalPosition: 'bottom', // Position of the snackbar
 //     //           horizontalPosition: 'center', // Position of the snackbar
 //     //           panelClass: ['success-snackbar'] // Optional: Custom CSS class
 //     //         });
@@ -813,7 +829,7 @@ ngOnInit(): void {
 //     //         console.error('Failed to save data: unexpected result', result);
 //     //         this.snackBar.open('Failed to save data', 'Close', {
 //     //           duration: 3000, // Duration in milliseconds
-//     //           verticalPosition: 'top', // Position of the snackbar
+//     //           verticalPosition: 'bottom', // Position of the snackbar
 //     //           horizontalPosition: 'center', // Position of the snackbar
 //     //           panelClass: ['error-snackbar'] // Optional: Custom CSS class
 //     //         });
@@ -823,7 +839,7 @@ ngOnInit(): void {
 //     //       console.error('Error while saving data:', error);
 //     //       this.snackBar.open('Error while saving data', 'Close', {
 //     //         duration: 3000, // Duration in milliseconds
-//     //         verticalPosition: 'top', // Position of the snackbar
+//     //         verticalPosition: 'bottom', // Position of the snackbar
 //     //         horizontalPosition: 'center', // Position of the snackbar
 //     //         panelClass: ['error-snackbar'] // Optional: Custom CSS class
 //     //       });

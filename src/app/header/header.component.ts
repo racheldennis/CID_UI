@@ -38,6 +38,9 @@ export class HeaderComponent implements OnInit {
   highlightedAction = false; // Boolean to track whether tabs should be enabled
   retreivedAllData = false;
   currentTab: string; // Holds the currently selected tab
+  isAdmin: boolean = false;
+  isOp: boolean = false;
+
   mainNavLinks: any[];  // Main Navigation Links
   subNavLinks: any[];   // Sub Navigation Links for the Shifts
 
@@ -90,7 +93,10 @@ export class HeaderComponent implements OnInit {
       (value) => {
         console.log("ADCalled, value is " + JSON.stringify(value) + "--And the authService.ActiveDirectorySecurity is set ");
         this.authService.ActiveDirectorySecurity = value;
-        this.getAdministratorAccess(); // Check if the user has admin access
+     // this.getAdministratorAccess(); // Check if the user has admin access
+        this.isAdmin = this.authService.getAdminAccess();
+        this.isOp = this.authService.getOpAccess();
+        this.authService.setOperationHide(!(this.isAdmin || this.isOp));
         this.retreivedAllData = true; // Data retrieval flag
       },
       (error) => { console.log('Cant get getUserADGroups()', error); }
@@ -164,26 +170,26 @@ export class HeaderComponent implements OnInit {
     return isShiftRoute && this.highlightedAction;
   }
 
-  // onTabChange(newTab: string): void {
-  //     this.saveChanges.getUnsavedChanges().subscribe(hasUnsavedChanges => {
-  //       if (hasUnsavedChanges) {  // If there are unsaved changes
-  //         const confirmed = confirm('You have unsaved changes. Do you want to save them before switching tabs?');
-  //         if (confirmed) {
-  //           // Save changes and switch tabs if user confirms
-  //           this.saveChanges.saveChanges().subscribe(() => {
-  //             this.currentTab = newTab;
-  //             this.router.navigate([newTab]);
-  //           });
-  //         } 
+  onTabChange(newTab: string): void {
+      this.saveChanges.getUnsavedChanges().subscribe(hasUnsavedChanges => {
+        if (hasUnsavedChanges) {  // If there are unsaved changes
+          const confirmed = confirm('You have unsaved changes. Do you want to save them before switching tabs?');
+          if (confirmed) {
+            // Save changes and switch tabs if user confirms
+            this.saveChanges.saveChanges().subscribe(() => {
+              this.currentTab = newTab;
+              this.router.navigate([newTab]);
+            });
+          } 
           
-  //       } else {
-  //         // No unsaved changes, proceed to switch tabs
-  //         this.currentTab = newTab;
-  //         this.router.navigate([newTab]);
-  //       }
-  //     });
+        } else {
+          // No unsaved changes, proceed to switch tabs
+          this.currentTab = newTab;
+          this.router.navigate([newTab]);
+        }
+      });
     
-  // }
+  }
 
   // Update the currently active tab based on the router URL
   updateActiveLink() {

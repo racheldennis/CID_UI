@@ -47,7 +47,7 @@
     <nav mat-tab-nav-bar>
       <ng-container *ngFor="let link of navLinks; let i = index">
         <ng-container *ngIf="!link.disabled; else disabledTab">
-          <a mat-tab-link [routerLink]="link.link" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive">
+          <a mat-tab-link [routerLink]="link.link" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive" (click)="onTabChange(link.link)">
             <span [class.active-tab]="isActiveMainTab(link.link)">{{ link.label }}</span>
           </a>
         </ng-container>

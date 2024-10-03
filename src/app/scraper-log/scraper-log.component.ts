@@ -1,7 +1,6 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { Subscription, catchError, of } from 'rxjs';
-import { ShiftCommentsService } from '../services/CID_API/shift-comments.service';
 import { ScrapperLogModel } from '../models/CID_API.model';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { CoalScraprLogService } from '../services/CPCH_API/coal-scrapr-log.service';
@@ -44,7 +43,7 @@ export interface ScraperLog {
 })
 
 export class ScraperLogComponent implements OnInit {
-  currentuser!: string;
+  operator!: string;
   displayedColumns: string[] = ['coalType', 'loadTime', 'equipment',  'operator', 'action'];
   // displayedColumns: string[] = ['coalType', 'loadTime', 'equipment', 'deliveredOn', 'operator'];
 
@@ -116,7 +115,6 @@ export class ScraperLogComponent implements OnInit {
   selectedCoalType: string | null = null; // Variable to hold the selected coal type
 
   constructor(private authService: AuthService,
-    private shiftCommentsService: ShiftCommentsService,
     private coalShiftService: CoalShiftService,
     private coalScraprLogService: CoalScraprLogService,
     private coalBlendsService: CoalBlendsService,
@@ -145,10 +143,11 @@ export class ScraperLogComponent implements OnInit {
         this.getScrapper();
       }
     });
-    this.getCurrentUser();
+    this.getOperator();
     this.getCoalTypes();
     this.getEquipNames();
     this.getEmployeeData();
+    this.getOperator();
 
   }
 
@@ -197,11 +196,22 @@ export class ScraperLogComponent implements OnInit {
   //     }));
   //   }
 
-  getCurrentUser(): void {
+  getOperator(): void {
+    let opName = '';
     this.authService.getUserName().subscribe(
       (userData) => {
-        this.currentuser = userData[0].OS_User_Name;
-        console.log('Current user:', this.currentuser);
+        opName = userData[0].OS_User_Name.toUpperCase();
+        console.log('opName', opName);
+        this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
+          (userData) => {
+            this.operator = userData.EMPL_NO;
+            console.log('operator', this.operator);
+
+          },
+          error => {
+            console.error('Error fetching current user:', error);
+          }
+        );
       },
       error => {
         console.error('Error fetching current user:', error);
@@ -368,6 +378,7 @@ openAddLogDialog(dialogTemplate: TemplateRef<any>): void {
 }
 
 addNewLog(): void {
+  this.newLog.operator = this.operator;
   console.log(this.newLog);
   if (this.shiftRptNo !== null) {
     this.coalScraprLogService.addScraprLog(this.shiftRptNo, +this.newLog.coal.COAL_TYPE_CD, this.formatDate(this.newLog.loadTime), this.newLog.equip.COAL_EQUIP_CD, this.newLog.operator).subscribe(
@@ -472,7 +483,7 @@ addNewLog(): void {
 
   saveLog(element: ScraperLog) {
 
-if (this.shiftRptNo !== null) {
+    if (this.shiftRptNo !== null) {
       this.coalScraprLogService.updateScraprLog(element.scraperId, this.shiftRptNo, +element.coal.COAL_TYPE_CD, this.formatDate(element.loadTime)
 , element.equip.COAL_EQUIP_CD, element.operator).subscribe(
         response => {

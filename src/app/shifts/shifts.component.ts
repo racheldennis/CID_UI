@@ -2,9 +2,7 @@ import { Component, Inject, OnInit, OnDestroy, ViewChild, TemplateRef, ViewEncap
 import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { StateService } from '../services/state.service';
-import { ShiftCommentsService } from '../services/CID_API/shift-comments.service';
 import { CoalHandlingModel } from '../models/CID_API.model';
-import { ShiftsDataService } from './shifts.service';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { matSelectAnimations } from '@angular/material/select';
@@ -48,8 +46,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   shiftLogs: ShiftLog[] = [];
   pagedShiftLogs: ShiftLog[] = [];
   // pagedShiftLogs = new MatTableDataSource<ShiftLog>([]);
-  startEst = ''; // Replace with actual start date if needed
-  endEst = ''; // Replace with actual end date if needed
+  startEdt = ''; // Replace with actual start date if needed
+  endEdt = ''; // Replace with actual end date if needed
   today = new Date();
   private subscription!: Subscription;
   private viewsubscription!: Subscription;
@@ -73,9 +71,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   constructor(private authService: AuthService,
     private router: Router,
     private stateService: StateService,
-    private shiftCommentsService: ShiftCommentsService,
     private coalShiftService: CoalShiftService,
-    private shiftsDataService: ShiftsDataService,
     private dialog: MatDialog,
     private http: HttpClient,
     private snackBar: MatSnackBar,
@@ -109,7 +105,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       // Optionally, you can update local variables or perform other actions based on isView
     });
 
-    // this.startEst = this.today.toISOString().split('T')[0];
+    // this.startEdt = this.today.toISOString().split('T')[0];
     this.tabService.setTabsEnabled(false);
 
     this.getShiftComments();
@@ -267,10 +263,10 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         });
       },
       error: error => {
-        console.error('Error fetching shift comments:', error);
+        console.error('Error fetching coalShift Logs:', error);
       },
       complete: () => {
-        console.log('Fetch shift comments completed');
+        console.log('Fetch coalShift Logs completed');
       }
     });
   }
@@ -378,7 +374,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     crew!: string;
     empl2No!: {emplNo: string, emplName: string};
     empl3No!: {emplNo: string, emplName: string};
-    opEmplNo!: {emplNo: string, emplName: string};
+    operator!: string;
     rptDate!: string;
     shiftCd!: string;
     employeeNames!: { emplNo: string, emplName: string }[];
@@ -408,12 +404,35 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
         this.getEmployeeData();
         this.getCoalShiftDataForToday();
+        this.getOperator();
     
 
        
       }
   
 
+      getOperator(): void {
+        let opName = '';
+        this.authService.getUserName().subscribe(
+          (userData) => {
+            opName = userData[0].OS_User_Name.toUpperCase();
+            console.log('opName', opName);
+            this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
+              (userData) => {
+                this.operator = userData.EMPL_NO;
+                console.log('operator', this.operator);
+
+              },
+              error => {
+                console.error('Error fetching current user:', error);
+              }
+            );
+          },
+          error => {
+            console.error('Error fetching current user:', error);
+          }
+        );
+      }
 
     getEmployeeData() {
       this.coalShiftService.getEmployees().subscribe({
@@ -451,7 +470,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           // if (this.rowCount == 0){
           //   this.snackBar.open('Exceeded number of shift reports for today', 'Close', {
           //     duration: 3000,
-          //     verticalPosition: 'top',
+          //     verticalPosition: 'bottom',
           //     horizontalPosition: 'center',
           //     panelClass: ['error-snackbar']
           //   });
@@ -469,18 +488,18 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         const empNo = employee.emplNo;
         
         // For 'operator', exclude employee 2 and employee 3
-        if (field === 'operator') {
-          return empNo !== this.empl2No?.emplNo && empNo !== this.empl3No?.emplNo;
-        }
+        // if (field === 'operator') {
+        //   return empNo !== this.empl2No?.emplNo && empNo !== this.empl3No?.emplNo;
+        // }
     
         // For 'empl2', exclude operator and employee 3
         if (field === 'empl2') {
-          return empNo !== this.opEmplNo?.emplNo && empNo !== this.empl3No?.emplNo;
+          return empNo !== this.empl3No?.emplNo;
         }
     
         // For 'empl3', exclude operator and employee 2
         if (field === 'empl3') {
-          return empNo !== this.opEmplNo?.emplNo && empNo !== this.empl2No?.emplNo;
+          return empNo !== this.empl2No?.emplNo;
         }
     
         return true;
@@ -509,7 +528,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       this.dialogRef.close();
     }
   
-    saveDialog(): void {
+    addDialog(): void {
       this.rptDate = new Date().toISOString(); // Outputs "2024-09-04"
       console.log(this.shiftCd, this.crew);
       // this.rptDate = new Date().toISOString().split('T')[0]; // Outputs "2024-09-04"
@@ -517,13 +536,13 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
       if (this.rowCount != 2){
 
-        this.coalShiftService.saveData(this.rptDate, this.shiftCd, this.crew, this.empl2No.emplNo, this.empl3No.emplNo, this.opEmplNo.emplNo).subscribe({
+        this.coalShiftService.saveData(this.rptDate, this.shiftCd, this.crew, this.empl2No.emplNo, this.empl3No.emplNo, this.operator).subscribe({
           next: (result: number) => {
-            if (result) {
+            if (result && result != -1) {
               console.log(`Data saved successfully with ID: ${result}`);
               this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
                 duration: 3000, // Duration in milliseconds
-                verticalPosition: 'top', // Position of the snackbar
+                verticalPosition: 'bottom', // Position of the snackbar
                 horizontalPosition: 'center', // Position of the snackbar
                 panelClass: ['success-snackbar'] // Optional: Custom CSS class
               });
@@ -537,7 +556,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
               console.error('Failed to save data: unexpected result', result);
               this.snackBar.open('Failed to save data', 'Close', {
                 duration: 3000, // Duration in milliseconds
-                verticalPosition: 'top', // Position of the snackbar
+                verticalPosition: 'bottom', // Position of the snackbar
                 horizontalPosition: 'center', // Position of the snackbar
                 panelClass: ['error-snackbar'] // Optional: Custom CSS class
               });
@@ -547,7 +566,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
             console.error('Error while saving data:', error);
             this.snackBar.open('Error while saving data', 'Close', {
               duration: 3000, // Duration in milliseconds
-              verticalPosition: 'top', // Position of the snackbar
+              verticalPosition: 'bottom', // Position of the snackbar
               horizontalPosition: 'center', // Position of the snackbar
               panelClass: ['error-snackbar'] // Optional: Custom CSS class
             });
@@ -557,7 +576,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     else {
       this.snackBar.open('Exceeded number of shift reports for today', 'Close', {
         duration: 3000,
-        verticalPosition: 'top',
+        verticalPosition: 'bottom',
         horizontalPosition: 'center',
         panelClass: ['error-snackbar']
       });

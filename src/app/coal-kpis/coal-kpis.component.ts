@@ -194,11 +194,11 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     } else {
       const plantNo = this.selectedFilterPlant === 'ALL' ? 0 : +this.selectedFilterPlant;
       let params: { [param: string]: any } = { COKE_PLANT_NO: plantNo.toString() };
-      params['START_EST'] = new Date(this.startDate).toISOString();
+      params['START_EDT'] = new Date(this.startDate).toISOString();
 
       if (this.endDate) {
-        params['END_EST'] = new Date(this.endDate).toISOString();
-        this.coalBulkMoistService.getDataFromStartToEnd(plantNo, params['START_EST'], params['END_EST']).subscribe(
+        params['END_EDT'] = new Date(this.endDate).toISOString();
+        this.coalBulkMoistService.getDataFromStartToEnd(plantNo, params['START_EDT'], params['END_EST']).subscribe(
           (data: CoalBulkMoistModel[]) => {
             this.dataSource.data = data.map(record => ({
               date: record.INPUT_EDT,
@@ -218,7 +218,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
           }
         );
       } else {
-        this.coalBulkMoistService.getDataFromStart(plantNo, params['START_EST']).subscribe(
+        this.coalBulkMoistService.getDataFromStart(plantNo, params['START_EDT']).subscribe(
           (data: CoalBulkMoistModel[]) => {
             this.dataSource.data = data.map(record => ({
               date: record.INPUT_EDT,

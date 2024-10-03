@@ -1,16 +1,18 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, tap } from 'rxjs/operators';
 import { WindowsAuthenticationModel } from '../../models/header.model';
 import { User } from '../../models/common-data-interface';
 import { ActiveDirectoryGroupsModel, ActiveDirectorySecurityModel } from '../../models/Authentication.model';
+import { BaseApiUrl } from '../../base-api-url';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/api/';
+  // private apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/Authentication/Authentication/';
+  apiUrl = this._baseApiUrl.BaseApi + 'Authentication/Authentication/';
   private headers = new HttpHeaders({ 'Content-Type': 'application/json' });
   private currentUserSubject: BehaviorSubject<User>;
   public currentUserModel: Observable<User>;
@@ -27,7 +29,7 @@ export class AuthService {
     groups: []
   };
 
-  constructor(private httpClient: HttpClient) {
+  constructor(private http: HttpClient, private _baseApiUrl: BaseApiUrl) {
     const storedUser = localStorage.getItem('currentUser');
     this.currentUserSubject = new BehaviorSubject<User>(storedUser ? JSON.parse(storedUser) : null);
     this.currentUserModel = this.currentUserSubject.asObservable();
@@ -49,29 +51,53 @@ export class AuthService {
   }
 
   // Check if user has admin access
-  getAdminAccess(): boolean | undefined {
-    return this.ActiveDirectorySecurity.groups.find(
-      (x) => x.groupName === 'AMERICAS\\DOF-CokeCoalShiftReportUsers'
-    )?.isInGroup;
+  getAdminAccess(): boolean {
+    return this.ActiveDirectorySecurity.groups.some(group => 
+      group.groupName === "AMERICAS\\DOF-CokeCoalShiftReportAdmin" && group.isInGroup
+    );
+  }
+
+  // Check if user has admin access
+  getOpAccess(): boolean {
+    return this.ActiveDirectorySecurity.groups.some(group => 
+      group.groupName === "AMERICAS\\DOF-CokeCoalShiftReportUsers" && group.isInGroup
+    );
+  }
+
+      // Check if user has admin access
+  getUserAccess(): boolean {
+    return this.ActiveDirectorySecurity.groups.some(
+      group => group.groupName === "AMERICAS\\DOF-CokeCoalShiftReportView" && group.isInGroup
+    );
   }
 
   // Get AD groups
   getUserADGroups(): Observable<ActiveDirectorySecurityModel> {
-    return this.httpClient
+    return this.http
       .get<ActiveDirectorySecurityModel>(`${this.apiUrl}getADGroups`, { headers: this.headers })
       .pipe(catchError(this.handleError));
   }
 
   // Get Windows Authentication
   getUserName(): Observable<WindowsAuthenticationModel[]> {
-    return this.httpClient
+    return this.http
       .get<WindowsAuthenticationModel[]>(`${this.apiUrl}getAuthentication`)
       .pipe(catchError(this.handleError));
   }
 
   // Get AD string list
-  getADStringList(): string[] {
-    return ['AMERICAS\\DOF-PA_LaunchAppAdmin'];
+  getOpADStringList(): string[] {
+    return ['AMERICAS\\DOF-CokeCoalShiftReportAdmin'];
+  }
+
+  // Get AD string list
+  getUserADStringList(): string[] {
+    return ['AMERICAS\\DOF-CokeCoalShiftReportUsers'];
+  }
+
+      // Get AD string list
+  getViewADStringList(): string[] {
+    return ['AMERICAS\\DOF-CokeCoalShiftReportView'];
   }
 
   // Error handling

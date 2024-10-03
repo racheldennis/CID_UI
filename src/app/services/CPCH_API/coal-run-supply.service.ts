@@ -2,11 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, BehaviorSubject, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { ShiftCommentsService } from '../CID_API/shift-comments.service';
 import { ScrapperLogModel } from '../../models/CID_API.model';
 import { CoalScraprLogModel, CoalRunSupplyModel, CoalRunSummaryModel } from '../../models/CPCH_API.model';
 import { CoalScraprLogService } from './coal-scrapr-log.service';
 import { selectedGuard } from '../../../guards/selected.guard';
+import { BaseApiUrl } from '../../base-api-url';
 
 // export interface CoalRunSupply {
 //   coal: string,
@@ -22,12 +22,13 @@ import { selectedGuard } from '../../../guards/selected.guard';
   providedIn: 'root'
 })
 export class CoalRunSupplyService {
-  _baseApiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalRunSupply/CoalRunSupplyData/'
+  // apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalRunSupply/CoalRunSupplyData/'
+  apiUrl = this._baseApiUrl.BaseApi + 'CoalRunSupply/CoalRunSupplyData/';
 
   // private coalRunSupply: { [key: string]: CoalRunSupply } = {};
   // private coalRunSupplySubject: BehaviorSubject<CoalRunSupply[]> = new BehaviorSubject<CoalRunSupply[]>([]);
 
-  constructor(private http: HttpClient, private shiftCommentsService: ShiftCommentsService, private coalScraprLogService: CoalScraprLogService) { }
+  constructor(private http: HttpClient,  private coalScraprLogService: CoalScraprLogService, private _baseApiUrl: BaseApiUrl) {}
 
 
 
@@ -37,10 +38,10 @@ export class CoalRunSupplyService {
       .set('seqNo', seqNo);
       ;
 
-    console.log('Making DELETE request to:', this._baseApiUrl + 'removerun');
+    console.log('Making DELETE request to:', this.apiUrl + 'removerun');
     console.log('With parameters:', params.toString());
 
-    return this.http.delete<boolean>(this._baseApiUrl + 'removerun', { params }).pipe(
+    return this.http.delete<boolean>(this.apiUrl + 'removerun', { params }).pipe(
       catchError((error: HttpErrorResponse) => {
         console.error('Error during delete request:', error);
         return of(false); // return a false observable in case of error
@@ -54,10 +55,10 @@ export class CoalRunSupplyService {
     .set('coke_plant_no', plantNo);
     ;
 
-    console.log('Making GET request to:', this._baseApiUrl + 'getruns', { params });
+    console.log('Making GET request to:', this.apiUrl + 'getruns', { params });
     console.log('With parameters:', params.toString());
 
-    return this.http.get<CoalRunSupplyModel[]>(this._baseApiUrl + 'getruns', { params });
+    return this.http.get<CoalRunSupplyModel[]>(this.apiUrl + 'getruns', { params });
   }
 
   getRunSummary(shiftRptNo: number, plantNo: number): Observable<CoalRunSummaryModel> {
@@ -66,10 +67,10 @@ export class CoalRunSupplyService {
     .set('coke_plant_no', plantNo);
     ;
 
-    console.log('Making GET request to:', this._baseApiUrl + 'getrunsummary', { params });
+    console.log('Making GET request to:', this.apiUrl + 'getrunsummary', { params });
     console.log('With parameters:', params.toString());
 
-    return this.http.get<CoalRunSummaryModel>(this._baseApiUrl + 'getrunsummary', { params });
+    return this.http.get<CoalRunSummaryModel>(this.apiUrl + 'getrunsummary', { params });
   }
 
 
@@ -90,7 +91,7 @@ export class CoalRunSupplyService {
     .set('Comnt', comnt);
 
     console.log('Calling addrun API with params:', params.toString());
-    return this.http.post<boolean>(this._baseApiUrl + 'addrun', null, { params });
+    return this.http.post<boolean>(this.apiUrl + 'addrun', null, { params });
 }
 
   updateRun(
@@ -112,7 +113,7 @@ export class CoalRunSupplyService {
     .set('Comnt', comnt);
 
     console.log('Calling updaterun API with params:', params.toString());
-    return this.http.put<boolean>(this._baseApiUrl + 'updaterun', null, { params });
+    return this.http.put<boolean>(this.apiUrl + 'updaterun', null, { params });
 }
 
 

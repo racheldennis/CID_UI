@@ -3,7 +3,7 @@
 </button> -->
 
 <div class="main-container">
-    <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOps()"> Save Ops</button>
+    <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null || isOpWorkHoursInvalid()" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOps()"> Save Ops</button>
   <h3 #h3Element>Operators</h3>
   <table mat-table [dataSource]="opLogs" class="mat-elevation-z8">
     <!-- Operator Column -->
@@ -28,17 +28,27 @@
     <ng-container matColumnDef="employee">
       <th mat-header-cell *matHeaderCellDef> Employee </th>
       <td mat-cell *matCellDef="let row">
-        <div *ngIf="!operation_hide && !isView; else opDisplay">
-        <mat-form-field>
-          <mat-label>Employee</mat-label>
-          <mat-select [(ngModel)]="row.employee.emplName" [disabled]="isView || operation_hide || row == opLogs[0]">
-            <mat-option *ngFor="let emp of filteredEmployeeNames()" [value]="emp">{{ emp }}</mat-option>
+        <div *ngIf="row === opLogs[0]; else selectEmployee">
+          <mat-form-field>
+            <mat-label>Employee</mat-label>
+          <mat-select [(ngModel)]="row.employee.emplName" [disabled]="isView || operation_hide || row === opLogs[0]" required>
+            <mat-option [value]="operator">{{ operator }}</mat-option>
           </mat-select>
-        </mat-form-field>
-      </div>
-      <ng-template #opDisplay>
-        {{ row.employee.emplName }}
-      </ng-template>
+          </mat-form-field>
+        </div>
+        <ng-template #selectEmployee>
+          <div *ngIf="!operation_hide && !isView; else opDisplay">
+            <mat-form-field>
+              <mat-label>Employee</mat-label>
+              <mat-select [(ngModel)]="row.employee.emplName" [disabled]="isView || operation_hide || row == opLogs[0]" required>
+                <mat-option *ngFor="let emp of filteredEmployeeNames()" [value]="emp">{{ emp }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <ng-template #opDisplay>
+            {{ row.employee.emplName }}
+          </ng-template>
+        </ng-template>
       </td>
     </ng-container>
     <!-- Work Hours Column -->
@@ -48,7 +58,11 @@
         <div *ngIf="!operation_hide && !isView; else opDisplay">
         <mat-form-field>
           <mat-label>Work Hours</mat-label>
-          <input matInput type="number" [(ngModel)]="row.workHours" [disabled]="isView || operation_hide">
+          <input matInput type="number" [(ngModel)]="row.workHours" #workHoursField="ngModel" [min]="0" [max]="12" [disabled]="isView || operation_hide" required>
+          <mat-error *ngIf="row.workHours < 0 || row.workHours > 12">
+            <!-- <mat-error *ngIf="workHoursField.invalid && (workHoursField.dirty || workHoursField.touched)"> -->
+            Between 0 and 12 ONLY
+          </mat-error>
         </mat-form-field>
       </div>
       <ng-template #opDisplay>
@@ -129,7 +143,7 @@
         <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
         <mat-form-field>
           <mat-label>Bin</mat-label>
-          <mat-select [(ngModel)]="row.bin" [disabled]="isView || operation_hide">
+          <mat-select [(ngModel)]="row.bin" [disabled]="isView || operation_hide" required>
             <mat-option *ngFor="let bin of bins" [value]="bin">{{ bin }}</mat-option>
           </mat-select>
         </mat-form-field>
@@ -149,7 +163,7 @@
         <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
         <mat-form-field>
           <mat-label>Coal Flowability</mat-label>
-          <mat-select [(ngModel)]="row.coalFlw" [disabled]="isView || operation_hide">
+          <mat-select [(ngModel)]="row.coalFlw" [disabled]="isView || operation_hide" required>
             <mat-option *ngFor="let flowability of coalFlowabilities"
                         [style.background-color]="flowability === 'Good' ? 'green' : (flowability === 'Somewhat Poor' ? 'yellow' : 'red')"
                         [style.color]="flowability === 'Somewhat Poor' ? 'black' : 'white'"
@@ -160,7 +174,7 @@
         </mat-form-field>
       </div>
       <ng-template #coalUsageDisplay>
-        {{ row.coalFlw == '[object Object]' ? '' : row.coalFlw }}
+        {{ row.coalFlw }}
       </ng-template>
       </td>
       <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> - </td>
@@ -173,12 +187,11 @@
         <mat-form-field>
           <mat-label>Comment</mat-label>
           <textarea matInput [(ngModel)]="row.comment" 
-          [ngModel]="row.comment == '[object Object]' ? '' : row.comment" 
-          [disabled]="isView || operation_hide"></textarea>
+          [disabled]="isView || operation_hide" required></textarea>
         </mat-form-field>
       </div>
       <ng-template #coalUsageDisplay>
-        {{ row.comment == '[object Object]' ? '' : row.comment }}
+        {{ row.comment }}
       </ng-template>
       </td>
       <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> - </td>
@@ -189,8 +202,8 @@
       <th mat-header-cell *matHeaderCellDef> Action </th>
       <td mat-cell *matCellDef="let row">
         <div class="button-container">
-          <button mat-button color="accent" [disabled]="isView || operation_hide" (click)="updateUsageLog(row)">Save</button>/ 
-          <button mat-button color="warn" [disabled]="isView || operation_hide" (click)="deleteUsageLog(row)">Delete</button>
+          <button mat-button color="accent" [disabled]="isView || operation_hide || !row.bin || !row.coalFlw || !row.comment " (click)="updateUsageLog(row)">Save</button>/ 
+          <button mat-button color="warn" [disabled]="isView || operation_hide || !row.bin || !row.coalFlw || !row.comment" (click)="deleteUsageLog(row)">Delete</button>
         </div>
       </td>
       <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> - </td>
@@ -401,7 +414,7 @@
 </div>
 
 <h3>Maintenance Calls</h3>
-<mat-tab-group (selectedTabChange)="onTabChange($event)">
+<mat-tab-group (selectedTabChange)="maintTabChange($event)">
   <mat-tab label="ALL"></mat-tab>
   <mat-tab label="CP2"></mat-tab>
   <mat-tab label="CP3"></mat-tab>

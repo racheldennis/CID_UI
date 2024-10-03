@@ -2,38 +2,40 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, catchError, map, of } from 'rxjs';
 import { CoalEquipNamesModel, CoalScraprLogModel, CoalShiftModel, EmplModel } from '../../models/CPCH_API.model';
+import { BaseApiUrl } from '../../base-api-url';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CoalScraprLogService {
-  _baseApiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalScraprLog/CoalScraprLogData/'
+  // apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalScraprLog/CoalScraprLogData/'
+    apiUrl = this._baseApiUrl.BaseApi + 'CoalScraprLog/CoalScraprLogData/'
 
+    constructor(private http: HttpClient, private _baseApiUrl: BaseApiUrl) {}
 
-  constructor(private http: HttpClient) {}
 
   getCoalEquip(): Observable<CoalEquipNamesModel[]> {
 
-    console.log('Making GET request to:', this._baseApiUrl + 'getcoalequip');
+    console.log('Making GET request to:', this.apiUrl + 'getcoalequip');
 
-    return this.http.get<CoalEquipNamesModel[]>(this._baseApiUrl + 'getcoalequip');
+    return this.http.get<CoalEquipNamesModel[]>(this.apiUrl + 'getcoalequip');
   }
 
   getCoalEquipName(coalEquipCd : string): Observable<string> {
     const params = new HttpParams()
     .set('COAL_EQUIP_CD', coalEquipCd);
 
-    console.log('Making GET request to:', this._baseApiUrl + 'getcoalequipname', { params });
+    console.log('Making GET request to:', this.apiUrl + 'getcoalequipname', { params });
     console.log('With parameters:', params.toString());
 
-    return this.http.get<string>(this._baseApiUrl + 'getcoalequipname', { params, responseType: 'text' as 'json' });
+    return this.http.get<string>(this.apiUrl + 'getcoalequipname', { params, responseType: 'text' as 'json' });
   }
 
   getCoalEquipNameList(): Observable<string[]> {
 
-    console.log('Making GET request to:', this._baseApiUrl + 'getcoalequip AND getting ONLY equipNames');
+    console.log('Making GET request to:', this.apiUrl + 'getcoalequip AND getting ONLY equipNames');
 
-    return this.http.get<CoalEquipNamesModel[]>(this._baseApiUrl + 'getcoalequip').pipe(
+    return this.http.get<CoalEquipNamesModel[]>(this.apiUrl + 'getcoalequip').pipe(
       map((coalEquipNames: CoalEquipNamesModel[]) => 
         coalEquipNames.map(coal => coal.COAL_EQUIP_NAME).sort() // Sort the list if needed
       )
@@ -46,10 +48,10 @@ export class CoalScraprLogService {
     const params = new HttpParams()
     .set('shift_rpt_no', shiftRptNo);
 
-  console.log('Making GET request to:', this._baseApiUrl + 'getscraprdata');
+  console.log('Making GET request to:', this.apiUrl + 'getscraprdata');
   console.log('With parameters:', params.toString());
 
-  return this.http.get<CoalScraprLogModel[]>(this._baseApiUrl + 'getscraprdata', { params });
+  return this.http.get<CoalScraprLogModel[]>(this.apiUrl + 'getscraprdata', { params });
     
   }
 
@@ -57,10 +59,10 @@ export class CoalScraprLogService {
     const params = new HttpParams()
     .set('scrapr_log_id', scraprLogId);
 
-  console.log('Making GET request to:', this._baseApiUrl + 'getonescraprdata');
+  console.log('Making GET request to:', this.apiUrl + 'getonescraprdata');
   console.log('With parameters:', params.toString());
 
-  return this.http.get<CoalScraprLogModel[]>(this._baseApiUrl + 'getonescraprdata', { params });
+  return this.http.get<CoalScraprLogModel[]>(this.apiUrl + 'getonescraprdata', { params });
     
   }
 
@@ -80,7 +82,7 @@ export class CoalScraprLogService {
       .set('chg_usr_cd', chgUsrCd);
 
     console.log('Calling addscraprlog API with params:', params.toString());
-    return this.http.post<boolean>(this._baseApiUrl + 'addscraprlog', null, { params });
+    return this.http.post<boolean>(this.apiUrl + 'addscraprlog', null, { params });
 }
 
 updateScraprLog(
@@ -101,17 +103,17 @@ updateScraprLog(
   
 
     console.log('Calling updatescraprlog API with params:', params.toString());
-  return this.http.put<boolean>(this._baseApiUrl + 'updatescraprlog', null,  { params });
+  return this.http.put<boolean>(this.apiUrl + 'updatescraprlog', null,  { params });
 }
 
     deleteScraprLog(scraprLogId: number): Observable<boolean> {
     const params = new HttpParams()
       .set('scrapr_log_id', scraprLogId);
 
-    console.log('Making DELETE request to:', this._baseApiUrl + 'deletescraprlog');
+    console.log('Making DELETE request to:', this.apiUrl + 'deletescraprlog');
     console.log('With parameters:', params.toString());
 
-    return this.http.delete<boolean>(this._baseApiUrl + 'deletescraprlog', { params }).pipe(
+    return this.http.delete<boolean>(this.apiUrl + 'deletescraprlog', { params }).pipe(
       catchError((error: HttpErrorResponse) => {
         console.error('Error during delete request:', error);
         return of(false); // return a false observable in case of error

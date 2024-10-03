@@ -18,7 +18,7 @@ export const environment = {
   //serverUrl: 'http://DOFPRDPAAPISRV2/Launch/LaunchAPI/api/'
   //serverUrl: 'http://dof-pavmfinweb/Launch/LaunchAPI/api/'
 
-  serverUrl: 'http://passtg/' 
+  serverUrl: 'http://passtg/cml2/coke_apis/CPCH_API/' 
   // serverUrl: 'http://dof-vml-pasweb/' 
 };
 

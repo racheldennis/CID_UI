@@ -22,14 +22,14 @@
   </div>
 
     <!-- Operator Dropdown (Bind entire employee object) -->
-    <mat-form-field style="width: 100%;">
+    <!-- <mat-form-field style="width: 100%;">
       <mat-label>Operator</mat-label>
       <mat-select [(ngModel)]="opEmplNo" name="operator" required>
         <mat-option *ngFor="let employee of filteredEmployees('operator')" [value]="employee">
           {{ employee.emplName }}
         </mat-option>
       </mat-select>
-    </mat-form-field>
+    </mat-form-field> -->
 
     <!-- Employee 1 Dropdown -->
     <mat-form-field style="width: 100%;">
@@ -55,5 +55,5 @@
 
 <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
   <button mat-raised-button color="primary" (click)="closeDialog()">Cancel</button>
-  <button mat-raised-button color="primary" [disabled]="!shiftCd || !crew || !opEmplNo || !empl2No || !empl3No" (click)="saveDialog()">Save</button>
+  <button mat-raised-button color="primary" [disabled]="!shiftCd || !crew || !empl2No || !empl3No" (click)="addDialog()">Save</button>
 </mat-dialog-actions>

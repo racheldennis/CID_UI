@@ -2,15 +2,17 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, catchError, of } from 'rxjs';
 import { CoalBulkMoistModel } from '../../models/CPCH_API.model';
+import { BaseApiUrl } from '../../base-api-url';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CoalBulkMoistService {
-  _baseApiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalBulkMoist/CoalBulkMoistData/'
+  // apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalBulkMoist/CoalBulkMoistData/'
+  apiUrl = this._baseApiUrl.BaseApi + 'CoalBulkMoist/CoalBulkMoistData/';
 
+    constructor(private http: HttpClient, private _baseApiUrl: BaseApiUrl) {}
 
-  constructor(private http: HttpClient) {}
 
 // Method to delete data
 deleteData(plantNo: number, inputEdt: string): Observable<boolean> {
@@ -19,10 +21,10 @@ deleteData(plantNo: number, inputEdt: string): Observable<boolean> {
   .set('COKE_PLANT_NO', plantNo)
   .set('INPUT_EDT', inputEdt);
 
-  console.log('Making DELETE request to:', this._baseApiUrl + 'delete');
+  console.log('Making DELETE request to:', this.apiUrl + 'delete');
   console.log('With parameters:', params.toString());
 
-  return this.http.delete<boolean>(this._baseApiUrl + 'delete', { params }).pipe(
+  return this.http.delete<boolean>(this.apiUrl + 'delete', { params }).pipe(
     catchError((error: HttpErrorResponse) => {
       console.error('Error during delete request:', error);
       return of(false); // return a false observable in case of error
@@ -39,9 +41,9 @@ deleteData(plantNo: number, inputEdt: string): Observable<boolean> {
       .set('START_EDT', startEdt);
 
     console.log('Calling getDataFromStart API with params:', params.toString());
-    console.log('Making GET request to:', this._baseApiUrl + 'fromstart');
+    console.log('Making GET request to:', this.apiUrl + 'fromstart');
 
-    return this.http.get<CoalBulkMoistModel[]>(this._baseApiUrl + 'fromstart', { params });
+    return this.http.get<CoalBulkMoistModel[]>(this.apiUrl + 'fromstart', { params });
   }
 
   // Method to get last ten records
@@ -50,7 +52,7 @@ deleteData(plantNo: number, inputEdt: string): Observable<boolean> {
     // .set('SHIFT_RPT_NO', shiftRptNo)
     .set('COKE_PLANT_NO', plantNo.toString())
     ;
-    return this.http.get<CoalBulkMoistModel[]>(this._baseApiUrl + 'lastten', { params });
+    return this.http.get<CoalBulkMoistModel[]>(this.apiUrl + 'lastten', { params });
   }
 
   // Method to get data within a date range
@@ -69,9 +71,9 @@ deleteData(plantNo: number, inputEdt: string): Observable<boolean> {
 
     console.log('startdate and enddate', startEdt, endEdt);
     console.log('Calling getDataFromStartToEnd API with params:', params.toString());
-    console.log('Making GET request to:', this._baseApiUrl + 'fromstarttoend');
+    console.log('Making GET request to:', this.apiUrl + 'fromstarttoend');
 
-    return this.http.get<CoalBulkMoistModel[]>(this._baseApiUrl + 'fromstarttoend', { params });
+    return this.http.get<CoalBulkMoistModel[]>(this.apiUrl + 'fromstarttoend', { params });
   }
 
   // Method to save data
@@ -99,14 +101,14 @@ deleteData(plantNo: number, inputEdt: string): Observable<boolean> {
     // }
 
     console.log('Calling saveData API with params:', params.toString());
-    return this.http.post<boolean>(this._baseApiUrl + 'save', null, { params });
+    return this.http.post<boolean>(this.apiUrl + 'save', null, { params });
 }
 
 getLast(): Observable<CoalBulkMoistModel[]> {
 
-  console.log('Making GET request to:', this._baseApiUrl + 'getlast');
+  console.log('Making GET request to:', this.apiUrl + 'getlast');
 
-  return this.http.get<CoalBulkMoistModel[]>(this._baseApiUrl + 'getlast');
+  return this.http.get<CoalBulkMoistModel[]>(this.apiUrl + 'getlast');
 }
 
 
@@ -128,7 +130,7 @@ getLast(): Observable<CoalBulkMoistModel[]> {
   //   }
 
   //   console.log('Calling updateData API with params:', params.toString());
-  //   return this.http.put<boolean>(this._baseApiUrl + 'update', null, { params });
+  //   return this.http.put<boolean>(this.apiUrl + 'update', null, { params });
   // }
 }
 

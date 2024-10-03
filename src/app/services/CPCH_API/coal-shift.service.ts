@@ -2,17 +2,19 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, Observable, catchError, map, of } from 'rxjs';
 import { CoalShiftModel, EmplModel } from '../../models/CPCH_API.model';
+import { BaseApiUrl } from '../../base-api-url';
 
 
 @Injectable({
   providedIn: 'root'
 })
 export class CoalShiftService {
-  _baseApiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalShift/CoalShiftData/'
+  // apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalShift/CoalShiftData/'
+    apiUrl = this._baseApiUrl.BaseApi + 'CoalShift/CoalShiftData/'
 
   private selectedShiftRptNoSubject: BehaviorSubject<number | null> = new BehaviorSubject<number | null>(null);
 
-  constructor(private http: HttpClient) {}
+    constructor(private http: HttpClient, private _baseApiUrl: BaseApiUrl) {}
 
   setSelectedShiftRptNo(shiftRptNo: number) {
     console.log("SHIFT_RPT_NO selected: ", shiftRptNo);
@@ -28,10 +30,10 @@ export class CoalShiftService {
     const params = new HttpParams()
       .set('SHIFT_RPT_NO', shiftRptNo);
 
-    console.log('Making DELETE request to:', this._baseApiUrl + 'delete');
+    console.log('Making DELETE request to:', this.apiUrl + 'delete');
     console.log('With parameters:', params.toString());
 
-    return this.http.delete<boolean>(this._baseApiUrl + 'delete', { params }).pipe(
+    return this.http.delete<boolean>(this.apiUrl + 'delete', { params }).pipe(
       catchError((error: HttpErrorResponse) => {
         console.error('Error during delete request:', error);
         return of(false); // return a false observable in case of error
@@ -44,10 +46,10 @@ export class CoalShiftService {
     // .set('rowsToReturn', rowsToReturn);
     .set('rowsToReturn', 1400);
 
-  console.log('Making GET request to:', this._baseApiUrl + 'GetXCoalShiftHeaders');
+  console.log('Making GET request to:', this.apiUrl + 'GetXCoalShiftHeaders');
   console.log('With parameters:', params.toString());
 
-  return this.http.get<CoalShiftModel[]>(this._baseApiUrl + 'GetXCoalShiftHeaders', { params });
+  return this.http.get<CoalShiftModel[]>(this.apiUrl + 'GetXCoalShiftHeaders', { params });
     
   }
 
@@ -55,26 +57,26 @@ export class CoalShiftService {
     const params = new HttpParams()
     .set('SHIFT_RPT_NO', shiftRptNo);
 
-  console.log('Making GET request to:', this._baseApiUrl + 'GetCoalShiftData');
+  console.log('Making GET request to:', this.apiUrl + 'GetCoalShiftData');
   console.log('With parameters:', params.toString());
 
-  return this.http.get<CoalShiftModel>(this._baseApiUrl + 'GetCoalShiftData', { params });
+  return this.http.get<CoalShiftModel>(this.apiUrl + 'GetCoalShiftData', { params });
     
   }
 
   // Method to get data from a specific start date
   getEmployees(): Observable<EmplModel[]> {
 
-    console.log('Making GET request to:', this._baseApiUrl + 'GetEmployees');
+    console.log('Making GET request to:', this.apiUrl + 'GetEmployees');
 
-    return this.http.get<EmplModel[]>(this._baseApiUrl + 'GetEmployees');
+    return this.http.get<EmplModel[]>(this.apiUrl + 'GetEmployees');
   }
 
   getEmployeeNames(): Observable<string[]> {
 
-    console.log('Making GET request to:', this._baseApiUrl + 'GetEmployees AND getting ONLY EMPL_NAMES');
+    console.log('Making GET request to:', this.apiUrl + 'GetEmployees AND getting ONLY EMPL_NAMES');
 
-    return this.http.get<EmplModel[]>(this._baseApiUrl + 'GetEmployees').pipe(
+    return this.http.get<EmplModel[]>(this.apiUrl + 'GetEmployees').pipe(
       map((employeeData: EmplModel[]) => 
       employeeData.map(employee => employee.NOVL_IDENT_NAME).sort() // Sort the list if needed
       )
@@ -85,21 +87,32 @@ export class CoalShiftService {
     const params = new HttpParams()
     .set('EMPL_NO', emplNo);
 
-    console.log('Making GET request to:', this._baseApiUrl + 'GetEmployeeData');
+    console.log('Making GET request to:', this.apiUrl + 'GetEmployeeData');
     console.log('With parameters:', params.toString());
 
 
-    return this.http.get<EmplModel>(this._baseApiUrl + 'GetEmployeeData', { params });
+    return this.http.get<EmplModel>(this.apiUrl + 'GetEmployeeData', { params });
+  }
+
+  getEmployeeDataByUsername(username: string): Observable<EmplModel> {
+    const params = new HttpParams()
+    .set('UserName', username);
+
+    console.log('Making GET request to:', this.apiUrl + 'GetEmployeeDataByUsername');
+    console.log('With parameters:', params.toString());
+
+
+    return this.http.get<EmplModel>(this.apiUrl + 'GetEmployeeDataByUsername', { params });
   }
 
   getTodayCoalShiftData(rptDate: string): Observable<CoalShiftModel[]>{
     const params = new HttpParams()
     .set('RPT_DATE_EDT', rptDate);
 
-  console.log('Making GET request to:', this._baseApiUrl + 'getTodayCoalShiftData');
+  console.log('Making GET request to:', this.apiUrl + 'getTodayCoalShiftData');
   console.log('With parameters:', params.toString());
 
-  return this.http.get<CoalShiftModel[]>(this._baseApiUrl + 'getTodayCoalShiftData', { params });
+  return this.http.get<CoalShiftModel[]>(this.apiUrl + 'getTodayCoalShiftData', { params });
   }
 
   // Method to save data
@@ -114,7 +127,7 @@ export class CoalShiftService {
 
     console.log(rptDate);
     console.log('Calling saveData API with params:', params.toString());
-    return this.http.post<number>(this._baseApiUrl + 'save', null, { params });
+    return this.http.post<number>(this.apiUrl + 'save', null, { params });
 }
 
   updateComments(shiftRptNo: number, healthSafetyComnt: string, shiftComnt: string): Observable<boolean> {
@@ -122,7 +135,7 @@ export class CoalShiftService {
       .set('SHIFT_RPT_NO', shiftRptNo.toString())
       .set('HEALTH_SAFETY_COMNT', healthSafetyComnt)
       .set('SHIFT_COMNT', shiftComnt);
-    return this.http.put<boolean>(this._baseApiUrl + 'updatecomments', null, { params });
+    return this.http.put<boolean>(this.apiUrl + 'updatecomments', null, { params });
   }
 
   updateHammerMill(shiftRptNo: number, hamMillChuteCleanFlg: string, hamMillChuteCleanCmts: string, pantLegChuteCleanFlg: string,
@@ -135,7 +148,7 @@ export class CoalShiftService {
       .set('PANT_LEG_CHUTE_CLEAN_COMNTS', pantLegChuteCleanCmts)
       .set('BUILD_UP_COND_CD', buildUpCondCd)
       .set('HAMMER_MILL_COMNTS', hamMillCmts);
-    return this.http.put<boolean>(this._baseApiUrl + 'updatehammerMill', null, { params });
+    return this.http.put<boolean>(this.apiUrl + 'updatehammerMill', null, { params });
   }
 
   updateVacTruck(shiftRptNo: number, vacTruckFlg: string, areasCmnts: string, buildUpCondCmnts: string): Observable<boolean> {
@@ -144,7 +157,7 @@ export class CoalShiftService {
       .set('VAC_TRUCK_FLG', vacTruckFlg)
       .set('AREAS_COMNTS', areasCmnts)
       .set('BUILD_UP_COND_COMNTS', buildUpCondCmnts);
-    return this.http.put<boolean>(this._baseApiUrl + 'updatevacTruck', null, { params });
+    return this.http.put<boolean>(this.apiUrl + 'updatevacTruck', null, { params });
   }
 
   updateRubberSide(shiftRptNo: number, rubberSideAdjFlg: string, rubberSideAdjCmnt: string): Observable<boolean> {
@@ -152,7 +165,7 @@ export class CoalShiftService {
       .set('SHIFT_RPT_NO', shiftRptNo.toString())
       .set('RUBBER_SIDE_ADJ_FLG', rubberSideAdjFlg)
       .set('RUBBER_SIDE_ADJ_COMNT', rubberSideAdjCmnt);
-    return this.http.put<boolean>(this._baseApiUrl + 'updaterubberside', null, { params });
+    return this.http.put<boolean>(this.apiUrl + 'updaterubberside', null, { params });
   }
 
   updateEmployees(shiftRptNo: number, opEmplNo: string, empl2No: string, empl3No: string, empl1NoHrs: string, empl2NoHrs: string, empl3NoHrs: string, empl1PosFlg: string, empl2PosFlg: string, empl3PosFlg: string): Observable<boolean> {
@@ -168,6 +181,6 @@ export class CoalShiftService {
     .set('empl_2_pos_flg', empl2PosFlg)
     .set('empl_3_pos_flg', empl3PosFlg)
       ;
-    return this.http.put<boolean>(this._baseApiUrl + 'updateemployees', null, { params });
+    return this.http.put<boolean>(this.apiUrl + 'updateemployees', null, { params });
   }
 }
