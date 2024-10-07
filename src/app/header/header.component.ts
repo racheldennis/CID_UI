@@ -15,6 +15,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { MatInputModule } from '@angular/material/input';
 import { TabService } from '../services/tab.service';
 import { AuthService } from '../services/CPCH_API/auth.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 
 
@@ -50,8 +51,9 @@ export class HeaderComponent implements OnInit {
     private dialog: MatDialog,
     iconRegistry: MatIconRegistry,
     sanitizer: DomSanitizer,
-    private saveChanges: SaveChangesService,
-    private tabService: TabService
+    private saveChangesService: SaveChangesService,
+    private tabService: TabService,
+    private snackBar: MatSnackBar
 
   ) {
     // Initialize navigation links for the header tabs
@@ -65,7 +67,20 @@ export class HeaderComponent implements OnInit {
     //   { label: 'Blend Change', link: '/blend-change' },
     // ];
 
-     // Initialize the Main Navigation Links
+
+
+    // this.navLinks = [
+    //   { label: 'Shifts', link: '/shifts' },
+    //   { label: 'Main', link: '/main', disabled: !this.highlightedAction },
+    //   { label: 'Scraper Log', link: '/scraper-log', disabled: !this.highlightedAction },
+    //   { label: 'Coke Plant 2', link: '/coke-plant-2', disabled: !this.highlightedAction },
+    //   { label: 'Coke Plant 3', link: '/coke-plant-3', disabled: !this.highlightedAction },
+    //   { label: 'Coal KPI\'s', link: '/coal-kpis' },
+    //   { label: 'Blend Change', link: '/blend-change' },
+    // ];
+
+
+    //  Initialize the Main Navigation Links and sub tab links
      this.mainNavLinks = [
       { label: 'Shifts', link: '/shifts' },
       { label: 'Coal KPI\'s', link: '/coal-kpis' },
@@ -136,6 +151,7 @@ export class HeaderComponent implements OnInit {
 
 // if shift Log is selected then the following tabs is accessible to the user
   updateNavLinksBasedOnAction() {
+    // this.navLinks = this.navLinks.map(tab => {
     this.mainNavLinks = this.mainNavLinks.map(tab => {
       if (['/main', '/scraper-log', '/coke-plant-2', '/coke-plant-3'].includes(tab.link)) {
         tab.disabled = !this.highlightedAction;
@@ -149,6 +165,7 @@ export class HeaderComponent implements OnInit {
     // Simulating the highlightedAction check
     if (this.highlightedAction === null) {
       // Disable specific tabs
+      // this.navLinks = this.navLinks.map(tab => {
       this.mainNavLinks = this.mainNavLinks.map(tab => {
         if (['/main', '/scraper-log', '/coke-plant-2', '/coke-plant-3'].includes(tab.link)) {
           tab.disabled = true;
@@ -159,41 +176,82 @@ export class HeaderComponent implements OnInit {
   }
 
 
-  // Check if the 'Shifts' tab is active and if highlightedAction is true
+  // Check if the 'Shifts' tab is active and if highlightedAction is true for subtask bars
   isShiftTabActive(): boolean {
-    console.log('Checking if Shift Tab is active');
-    console.log('Current Route:', this.router.url);
-    console.log('highlightedAction:', this.highlightedAction);
-  
     // Only return true if the current tab is 'Shifts' and highlightedAction is true
     const isShiftRoute = this.router.url === '/shifts' || this.subNavLinks.some(sub => this.router.url.startsWith(sub.link));
     return isShiftRoute && this.highlightedAction;
   }
+  
+
+  
 
   onTabChange(newTab: string): void {
-      this.saveChanges.getUnsavedChanges().subscribe(hasUnsavedChanges => {
-        if (hasUnsavedChanges) {  // If there are unsaved changes
-          const confirmed = confirm('You have unsaved changes. Do you want to save them before switching tabs?');
-          if (confirmed) {
-            // Save changes and switch tabs if user confirms
-            this.saveChanges.saveChanges().subscribe(() => {
-              this.currentTab = newTab;
-              this.router.navigate([newTab]);
-            });
-          } 
-          
+    this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
+      if (unsavedChanges) {  // If there are unsaved changes
+        const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and switch tabs.`);
+        
+        if (confirmed) {
+          // User clicked "OK" to save changes
+          this.router.navigate([this.currentTab]);
         } else {
-          // No unsaved changes, proceed to switch tabs
+          // User clicked "Cancel" to disregard changes and switch tabs
           this.currentTab = newTab;
           this.router.navigate([newTab]);
+          this.saveChangesService.setUnsavedChanges(false);
         }
-      });
-    
+  
+      } else {
+        // No unsaved changes, proceed to switch tabs
+        this.currentTab = newTab;
+        this.router.navigate([newTab]);
+        this.saveChangesService.setUnsavedChanges(false);
+      }
+    });
   }
+
+  // onTabChange(newTab: string): void {
+  //   this.saveChanges.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
+  //     if (unsavedChanges) {
+  //       const snackBarRef = this.snackBar.open(
+  //         `You have unsaved changes: "${unsavedData}". Please ensure you save your changes, or they will be discarded.`,
+  //         'Disregard',
+  //         {
+  //           duration: 5000,
+  //           horizontalPosition: 'center',
+  //           verticalPosition: 'bottom',
+  //         }
+  //       );
+
+  //       this.currentTab = this.router.url;  
+  //       // snackBarRef.onAction().subscribe(() => {
+  //       //   // User clicked "Disregard"
+  //       //   this.currentTab = newTab;
+  //       //   this.router.navigate([newTab]);
+  //       // });
+  
+  //       // // Prevent switching tabs if "Disregard" is not clicked
+  //       // snackBarRef.afterDismissed().subscribe(() => {
+  //       //   if (this.currentTab !== newTab) {
+  //       //     // User didn't click "Disregard", so stay on the current tab
+  //       //     this.currentTab = this.router.url;
+  //       //   }
+  //       // });
+  //     } 
+  //     // else {
+  //     //   // No unsaved changes, proceed to switch tabs
+  //     //   this.currentTab = newTab;
+  //     //   this.router.navigate([newTab]);
+  //     // }
+  //   });
+  // }
+  
+
 
   // Update the currently active tab based on the router URL
   updateActiveLink() {
     this.activeLink = this.mainNavLinks.find(link => this.router.url.startsWith(link.link));
+    // this.activeLink = this.navLinks.find(link => this.router.url.startsWith(link.link));
   }
 
   // Check if a specific route is selected

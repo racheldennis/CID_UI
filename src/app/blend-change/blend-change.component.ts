@@ -10,6 +10,8 @@ import { StateService } from '../services/state.service';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DatePipe } from '@angular/common';
 import { AuthService } from '../services/CPCH_API/auth.service';
+import { SaveChangesService } from '../services/save-changes.service';
+import { NgModel } from '@angular/forms';
 
 export interface BlendChange {
   deliveredOn: string;
@@ -140,7 +142,9 @@ export class BlendChangeComponent implements OnInit {
     private coalShiftService: CoalShiftService,
     private coalBlendsService: CoalBlendsService,
     private dialog: MatDialog,
-    private snackBar: MatSnackBar) {}
+    private snackBar: MatSnackBar,
+    private saveChangesService: SaveChangesService
+    ) {}
 
 ngOnInit(): void {
     this.subscription = this.authService.operationHide$.subscribe({
@@ -170,6 +174,12 @@ ngOnInit(): void {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
+  }
+
+  onInputChange(unsavedData: string): void {
+    
+    this.saveChangesService.setUnsavedChanges(true, unsavedData);
+    console.log('Unsavedchanges true' + unsavedData);
   }
 
   formatDate(date: string): string {
@@ -268,6 +278,9 @@ ngOnInit(): void {
         this.employeeNames = data.map(employee => ({
           emplNo: employee.EMPL_NO,
           emplName: employee.NOVL_IDENT_NAME
+    //       emplName: employee.NOVL_IDENT_NAME !== " " 
+    // ? employee.NOVL_IDENT_NAME 
+    // : employee.LOGIN_IDENT_NAME.toUpperCase()
         }));
         console.log('Employee Names:', this.employeeNames);
       },
@@ -482,7 +495,7 @@ ngOnInit(): void {
     };
   }
 
-  onDateChange(event: any, changeValue: any) {
+  onDateChange(event: any, changeValue: any, unsavedData?: string) {
     console.log(event.value);
     const date = new Date(event.value).toLocaleString('en-CA', {
       year: 'numeric',
@@ -495,10 +508,46 @@ ngOnInit(): void {
     }).replace(/,/, ' ').replace(/:/g, ':').replace(/\//g, '-');
     console.log('formattedLoadTime: ', date);
     changeValue = date;
+
+    if (unsavedData != undefined){
+      this.saveChangesService.setUnsavedChanges(true, unsavedData);
+      console.log('Unsavedchanges true' + unsavedData);
+    }
+  }
+
+  onCoalPctChange(coalPct: NgModel, element: any, unsavedData?: string): void {
+    // Update the value and validity whenever the input changes
+    coalPct.control.updateValueAndValidity();
+    
+    console.log(`${unsavedData} changed: `, element.newBlend.coalAPct);
+    // Additional logic can go here if needed
+
+    if (unsavedData != undefined){
+      this.saveChangesService.setUnsavedChanges(true, unsavedData);
+      console.log('Unsavedchanges true' + unsavedData);
+    }
   }
 
   openAddLogDialog(dialogTemplate: TemplateRef<any>): void {
-    this.dialog.open(dialogTemplate);
+    this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
+      if (unsavedChanges) {  // If there are unsaved changes
+        const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Add New Blend.`);
+        
+        if (!confirmed) {
+          // User clicked "OK" to save changes
+          this.getBlendChanges();
+          this.dialog.open(dialogTemplate);
+          this.saveChangesService.setUnsavedChanges(false);
+  
+        } 
+  
+      } else {
+        this.dialog.open(dialogTemplate);
+        this.saveChangesService.setUnsavedChanges(false);
+  
+  
+      }
+    });
   }
 
 

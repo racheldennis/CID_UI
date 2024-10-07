@@ -61,20 +61,39 @@
     </nav>
   </mat-toolbar> -->
 
-    <!-- Main Tab Navigation Bar -->
-    <mat-toolbar>
-      <nav mat-tab-nav-bar>
-        <ng-container *ngFor="let link of mainNavLinks" class="sub-nav">
+  <!-- Main Tab Navigation Bar (without Sub Nav Bar) -->
+  <!-- <mat-toolbar>
+    <nav mat-tab-nav-bar>
+      <ng-container *ngFor="let link of navLinks; let i = index">
+        <ng-container *ngIf="!link.disabled; else disabledTab">
           <a mat-tab-link [routerLink]="link.link" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive">
             <span [class.active-tab]="isActiveMainTab(link.link)">{{ link.label }}</span>
           </a>
         </ng-container>
+          <ng-template #disabledTab>
+            <a mat-tab-link [matTooltip]="'Disabled' + ' (Shift Log not selected)'" class="disabled-tab">
+              <span>{{ link.label }}</span>
+            </a>
+          </ng-template>
+        </ng-container>
       </nav>
-    </mat-toolbar>
+    </mat-toolbar> -->
+
+
+    <!-- Main Tab Navigation Bar (with Sub Nav Bar) -->
+    <!-- <mat-toolbar>
+      <nav mat-tab-nav-bar>
+        <ng-container *ngFor="let link of mainNavLinks" class="sub-nav">
+          <a mat-tab-link [routerLink]="link.link" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive || (isShiftTabActive() && highlightedAction)">
+            <span [class.active-tab]="isActiveMainTab(link.link)">{{ link.label }}</span>
+          </a>
+        </ng-container>
+      </nav>
+    </mat-toolbar> -->
   
     <!-- Sub Tab Navigation Bar (for Main, Scraper Log, Coke Plant 2, Coke Plant 3) -->
     <!-- Show this only when 'Shifts' tab is selected and highlightedAction is true -->
-    <ng-container *ngIf="isShiftTabActive() && highlightedAction" class="sub-nav">
+    <!-- <ng-container *ngIf="isShiftTabActive() && highlightedAction" class="sub-nav">
       <mat-toolbar>
         <nav mat-tab-nav-bar>
           <ng-container *ngFor="let subLink of subNavLinks">
@@ -84,8 +103,32 @@
           </ng-container>
         </nav>
       </mat-toolbar>
+    </ng-container> -->
+
+    <mat-toolbar>
+      <nav mat-tab-nav-bar>
+        <ng-container *ngFor="let link of mainNavLinks" class="sub-nav">
+          <a mat-tab-link [routerLink]="link.link" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive || (isShiftTabActive() && highlightedAction)" (click)="onTabChange(link.link)">
+            <span [class.active-tab]="link.link === '/shifts' && (rla.isActive || (isShiftTabActive() && highlightedAction))">{{ link.label }}</span>
+          </a>
+        </ng-container>
+      </nav>
+    </mat-toolbar>
+    
+    <ng-container *ngIf="isShiftTabActive() && highlightedAction" class="sub-nav">
+      <mat-toolbar>
+        <nav mat-tab-nav-bar>
+          <ng-container *ngFor="let subLink of subNavLinks">
+            <a mat-tab-link [routerLink]="subLink.link" routerLinkActive #rlaSub="routerLinkActive" [active]="rlaSub.isActive" (click)="onTabChange(subLink.link)">
+              <span [class.active-tab]="isActiveMainTab(subLink.link)">{{ subLink.label }}</span>
+            </a>
+          </ng-container>
+        </nav>
+      </mat-toolbar>
     </ng-container>
-  
+
+
+<!-----------------------------------------------------------------------------------------------------------------------------------------> 
 
   <!-- <mat-toolbar>
     <div class="toolbar-links">

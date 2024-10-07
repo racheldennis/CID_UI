@@ -75,10 +75,12 @@ export class CoalShiftService {
   getEmployeeNames(): Observable<string[]> {
 
     console.log('Making GET request to:', this.apiUrl + 'GetEmployees AND getting ONLY EMPL_NAMES');
-
+  
     return this.http.get<EmplModel[]>(this.apiUrl + 'GetEmployees').pipe(
       map((employeeData: EmplModel[]) => 
       employeeData.map(employee => employee.NOVL_IDENT_NAME).sort() // Sort the list if needed
+
+      // employeeData.map(employee => employee.NOVL_IDENT_NAME === '' || !employee.NOVL_IDENT_NAME ? employee.LOGIN_IDENT_NAME.toUpperCase() : employee.NOVL_IDENT_NAME).sort() // Sort the list if needed
       )
     );
   }

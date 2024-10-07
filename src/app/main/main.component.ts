@@ -176,7 +176,7 @@ export class MainComponent implements OnInit {
   ngAfterViewInit() {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort; // Connect MatSort to the dataSource
-    this.checkIfButtonsDisabled();
+    // this.checkIfButtonsDisabled();
 
   
     // // Set default sorting to reportDate
@@ -216,6 +216,8 @@ export class MainComponent implements OnInit {
 
   checkIfButtonsDisabled() {
     let disabledButtons: string[] = [];
+    let disabledUsageIndexes: number[] = []; // Array to store all row indexes
+
 
 
     if (!this.isView){
@@ -247,22 +249,28 @@ export class MainComponent implements OnInit {
     // }
 
     // Check 'Save' buttons in 'Action' column of 'Coal Usage' table
-    console.log(this.coalUsage);
-    this.coalUsage.forEach(row => {
+    console.log('checkIfButtonsDisabled', this.coalUsage);
+    this.coalUsage.forEach((row, index) => {
       console.log('Row:', row); // Log the entire row to see its structure
       const isDisabled = !row.bin || !row.coalFlw || !row.comment;
+      
       
       console.log('isDisabled:', isDisabled, 'bin:', row.bin, 'coalFlw:', row.coalFlw, 'comment:', row.comment);
       
       if (isDisabled) {
         if (row.coal && row.coal.coalName) {
-          disabledButtons.push(`Save Coal Usage for ${row.coal.coalName}`);
-        } else {
-          console.error('row.coal or row.coal.coalName is missing for row:', row);
+          disabledUsageIndexes.push(index + 1);
         }
+        
       }
     });
     
+    // disabledButtons.push(`Save Coal Usage for rows ${disabledUsageIndexes}`);
+
+    // If there are disabled indexes, format the message
+    if (disabledUsageIndexes.length > 0) {
+      disabledButtons.push(`Save Coal Usage ${disabledUsageIndexes.join(', ')}`);
+    }
 
     // If any buttons are disabled, show the snackbar with the list
     if (disabledButtons.length > 0) {
@@ -271,6 +279,8 @@ export class MainComponent implements OnInit {
         'Close',
         {
           duration: 5000,
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
         }
       );
     }
@@ -301,9 +311,10 @@ export class MainComponent implements OnInit {
     });
   }
   
-  onInputChange(): void {
+  onInputChange(unsavedData: string): void {
     
-    this.saveChangesService.setUnsavedChanges(true);
+    this.saveChangesService.setUnsavedChanges(true, unsavedData);
+    console.log('Unsavedchanges true' + unsavedData);
   }
   
   operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'workHours', 'operator', 'deliveredOn'];
@@ -341,6 +352,7 @@ export class MainComponent implements OnInit {
     this.totalBlend2cp = this.coalUsage.reduce((acc, row) => acc + row.blend2cp.blendPct, 0);
     this.totalBlend3cp = this.coalUsage.reduce((acc, row) => acc + row.blend3cp.blendPct, 0);
     this.totalScraperLoads = this.coalUsage.reduce((acc, row) => acc + row.scraperLoads, 0);
+    this.checkIfButtonsDisabled();
   }
 
   updateUsageLog(element: CoalUsage) {
@@ -365,6 +377,8 @@ export class MainComponent implements OnInit {
           if (response) {
             this.snackBar.open('Log updated successfully!', 'Close', { duration: 3000 });
             this.getCoalUsage();
+            this.saveChangesService.setUnsavedChanges(false);
+            console.log('Unsavedchanges false')
           } else {
             console.error('Failed to save data');
             this.snackBar.open('Failed to update log!', 'Close', { duration: 3000 });
@@ -495,7 +509,7 @@ console.log('Deleting log:', element);  }
     // this.dataSource.data = [newTreatment, ...this.dataSource.data];
     this.treatLogs = [newTreatment, ...this.treatLogs];
 
-    this.onInputChange();
+    // this.onInputChange();
 
     
   }
@@ -633,6 +647,8 @@ console.log('Deleting log:', element);  }
                 this.snackBar.open('Failed to save operations. Please try again.', 'Close', { duration: 3000 });
               }
               this.saveChangesService.setUnsavedChanges(false);
+              console.log('Unsavedchanges false')
+
             },
             (error) => {
               // Handle error response
@@ -729,6 +745,8 @@ console.log('Deleting log:', element);  }
                 this.snackBar.open('Comments saved successfully!', 'Close', {
                   duration: 3000, // duration in milliseconds
                 });
+                this.saveChangesService.setUnsavedChanges(false);
+                console.log('Unsavedchanges false')
               } else {
                 // Handle failure scenario
                 console.error('Failed to update comments');
@@ -771,6 +789,8 @@ console.log('Deleting log:', element);  }
               this.snackBar.open('Comments saved successfully!', 'Close', {
                 duration: 3000, // duration in milliseconds
               });
+              this.saveChangesService.setUnsavedChanges(false);
+              console.log('Unsavedchanges false')
             } else {
               // Handle failure scenario
               console.error('Failed to update comments');
@@ -809,6 +829,8 @@ console.log('Deleting log:', element);  }
               this.snackBar.open('Comments saved successfully!', 'Close', {
                 duration: 3000, // duration in milliseconds
               });
+              this.saveChangesService.setUnsavedChanges(false);
+              console.log('Unsavedchanges false')
             } else {
               // Handle failure scenario
               console.error('Failed to update comments');
@@ -847,6 +869,8 @@ console.log('Deleting log:', element);  }
               this.snackBar.open('Comments saved successfully!', 'Close', {
                 duration: 3000, // duration in milliseconds
               });
+              this.saveChangesService.setUnsavedChanges(false);
+              console.log('Unsavedchanges false')
             } else {
               // Handle failure scenario
               console.error('Failed to update comments');
@@ -968,7 +992,7 @@ getCoalUsage(): void {
             blend2cp: {blendId: +item.CP2_BLEND_ID, blendPct: +item.CP2_BLEND_PCT},
             blend3cp: {blendId: +item.CP3_BLEND_ID, blendPct: +item.CP3_BLEND_PCT},
             scraperLoads: +item.SCRPR_LOAD_CNT,
-            bin: typeof item.BIN_ID === 'string' ? +item.BIN_ID : undefined,
+            bin: typeof item.BIN_ID === 'number' ? item.BIN_ID : undefined,
             coalFlw: typeof item.COAL_FLW_DESC === 'string' ? item.COAL_FLW_DESC : '',
             comment: typeof item.COMNT === 'string' ? item.COMNT : ''
           }));

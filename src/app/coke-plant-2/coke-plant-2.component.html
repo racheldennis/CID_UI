@@ -30,7 +30,7 @@
           type="time"
           name="from"
           [value]="element.from | date: 'HH:mm'"
-          (change)="onTimeChange($event, element)"
+          (change)="onTimeChange($event, element, i + 1 + ': From')"
           [disabled]="isView || operation_hide"
           required
           />
@@ -57,7 +57,7 @@
               type="time"
               name="to"
               [value]="element.to | date: 'HH:mm'"
-              (change)="onTimeChange($event, element)"
+              (change)="onTimeChange($event, element, i + 1 + ': To')"
               [disabled]="isView || operation_hide"
               required
             />
@@ -96,7 +96,7 @@
           <mat-form-field>
         <!-- <mat-form-field *ngIf="i < combinedDataSource.length - 3"> -->
           <mat-label>Comment</mat-label>
-          <textarea matInput [(ngModel)]="element.comment" [disabled]="isView || operation_hide" placeholder="Enter comment" required></textarea>
+          <textarea matInput [(ngModel)]="element.comment" (input)="onInputChange(i + 1 + ': Comment')" [disabled]="isView || operation_hide" placeholder="Enter comment" required></textarea>
         </mat-form-field>
       </ng-container>
 

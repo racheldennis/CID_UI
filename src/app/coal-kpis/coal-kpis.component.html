@@ -40,8 +40,8 @@
     display: grid;
     flex-direction: column; 
     justify-content: stretch; width: 100%;">
-          <mat-label>Select Coke Plant</mat-label>
-          <mat-select [(ngModel)]="selectedPlant" [disabled]="operation_hide" required>
+          <mat-label>Coke Plant</mat-label>
+          <mat-select [(ngModel)]="selectedPlant" (selectionChange)="onInputChange('Coke Plant')" [disabled]="operation_hide" required>
             <mat-option *ngFor="let plant of plants" [value]="plant">{{plant}}</mat-option>
           </mat-select>
           <!-- <mat-error *ngIf="!selectedPlant">
@@ -63,7 +63,7 @@
       <div>
         <mat-form-field appearance="fill">
           <mat-label>Oil Used</mat-label>
-          <input matInput type="number" [(ngModel)]="oilUsed" placeholder="0" 
+          <input matInput type="number" [(ngModel)]="oilUsed" placeholder="0" (input)="onInputChange('Oil Used')"
                  [disabled]="operation_hide" pattern="^[0-9]+$" #oilUsedInput="ngModel" required>
           <mat-error>
           <ng-container *ngIf="oilUsedInput.invalid && oilUsed">
@@ -79,7 +79,7 @@
       <div>
         <mat-form-field appearance="fill">
           <mat-label>Water On</mat-label>
-          <mat-select [(ngModel)]="waterOn" placeholder="Select" [disabled]="operation_hide" required>
+          <mat-select [(ngModel)]="waterOn" placeholder="Select" (selectionChange)="onInputChange('Water On')" [disabled]="operation_hide" required>
             <mat-option value="Off">Off</mat-option>
             <mat-option value="On">On</mat-option>
           </mat-select>
@@ -92,7 +92,7 @@
       <div>
         <mat-form-field appearance="fill">
           <mat-label>Bulk Density (lbs/ft³)</mat-label>
-          <input matInput type="number" [(ngModel)]="bulkDensity" placeholder="0.0" 
+          <input matInput type="number" [(ngModel)]="bulkDensity" placeholder="0.0" (input)="onInputChange('Bulk Density')"
                  [disabled]="operation_hide" min="0" max="10" step="0.1" 
                  pattern="^([0-9]|10)(\.\d{1})?$" #bulkDensityInput="ngModel" required>
           <mat-error>
@@ -109,7 +109,7 @@
       <div>
         <mat-form-field appearance="fill">
           <mat-label>Moisture (%)</mat-label>
-          <input matInput type="number" [(ngModel)]="moisture" placeholder="0.0" 
+          <input matInput type="number" [(ngModel)]="moisture" placeholder="0.0" (input)="onInputChange('Moisture')"
                  [disabled]="operation_hide" min="0" max="10" step="0.1" 
                  pattern="^([0-9]|10)(\.\d{1})?$" #moistureInput="ngModel" required>
                  <mat-error>
@@ -125,7 +125,7 @@
       <div style="width: 36%" >
         <mat-form-field appearance="fill" style="width: 100%">
           <mat-label>Comment</mat-label>
-          <textarea matInput [(ngModel)]="comments" placeholder="Enter comment" [disabled]="operation_hide"></textarea>
+          <textarea matInput [(ngModel)]="comments" placeholder="Enter comment" (input)="onInputChange('Comment')" [disabled]="operation_hide"></textarea>
         </mat-form-field>
       </div>
       <div style="text-align: right;">
@@ -143,8 +143,8 @@
       flex-direction: column; 
       justify-content: stretch;"
       [ngClass]="{'error-field': dateError}">
-        <mat-label>Start</mat-label>
-        <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate" (ngModelChange)="validateDates()" [disabled]="operation_hide" readonly required>
+        <mat-label>Start Date</mat-label>
+        <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate" (ngModelChange)="validateDates('Start Date')" [disabled]="operation_hide" readonly required>
         <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
         <mat-datepicker #startPicker></mat-datepicker>
         <!-- <mat-error *ngIf="!startDate">
@@ -156,8 +156,8 @@
       flex-direction: column; 
       justify-content: stretch;"
       [ngClass]="{'error-field': dateError}">
-        <mat-label>End</mat-label>
-        <input matInput [matDatepicker]="endPicker" [(ngModel)]="endDate" (ngModelChange)="validateDates()" [disabled]="operation_hide" readonly>
+        <mat-label>End Date</mat-label>
+        <input matInput [matDatepicker]="endPicker" [(ngModel)]="endDate" (ngModelChange)="validateDates('End Date')" [disabled]="operation_hide" readonly>
         <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
         <mat-datepicker #endPicker></mat-datepicker>
       </mat-form-field>
@@ -167,7 +167,7 @@
       justify-content: stretch;"
       [ngClass]="{'error-field': dateError}">
         <mat-label>Plant #</mat-label>
-        <mat-select [(ngModel)]="selectedFilterPlant" [disabled]="operation_hide" >
+        <mat-select [(ngModel)]="selectedFilterPlant" (selectionChange)="onInputChange('Plant #')" [disabled]="operation_hide" >
           <mat-option value="ALL">ALL</mat-option>
           <mat-option *ngFor="let plant of plants" [value]="plant">{{plant}}</mat-option>
         </mat-select>

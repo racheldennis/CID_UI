@@ -8,6 +8,7 @@ import moment from 'moment';
 import { Subscription } from 'rxjs';
 import { MatSort } from '@angular/material/sort';
 import { AuthService } from '../services/CPCH_API/auth.service';
+import { SaveChangesService } from '../services/save-changes.service';
 
 interface HistoricalData {
   date: string;
@@ -60,7 +61,8 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   constructor(
     private coalBulkMoistService: CoalBulkMoistService,
     private snackBar: MatSnackBar,
-    private authService: AuthService
+    private authService: AuthService,
+    private saveChangesService: SaveChangesService
   ) {}
 
   ngOnInit(): void {
@@ -88,10 +90,22 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     this.dataSource.sort = this.sort;
   }
 
-  validateDates() {
+  onInputChange(unsavedData: string): void {
+    
+    this.saveChangesService.setUnsavedChanges(true, unsavedData);
+    console.log('Unsavedchanges true' + unsavedData);
+  }
+
+  validateDates(unsavedData?: string) {
     if (this.startDate && this.endDate) {
       this.dateError = this.startDate > this.endDate;
     }
+    
+    if (unsavedData != undefined){
+      this.saveChangesService.setUnsavedChanges(true, unsavedData);
+      console.log('Unsavedchanges true' + unsavedData);
+    }
+
   }
 
   formatDate(date: string): string {
@@ -281,7 +295,25 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
 
   redirectToCPCoalHandling() {
-    window.open('http://passtg/CML2/CPCoalHandling/?CPNo=2/3', '_blank');
+    this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
+      if (unsavedChanges) {  // If there are unsaved changes
+        const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Display KPI's.`);
+        
+        if (!confirmed) {
+          // User clicked "OK" to save changes
+          this.ngOnInit();
+          window.open('http://passtg/CML2/CPCoalHandling/?CPNo=2/3', '_blank');
+          this.saveChangesService.setUnsavedChanges(false);
+  
+        } 
+  
+      } else {
+        window.open('http://passtg/CML2/CPCoalHandling/?CPNo=2/3', '_blank');
+        this.saveChangesService.setUnsavedChanges(false);
+  
+  
+      }
+    });
   }
 
   convertToCSV(data: HistoricalData[]): string {

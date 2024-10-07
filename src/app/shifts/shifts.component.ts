@@ -187,15 +187,27 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     this.router.navigate(['/main']);
   }
 
-  selectedShift(): void{
+  selectedShift(): void {
     this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
       this.highlightedAction = shiftRptNo;
       console.log("highlightedAction: ", this.highlightedAction);
+  
+      // Check if highlightedAction is 0 or null
+      if (this.highlightedAction === null || this.highlightedAction === 0) {
+        // Show MatSnackBar prompt
+        this.snackBar.open(
+          'No Shift is selected. Please select a Shift or add a new shift.', 
+          'Close', 
+          { duration: 5000,
+            verticalPosition: 'bottom',  // Position the snackbar at the top
+            horizontalPosition: 'center'  // Center it horizontally (optional)}
+          } 
+        );
+      } else {
+        // Enable tabs if highlightedAction is valid (not null and not 0)
+        this.tabService.setTabsEnabled(true);
+      }
     });
-
-      // Enable tabs if highlightedAction is not null
-      this.tabService.setTabsEnabled(this.highlightedAction !== null && this.highlightedAction != 0);
-
   }
 
   disableAddShift(): void {
@@ -226,12 +238,13 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   private updateOpName(emplNo: number, shiftLog: ShiftLog): void {
     this.coalShiftService.getEmployeeData(emplNo).subscribe({
       next: (employee: EmplModel) => {
-        if (employee.NOVL_IDENT_NAME){
+        // if (employee.NOVL_IDENT_NAME && employee.NOVL_IDENT_NAME != " "){
           shiftLog.operator = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
-        }
-        else {
-          shiftLog.operator = emplNo.toString(); // Assuming 'name' is the property in EmplModel that you want to use for operator
-        }
+        // }
+        // else {
+        //   shiftLog.operator = employee.LOGIN_IDENT_NAME.toUpperCase();
+        //   shiftLog.operator = emplNo.toString(); // Assuming 'name' is the property in EmplModel that you want to use for operator
+        // }
         this.updatePagedData(); // Call updatePagedData after the operator is updated
       },
       error: error => {
@@ -442,6 +455,9 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           this.employeeNames = data.map(employee => ({
             emplNo: employee.EMPL_NO,
             emplName: employee.NOVL_IDENT_NAME
+    //         emplName: employee.NOVL_IDENT_NAME !== ' '
+    // ? employee.NOVL_IDENT_NAME 
+    // : 
           }));
           console.log('Employee Names:', this.employeeNames);
         },

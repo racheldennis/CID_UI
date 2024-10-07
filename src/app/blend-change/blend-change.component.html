@@ -15,11 +15,11 @@
     <!-- Delivered On Column -->
     <ng-container matColumnDef="deliveredOn">
       <th mat-header-cell *matHeaderCellDef> Delivered On </th>
-      <td mat-cell *matCellDef="let element">
+      <td mat-cell *matCellDef="let element; let i = index">
         <div *ngIf="!operation_hide; else dateDisplay">
           <mat-form-field>
             <mat-label>Delivered On</mat-label>
-            <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" [(ngModel)]="element.deliveredOn" (dateChange)="onDateChange($event, element.deliveredOn)" readonly required>
+            <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" [(ngModel)]="element.deliveredOn" (dateChange)="onDateChange($event, element.deliveredOn, i + 1 + ': Delivered On')" readonly required>
             <mat-datepicker-toggle matSuffix [for]="$any(picker)"></mat-datepicker-toggle>
             <ngx-mat-datetime-picker #picker [showSpinners]="true" [showSeconds]="true" [stepHour]="1" [stepMinute]="1" [stepSecond]="1"
               [enableMeridian]="true" [touchUi]="true">
@@ -38,10 +38,10 @@
     <!-- Coke Plant Column -->
     <ng-container matColumnDef="cokePlant">
       <th mat-header-cell *matHeaderCellDef> Coke Plant </th>
-      <td mat-cell *matCellDef="let element">
+      <td mat-cell *matCellDef="let element; let i = index">
         <mat-form-field>
           <mat-label>Coke Plant</mat-label>
-          <mat-select [(ngModel)]="element.cokePlant" [disabled]="operation_hide" required>
+          <mat-select [(ngModel)]="element.cokePlant" (selectionChange)="onInputChange(i + 1 + ': Coke Plant')" [disabled]="operation_hide" required>
             <mat-option value="2">2</mat-option>
             <mat-option value="3">3</mat-option>
           </mat-select>
@@ -55,7 +55,7 @@
     <!-- Previous Blend Column -->
     <ng-container matColumnDef="previousBlend">
       <th mat-header-cell *matHeaderCellDef> Previous Blend </th>
-      <td mat-cell *matCellDef="let element">
+      <td mat-cell *matCellDef="let element; let i = index">
         <div *ngIf="element.previousBlend">
           <div *ngIf="element.previousBlend.coalAName">
             {{ element.previousBlend.coalAName }}: {{ element.previousBlend.coalAPct }}%
@@ -76,7 +76,7 @@
     <!-- New Blend Column -->
     <!-- <ng-container matColumnDef="newBlend">
       <th mat-header-cell *matHeaderCellDef> New Blend </th>
-      <td mat-cell *matCellDef="let element">
+      <td mat-cell *matCellDef="let element; let i = index">
         <div *ngFor="let blend of element.newBlend | keyvalue" class="blend-container">
           <div class="blend-item">
             <span *ngIf="!operation_hide">
@@ -99,13 +99,13 @@
     <!-- New Blend Column -->
 <ng-container matColumnDef="newBlend">
   <th mat-header-cell *matHeaderCellDef> New Blend </th>
-  <td mat-cell *matCellDef="let element">
+  <td mat-cell *matCellDef="let element; let i = index">
     <div *ngIf="!operation_hide">
       <!-- Display input fields for selecting coal type and entering percent -->
       <div *ngIf="element.newBlend" class="blend-container">
         <div *ngIf="element.newBlend.coalAName">
           <mat-form-field appearance="fill" class="form-field">
-            <mat-select [(ngModel)]="element.newBlend.coalAName" placeholder="Select coal type" required>
+            <mat-select [(ngModel)]="element.newBlend.coalAName" placeholder="Coal A Name" (selectionChange)="onInputChange(i + 1 + ': Coal A Name')" required>
               <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
             </mat-select>
             <mat-label>Coal A Name</mat-label>
@@ -122,7 +122,7 @@
               max="100" 
               required 
               #coalAPct="ngModel" 
-              (ngModelChange)="coalAPct.control.updateValueAndValidity()"
+              (ngModelChange)="onCoalPctChange(coalAPct, element, i + i + 1 + ': Coal A Percent')"
 
             >
             <span matSuffix>%</span>
@@ -144,7 +144,7 @@
 
         <div *ngIf="element.newBlend.coalBName">
           <mat-form-field appearance="fill" class="form-field">
-            <mat-select [(ngModel)]="element.newBlend.coalBName" placeholder="Select coal type" required>
+            <mat-select [(ngModel)]="element.newBlend.coalBName" placeholder="Coal B Name" (selectionChange)="onInputChange(i + 1 + ': Coal B Name')"required>
               <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
             </mat-select>
             <mat-label>Coal B Name</mat-label>
@@ -161,7 +161,7 @@
               max="100" 
               required 
               #coalBPct="ngModel" 
-              (ngModelChange)="coalBPct.control.updateValueAndValidity()"
+              (ngModelChange)="onCoalPctChange(coalBPct, element, i + 1 + 'Coal B Percent')"
 
             >
             <span matSuffix>%</span>
@@ -179,7 +179,7 @@
         
         <div *ngIf="element.newBlend.coalCName">
           <mat-form-field appearance="fill" class="form-field">
-            <mat-select [(ngModel)]="element.newBlend.coalCName" placeholder="Select coal type" required>
+            <mat-select [(ngModel)]="element.newBlend.coalCName" placeholder="Coal C Name" (selectionChange)="onInputChange(i + 1 + ': Coal C Name')"required>
               <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
             </mat-select>
             <mat-label>Coal C Name</mat-label>
@@ -196,7 +196,7 @@
               max="100" 
               required 
               #coalCPct="ngModel" 
-              (ngModelChange)="coalCPct.control.updateValueAndValidity()"
+              (ngModelChange)="onCoalPctChange(coalCPct, element, i + 1 + 'Coal C Percent')"
 
             >
             <span matSuffix>%</span>
@@ -214,7 +214,7 @@
         
         <div *ngIf="element.newBlend.coalDName">
           <mat-form-field appearance="fill" class="form-field">
-            <mat-select [(ngModel)]="element.newBlend.coalDName" placeholder="Select coal type" required>
+            <mat-select [(ngModel)]="element.newBlend.coalDName" placeholder="Coal D Name" (selectionChange)="onInputChange(i + 1 + ': Coal D Name')" required>
               <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
             </mat-select>
             <mat-label>Coal D Name</mat-label>
@@ -231,7 +231,7 @@
               max="100" 
               required 
               #coalDPct="ngModel" 
-              (ngModelChange)="coalDPct.control.updateValueAndValidity()"
+              (ngModelChange)="onCoalPctChange(coalDPct, element, i + 1 + 'Coal D Percent')"
 
             >
             <span matSuffix>%</span>
@@ -272,11 +272,11 @@
     <!-- Comment Column -->
     <ng-container matColumnDef="comment">
       <th mat-header-cell *matHeaderCellDef> Comment </th>
-      <td mat-cell *matCellDef="let element">
+      <td mat-cell *matCellDef="let element; let i = index">
         <div *ngIf="!operation_hide; else displayComment">
           <mat-form-field appearance="fill" class="comment-field">
             <mat-label>Comment</mat-label>
-            <textarea matInput [(ngModel)]="element.comment" placeholder="Enter comment" required></textarea>
+            <textarea matInput [(ngModel)]="element.comment" placeholder="Enter comment" (input)="onInputChange(i + 1 + ': Comment')" required></textarea>
             <!-- <mat-error *ngIf="!element.comment">
               Required
             </mat-error> -->
@@ -292,13 +292,13 @@
     <!-- Operator Column -->
     <ng-container matColumnDef="operator">
       <th mat-header-cell *matHeaderCellDef> Operator </th>
-      <td mat-cell *matCellDef="let element"> {{ element.operator }} </td>
+      <td mat-cell *matCellDef="let element; let i = index"> {{ element.operator }} </td>
     </ng-container>
 
     <!-- Change No. Column -->
     <!-- <ng-container matColumnDef="changeNo">
       <th mat-header-cell *matHeaderCellDef> Change No. </th>
-      <td mat-cell *matCellDef="let element"> {{ element.changeNo }} </td>
+      <td mat-cell *matCellDef="let element; let i = index"> {{ element.changeNo }} </td>
     </ng-container> -->
 
     <!-- Action Column -->
@@ -346,7 +346,7 @@
 
       <!-- Coke Plant Number -->
       <mat-form-field appearance="fill">
-        <mat-label>Coke Plant No</mat-label>
+        <mat-label>Coke Plant</mat-label>
         <mat-select [(ngModel)]="newBlend.coke_plant_no" required>
           <mat-option value="2">2</mat-option>
           <mat-option value="3">3</mat-option>

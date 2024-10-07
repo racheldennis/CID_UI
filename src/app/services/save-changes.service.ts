@@ -8,13 +8,32 @@ export class SaveChangesService {
 
   // private hasUnsavedChanges = new BehaviorSubject<boolean>(false);
   private unsavedChanges = false;
+  private unsavedData = '';
 
-  setUnsavedChanges(hasUnsavedChanges: boolean) {
+  setUnsavedChanges(hasUnsavedChanges: boolean, hasUnsavedData?: string) {
     this.unsavedChanges = hasUnsavedChanges;
+    console.log('hasUnsavedData', hasUnsavedData);
+    if (!hasUnsavedChanges){
+      this.unsavedData = '';
+    }
+
+    if(hasUnsavedData && !this.unsavedData.includes(hasUnsavedData)){
+      if (this.unsavedData != '') {
+        this.unsavedData += ', ';
+      }
+      
+      this.unsavedData += hasUnsavedData || '';
+
+    }
+
+    console.log(this.unsavedChanges, this.unsavedData);
   }
 
-  getUnsavedChanges(): Observable<boolean> {
-    return of(this.unsavedChanges);
+  getUnsavedChanges(): Observable<{ unsavedChanges: boolean, unsavedData: string }> {
+    return of({
+      unsavedChanges: this.unsavedChanges,
+      unsavedData: this.unsavedData
+    });
   }
 
   saveChanges(): Observable<void> {

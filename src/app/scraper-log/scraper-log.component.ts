@@ -10,6 +10,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { StateService } from '../services/state.service';
 import { AuthService } from '../services/CPCH_API/auth.service';
+import { SaveChangesService } from '../services/save-changes.service';
 
 
 export interface ScraperLog {
@@ -121,6 +122,7 @@ export class ScraperLogComponent implements OnInit {
     private snackBar: MatSnackBar,
     private stateService: StateService,
     private dialog: MatDialog,
+    private saveChangesService: SaveChangesService
     ) {}
 
   ngOnInit(): void {
@@ -156,6 +158,12 @@ export class ScraperLogComponent implements OnInit {
       this.subscription.unsubscribe();
       
     }
+  }
+
+  onInputChange(unsavedData: string): void {
+    
+    this.saveChangesService.setUnsavedChanges(true, unsavedData);
+    console.log('Unsavedchanges true' + unsavedData);
   }
 
   // private getScrapper(): void {
@@ -227,6 +235,9 @@ export class ScraperLogComponent implements OnInit {
       this.employeeNames = data.map(employee => ({
         emplNo: employee.EMPL_NO,
         emplName: employee.NOVL_IDENT_NAME
+  //       emplName: employee.NOVL_IDENT_NAME !== " " 
+  // ? employee.NOVL_IDENT_NAME 
+  // : employee.LOGIN_IDENT_NAME.toUpperCase()
       }));
       console.log('Employee Names:', this.employeeNames);
     },
@@ -273,31 +284,44 @@ export class ScraperLogComponent implements OnInit {
     });
 }
 
-onCoalTypeChange(element: any) {
+onCoalTypeChange(element: any, unsavedData?: string) {
   const selectedCoalType = this.coalTypes.find(type => type.COAL_NAME === element.coal.COAL_NAME);
   if (selectedCoalType) {
     element.coal.COAL_TYPE_CD = selectedCoalType.COAL_TYPE_CD;
   }
+  
+  if (unsavedData != undefined){
+    this.saveChangesService.setUnsavedChanges(true, unsavedData);
+    console.log('Unsavedchanges true' + unsavedData);
+  }
+
 }
 
-onEquipChange(element: any) {
+onEquipChange(element: any, unsavedData?: string) {
   const selectedEquip = this.equipments.find(equip => equip.COAL_EQUIP_NAME === element.equip.COAL_EQUIP_NAME);
   if (selectedEquip) {
     element.equip.COAL_EQUIP_CD = selectedEquip.COAL_EQUIP_CD;
   }
+
+  if (unsavedData != undefined){
+    this.saveChangesService.setUnsavedChanges(true, unsavedData);
+    console.log('Unsavedchanges true' + unsavedData);
+  }
+
 }
 
 updateOpName(emplNo: string, scraprLog: ScraperLog): void {
   console.log(emplNo, scraprLog);
   this.coalShiftService.getEmployeeData(+emplNo).subscribe({
     next: (employee: EmplModel) => {
-      if (employee.NOVL_IDENT_NAME){
+      // if (employee.NOVL_IDENT_NAME && employee.NOVL_IDENT_NAME != " "){
         console.log(employee.NOVL_IDENT_NAME);
         scraprLog.operator = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
-      }
-      else {
-        scraprLog.operator = emplNo.toString(); // Assuming 'name' is the property in EmplModel that you want to use for operator
-      }
+      // }
+      // else {
+      //   scraprLog.operator = employee.LOGIN_IDENT_NAME.toUpperCase(); // Assuming 'name' is the property in EmplModel that you want to use for operator
+      //   // scraprLog.operator = emplNo.toString(); // Assuming 'name' is the property in EmplModel that you want to use for operator
+      // }
     },
     error: error => {
       console.error(`Error fetching employee data for EMPL_NO ${emplNo}:`, error);
@@ -335,6 +359,20 @@ updateOpName(emplNo: string, scraprLog: ScraperLog): void {
         });
 
         console.log('Mapped Scraper data:', this.dataSource);
+
+        // Check if dataSource is empty
+        if (this.dataSource.length === 0) {
+          this.snackBar.open(
+            'No Scrapper Log entries found. Please add a new log for Scrapper Log.', 
+            'Close', 
+                      { duration: 5000,
+            verticalPosition: 'bottom',  // Position the snackbar at the top
+            horizontalPosition: 'center'  // Center it horizontally (optional)}
+          } 
+          );
+        }
+              
+
 
         },
         error: error => {
@@ -374,7 +412,25 @@ updateOpName(emplNo: string, scraprLog: ScraperLog): void {
   // }
 
 openAddLogDialog(dialogTemplate: TemplateRef<any>): void {
-  this.dialog.open(dialogTemplate);
+  this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
+    if (unsavedChanges) {  // If there are unsaved changes
+      const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Add New Log.`);
+      
+      if (!confirmed) {
+        // User clicked "OK" to save changes
+        this.getScrapper();
+        this.dialog.open(dialogTemplate);
+        this.saveChangesService.setUnsavedChanges(false);
+
+      } 
+
+    } else {
+      this.dialog.open(dialogTemplate);
+      this.saveChangesService.setUnsavedChanges(false);
+
+
+    }
+  });
 }
 
 addNewLog(): void {

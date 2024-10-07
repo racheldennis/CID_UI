@@ -1,15 +1,14 @@
 import { Component, OnInit, OnDestroy, TemplateRef, enableProdMode } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { CoalHandlingModel, CoalToCokePlantModel, CoalTreatmentModel } from '../models/CID_API.model';
-// import { CokePlant2Resolver } from '../coke-plant-2-resolver.service';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { CoalRunSupplyService } from '../services/CPCH_API/coal-run-supply.service';
 import { CoalRunSupplyModel, EmplModel } from '../models/CPCH_API.model';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
 import { StateService } from '../services/state.service';
 import { MatDialog } from '@angular/material/dialog';
 import { AuthService } from '../services/CPCH_API/auth.service';
+import { SaveChangesService } from '../services/save-changes.service';
 
 
 interface CP2 {
@@ -109,6 +108,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     private stateService: StateService,
     private dialog: MatDialog,
+    private saveChangesService: SaveChangesService,
 
     // private cokePlant2Resolver: CokePlant2Resolver,
     //  private route: ActivatedRoute
@@ -145,6 +145,8 @@ export class CokePlant2Component implements OnInit, OnDestroy {
 
 
 
+
+
     // Fetch initial data
   }
 
@@ -152,6 +154,13 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
+  
+  }
+
+  onInputChange(unsavedData: string): void {
+  
+    this.saveChangesService.setUnsavedChanges(true, unsavedData);
+    console.log('Unsavedchanges true' + unsavedData);
   }
 
   // onTimeChange(event: Event, element: any): void {
@@ -162,8 +171,26 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   // }
 
   openAddCP2Dialog(dialogTemplate: TemplateRef<any>): void {
-    this.dialog.open(dialogTemplate);
-  }
+      this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
+        if (unsavedChanges) {  // If there are unsaved changes
+          const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Add New Entry.`);
+          
+          if (!confirmed) {
+            // User clicked "OK" to save changes
+            this.loadCoalRuns();
+            this.dialog.open(dialogTemplate);
+            this.saveChangesService.setUnsavedChanges(false);
+    
+          } 
+    
+        } else {
+          this.dialog.open(dialogTemplate);
+          this.saveChangesService.setUnsavedChanges(false);
+    
+    
+        }
+      });
+   }
 
   getOperator(): void {
     let opName = '';
@@ -191,7 +218,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
    updateOpName(emplNo: number, cpLog: CP2): void {
     this.coalShiftService.getEmployeeData(emplNo).subscribe({
       next: (employee: EmplModel) => {
-        cpLog.operator = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
+        cpLog.operator = employee.NOVL_IDENT_NAME // Assuming 'name' is the property in EmplModel that you want to use for operator
         console.log(`operator:${cpLog.operator}`);
 
         // this.updatePagedData(); // Call updatePagedData after the operator is updated
@@ -243,6 +270,9 @@ export class CokePlant2Component implements OnInit, OnDestroy {
         this.employeeNames = data.map(employee => ({
           emplNo: employee.EMPL_NO,
           emplName: employee.NOVL_IDENT_NAME
+    //       emplName: employee.NOVL_IDENT_NAME !== " " 
+    // ? employee.NOVL_IDENT_NAME 
+    // : employee.LOGIN_IDENT_NAME.toUpperCase()
         }));
         console.log('Employee Names:', this.employeeNames);
       },
@@ -311,6 +341,18 @@ export class CokePlant2Component implements OnInit, OnDestroy {
             });
 
             console.log('cp2', this.cp2);
+
+            // Check if cp2 is empty
+            if (this.cp2.length === 0) {
+              this.snackBar.open(
+                'No Coke Plant 2 entries found. Please add a new log for Coke Plant 2.', 
+                'Close', 
+                          { duration: 5000,
+            verticalPosition: 'bottom',  // Position the snackbar at the top
+            horizontalPosition: 'center'  // Center it horizontally (optional)}
+          } 
+              );
+            }
   
            // Update running totals
           this.running.minutes = this.cp2.reduce((sum, cp2) => sum + cp2.eventMinutes, 0);
@@ -338,7 +380,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
         }
       });
     } else {
-      console.warn('shiftRptNo is null. Unable to fetch Scrapper Log.');
+      console.warn('shiftRptNo is null. Unable to fetch Coke Plant 2.');
       // Optionally handle the case where shiftRptNo is null
     }
     
@@ -463,7 +505,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   //   console.log('TimeError', this.timeError);
   // }
 
-  onTimeChange(event: any, element: any) {
+  onTimeChange(event: any, element: any, unsavedData?: string) {
     const input = event.target as HTMLInputElement;
     const newTime = input.value;  // 'HH:mm' value from the input
     const timeType = input.name;  // 'from' or 'to'
@@ -492,6 +534,11 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     console.log('element.from', element.from);  // Full ISO string
     console.log('element.to', element.to);      // Full ISO string
     console.log('TimeError', this.timeError);   // Validation flag
+
+    if (unsavedData != undefined){
+      this.saveChangesService.setUnsavedChanges(true, unsavedData);
+      console.log('Unsavedchanges true' + unsavedData);
+    }
   }
   
   
