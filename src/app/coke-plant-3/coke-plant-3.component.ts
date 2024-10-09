@@ -659,6 +659,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
             this.loadCoalRuns();
             // this.dataSource = [this.newLog, ...this.dataSource];
             this.timeError = false;
+            this.saveChangesService.setUnsavedChanges(false);
             this.snackBar.open('Log saved successfully!', 'Close', {
               duration: 2000,
               verticalPosition: 'bottom',
@@ -698,6 +699,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
             this.loadCoalRuns();
             this.timeError = false;
             // this.cp3 = [element, ...this.cp3];
+            this.saveChangesService.setUnsavedChanges(false);
             this.snackBar.open('Log saved successfully!', 'Close', {
               duration: 2000,
               verticalPosition: 'bottom',

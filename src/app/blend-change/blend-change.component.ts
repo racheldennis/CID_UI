@@ -322,6 +322,7 @@ ngOnInit(): void {
           if (response) {
             // this.dataSource.data = [element, ...this.dataSource.data];
             this.getBlendChanges();
+            this.saveChangesService.setUnsavedChanges(false);
             this.snackBar.open('Log saved successfully!', 'Close', {
               duration: 2000,
               verticalPosition: 'bottom',
@@ -585,6 +586,7 @@ ngOnInit(): void {
             });
             this.dialog.closeAll();
             this.getBlendChanges();
+            this.saveChangesService.setUnsavedChanges(false);
             // this.closeDialog(); // Optionally close the dialog after saving
             // this.getBlendChanges();
           } else {

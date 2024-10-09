@@ -363,7 +363,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   
           // this.getTonsPerHour();
           this.updateFooterRows();
-
+          
           // if (this.cp2.length > 0) {
           //   const recentDeliveredOn = new Date(Math.max(...this.cp2.map(cp2 => new Date(cp2.deliveredOn).getTime())));
           //   console.log('Recent deliveredOn:', recentDeliveredOn);
@@ -662,6 +662,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
             this.loadCoalRuns();
             // this.dataSource = [this.newLog, ...this.dataSource];
             this.timeError = false;
+            this.saveChangesService.setUnsavedChanges(false);
             this.snackBar.open('Log saved successfully!', 'Close', {
               duration: 2000,
               verticalPosition: 'bottom',
@@ -701,6 +702,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
             this.loadCoalRuns();
             this.timeError = false;
             // this.cp2 = [element, ...this.cp2];
+            this.saveChangesService.setUnsavedChanges(false);
             this.snackBar.open('Log saved successfully!', 'Close', {
               duration: 2000,
               verticalPosition: 'bottom',

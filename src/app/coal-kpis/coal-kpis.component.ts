@@ -189,6 +189,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             this.comments = null;
             this.selectedFilterPlant = newData.plant;
             this.getLastTenRecords();
+            this.saveChangesService.setUnsavedChanges(false);
           } else {
             console.error('Failed to save data');
           }

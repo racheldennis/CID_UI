@@ -443,6 +443,7 @@ addNewLog(): void {
         if (response) {
           this.getScrapper();
           // this.dataSource = [this.newLog, ...this.dataSource];
+          this.saveChangesService.setUnsavedChanges(false);
           this.snackBar.open('Log saved successfully!', 'Close', {
             duration: 2000,
             verticalPosition: 'bottom',
@@ -547,6 +548,7 @@ addNewLog(): void {
           if (response) {
             this.getScrapper();
             // this.dataSource = [element, ...this.dataSource];
+            this.saveChangesService.setUnsavedChanges(false);
             this.snackBar.open('Log saved successfully!', 'Close', {
               duration: 2000,
               verticalPosition: 'bottom',
