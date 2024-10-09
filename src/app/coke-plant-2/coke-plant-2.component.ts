@@ -19,7 +19,7 @@ interface CP2 {
   tons: number;
   comment: string;
   deliveredOn: string;
-  operator: string;
+  operator: {emplNo: string, emplName: string};
   // action: boolean;
   // isNew: boolean;
 }
@@ -31,7 +31,7 @@ interface CP2 {
 })
 export class CokePlant2Component implements OnInit, OnDestroy {
   private subscription!: Subscription;
-  operator! : string;
+  operator! : {emplNo: string, emplName: string};
   operation_hide = true;
   showTemplate1 = true; // Flag to toggle between templates
   lastDelivered = new Date().toISOString();
@@ -70,7 +70,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     eventMinutes: 0,
     tons: 0,
     comment: '',
-    operator: '',
+    operator: {emplNo: '', emplName: ''},
 
     deliveredOn: (new Date).toISOString(), // Set default values as needed
   };
@@ -173,7 +173,8 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   openAddCP2Dialog(dialogTemplate: TemplateRef<any>): void {
       this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
         if (unsavedChanges) {  // If there are unsaved changes
-          const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Add New Entry.`);
+          // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Add New Entry.`);
+          const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
           
           if (!confirmed) {
             // User clicked "OK" to save changes
@@ -200,7 +201,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
         console.log('opName', opName);
         this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
           (userData) => {
-            this.operator = userData.EMPL_NO;
+            this.operator = {emplNo: userData.EMPL_NO, emplName: opName};
             console.log('operator', this.operator);
 
           },
@@ -215,10 +216,10 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     );
   }
 
-   updateOpName(emplNo: number, cpLog: CP2): void {
-    this.coalShiftService.getEmployeeData(emplNo).subscribe({
+   updateOpName(emplNo: string, cpLog: CP2): void {
+    this.coalShiftService.getEmployeeData(+emplNo).subscribe({
       next: (employee: EmplModel) => {
-        cpLog.operator = employee.NOVL_IDENT_NAME // Assuming 'name' is the property in EmplModel that you want to use for operator
+        cpLog.operator = {emplNo: emplNo, emplName: employee.NOVL_IDENT_NAME} // Assuming 'name' is the property in EmplModel that you want to use for operator
         console.log(`operator:${cpLog.operator}`);
 
         // this.updatePagedData(); // Call updatePagedData after the operator is updated
@@ -330,14 +331,14 @@ export class CokePlant2Component implements OnInit, OnDestroy {
               eventMinutes: +item.EVENT_MIN/* Uncomment and adjust if needed */,
               tons: +item.TONS,
               comment: item.COMNT,
-              operator: item.EMPL_NO,
+              operator: {emplNo: item.EMPL_NO, emplName: ''},
               deliveredOn: item.UPD_EDT,
               action: true,
               // isNew: false
             }));
 
             this.cp2.forEach(cp2Log => {
-              this.updateOpName(cp2Log.operator as unknown as number, cp2Log); // Assuming operator is initially an employee number
+              this.updateOpName(cp2Log.operator.emplNo as unknown as string, cp2Log); // Assuming operator is initially an employee number
             });
 
             console.log('cp2', this.cp2);
@@ -651,7 +652,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   
     console.log(this.newLog);
     if (this.shiftRptNo !== null) {
-    this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, this.newLog.from, this.newLog.to, +this.newLog.operator, this.newLog.comment).subscribe(
+    this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, this.newLog.from, this.newLog.to, +this.newLog.operator.emplNo, this.newLog.comment).subscribe(
     response => {
           if (response) {
             // this.cp2 = [this.newLog, ...this.cp2];
@@ -694,7 +695,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
 
     // if (!this.timeError){
     if (this.shiftRptNo !== null) {
-      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator, element.comment).subscribe(
+      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator.emplNo, element.comment).subscribe(
         response => {
           if (response) {
             this.loadCoalRuns();

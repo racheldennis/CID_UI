@@ -31,7 +31,9 @@ export class TabService {
   switchTab(newTab: string): void {
     this.saveChangesService.getUnsavedChanges().subscribe(hasUnsavedChanges => {
       if (hasUnsavedChanges) {
-        const confirmed = confirm('You have unsaved changes. Do you want to save them before switching tabs?');
+        // const confirmed = confirm('You have unsaved changes. Do you want to save them before switching tabs?');
+        const confirmed = confirm(`You have unsaved changes.\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
+
         if (confirmed) {
           // Save changes before switching
           this.saveChangesService.saveChanges().subscribe(() => {

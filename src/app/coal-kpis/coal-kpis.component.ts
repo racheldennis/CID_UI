@@ -297,8 +297,9 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   redirectToCPCoalHandling() {
     this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
       if (unsavedChanges) {  // If there are unsaved changes
-        const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Display KPI's.`);
-        
+        // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Display KPI's.`);
+        const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
+
         if (!confirmed) {
           // User clicked "OK" to save changes
           this.ngOnInit();
