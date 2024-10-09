@@ -9,6 +9,7 @@ import { Subscription } from 'rxjs';
 import { MatSort } from '@angular/material/sort';
 import { AuthService } from '../services/CPCH_API/auth.service';
 import { SaveChangesService } from '../services/save-changes.service';
+import { Router } from '@angular/router';
 
 interface HistoricalData {
   date: string;
@@ -62,7 +63,8 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     private coalBulkMoistService: CoalBulkMoistService,
     private snackBar: MatSnackBar,
     private authService: AuthService,
-    private saveChangesService: SaveChangesService
+    private saveChangesService: SaveChangesService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -302,8 +304,14 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
         const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
 
         if (confirmed) {
-          // User clicked "OK" to save changes
-          this.ngOnInit();
+        // Reset input fields
+        this.resetForm();
+
+        // Fetch the latest data
+        this.getLastTenRecords();
+        
+        // Navigate to the new page
+        this.router.navigate(['/coal-kpis']);
           window.open('http://passtg/CML2/CPCoalHandling/?CPNo=2/3', '_blank');
           this.saveChangesService.setUnsavedChanges(false);
   
@@ -316,6 +324,18 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   
       }
     });
+  }
+
+  resetForm(): void {
+    // Reset all the input fields to their default values
+    this.selectedDate = '';
+    this.selectedPlant = '';
+    this.oilUsed = '';
+    this.waterOn = 'Off';
+    this.bulkDensity = '';
+    this.moisture = '';
+    this.comments = null;
+    this.selectedFilterPlant = '0'; // Reset to default
   }
 
   convertToCSV(data: HistoricalData[]): string {
