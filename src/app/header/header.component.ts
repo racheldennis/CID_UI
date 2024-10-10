@@ -16,6 +16,7 @@ import { MatInputModule } from '@angular/material/input';
 import { TabService } from '../services/tab.service';
 import { AuthService } from '../services/CPCH_API/auth.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 
 
 
@@ -53,7 +54,8 @@ export class HeaderComponent implements OnInit {
     sanitizer: DomSanitizer,
     private saveChangesService: SaveChangesService,
     private tabService: TabService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private coalShiftService: CoalShiftService
 
   ) {
     // Initialize navigation links for the header tabs
@@ -325,6 +327,7 @@ export class HeaderComponent implements OnInit {
 
   // Navigate to the home component when clicked
   homeClicked() {
+    this.coalShiftService.setSelectedShiftRptNo(null);
     this.router.navigate(['/home']);
   }
 

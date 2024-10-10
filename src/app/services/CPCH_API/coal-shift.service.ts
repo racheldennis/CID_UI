@@ -16,7 +16,7 @@ export class CoalShiftService {
 
     constructor(private http: HttpClient, private _baseApiUrl: BaseApiUrl) {}
 
-  setSelectedShiftRptNo(shiftRptNo: number) {
+  setSelectedShiftRptNo(shiftRptNo: number | null) {
     console.log("SHIFT_RPT_NO selected: ", shiftRptNo);
     this.selectedShiftRptNoSubject.next(shiftRptNo);
   }
