@@ -352,7 +352,9 @@ export class MainComponent implements OnInit {
     this.totalBlend2cp = this.coalUsage.reduce((acc, row) => acc + row.blend2cp.blendPct, 0);
     this.totalBlend3cp = this.coalUsage.reduce((acc, row) => acc + row.blend3cp.blendPct, 0);
     this.totalScraperLoads = this.coalUsage.reduce((acc, row) => acc + row.scraperLoads, 0);
-    this.checkIfButtonsDisabled();
+    if (!this.operation_hide && !this.isView){
+      this.checkIfButtonsDisabled();
+    }
   }
 
   updateUsageLog(element: CoalUsage) {

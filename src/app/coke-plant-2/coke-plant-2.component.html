@@ -23,8 +23,8 @@
       <th mat-header-cell *matHeaderCellDef> From </th>
       <td mat-cell *matCellDef="let element; let i = index" >
         <!-- <ng-container *ngIf="element.from > lastDelivered;  else displayFrom"> -->
-        <ng-container *ngIf="i < combinedDataSource.length - 3 && !operation_hide; else displayFrom">
-        <!-- <ng-container *ngIf="i < combinedDataSource.length - 3 && element.from > lastDelivered && !operation_hide; else displayFrom"> -->
+        <ng-container *ngIf="i < combinedDataSource.length - 3 && !operation_hide && !isView; else displayFrom">
+        <!-- <ng-container *ngIf="i < combinedDataSource.length - 3 && element.from > lastDelivered && !operation_hide && !isView; else displayFrom"> -->
           <input
           matInput
           type="time"
@@ -51,7 +51,7 @@
     <ng-container matColumnDef="to">
       <th mat-header-cell *matHeaderCellDef> To </th>
       <td mat-cell *matCellDef="let element; let i = index">
-        <ng-container *ngIf="i < combinedDataSource.length - 3 && !operation_hide; else displayTo">
+        <ng-container *ngIf="i < combinedDataSource.length - 3 && !operation_hide && !isView; else displayTo">
             <input
               matInput
               type="time"
@@ -91,7 +91,7 @@
       <td mat-cell *matCellDef="let element; let i = index">
         <!-- If index is less than length - 3, render as input -->
         <!-- <ng-container *ngIf="element.from > lastDelivered;  else displayTo"> -->
-          <ng-container *ngIf="i < combinedDataSource.length - 3 && !operation_hide; else displayComment">
+          <ng-container *ngIf="i < combinedDataSource.length - 3 && !operation_hide && !isView; else displayComment">
 
           <mat-form-field>
         <!-- <mat-form-field *ngIf="i < combinedDataSource.length - 3"> -->

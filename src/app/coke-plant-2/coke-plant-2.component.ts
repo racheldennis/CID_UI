@@ -344,7 +344,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
             console.log('cp2', this.cp2);
 
             // Check if cp2 is empty
-            if (this.cp2.length === 0) {
+            if (this.cp2.length === 0 && !this.operation_hide && !this.isView) {
               this.snackBar.open(
                 'No Coke Plant 2 entries found. Please add a new log for Coke Plant 2.', 
                 'Close', 

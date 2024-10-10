@@ -360,7 +360,7 @@ updateOpName(emplNo: string, scraprLog: ScraperLog): void {
         console.log('Mapped Scraper data:', this.dataSource);
 
         // Check if dataSource is empty
-        if (this.dataSource.length === 0) {
+        if (this.dataSource.length === 0 && !this.operation_hide && !this.isView) {
           this.snackBar.open(
             'No Scrapper Log entries found. Please add a new log for Scrapper Log.', 
             'Close', 

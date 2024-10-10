@@ -14,7 +14,7 @@
             <ng-container matColumnDef="coalType">
                 <th mat-header-cell *matHeaderCellDef> Coal Type </th>
                 <td mat-cell *matCellDef="let element; let i = index">
-                  <div *ngIf="!operation_hide; else typeDisplay">
+                  <div *ngIf="!operation_hide && !isView; else typeDisplay">
                     <mat-form-field appearance="fill">
                         <mat-label>Coal Type</mat-label>
                         <mat-select [(value)]="element.coal.COAL_NAME" (selectionChange)="onCoalTypeChange(element, i + 1 + ': Coal Type')" [disabled]="isView || operation_hide" required>
@@ -30,7 +30,7 @@
             <!-- <ng-container matColumnDef="coalType">
               <th mat-header-cell *matHeaderCellDef> Coal Type </th>
               <td mat-cell *matCellDef="let element; let i = index">
-                  <div *ngIf="!operation_hide; else typeDisplay">
+                  <div *ngIf="!operation_hide && !isView; else typeDisplay">
                       <mat-form-field appearance="fill">
                           <mat-label>Coal Type</mat-label>
                           <mat-select [(ngModel)]="element.coal" (selectionChange)="onCoalTypeChange(element)">
@@ -50,7 +50,7 @@
                 <!-- <td mat-cell *matCellDef="let element; let i = index"> {{ element.loadTime | date: 'yyyy-MM-dd hh:mm:ss a' }} </td> -->
             
                 <td mat-cell *matCellDef="let element; let i = index">
-                    <div *ngIf="!operation_hide; else dateDisplay">
+                    <div *ngIf="!operation_hide && !isView; else dateDisplay">
                       <mat-form-field>
                         <mat-label>Load Time</mat-label>
                         <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" (ngModelChange)="onInputChange(i + 1 + ': Load Time')" [(ngModel)]="element.loadTime" [disabled]="isView || operation_hide" readonly required>
@@ -72,7 +72,7 @@
             <!-- <ng-container matColumnDef="equipment">
               <th mat-header-cell *matHeaderCellDef> Equipment </th>
               <td mat-cell *matCellDef="let element; let i = index">
-                <div *ngIf="!operation_hide; else equipDisplay">
+                <div *ngIf="!operation_hide && !isView; else equipDisplay">
                 <mat-form-field appearance="fill">
                   <mat-label>Equipment</mat-label>
                   <mat-select [(value)]="element.equipment" [disabled]="isView || operation_hide">
@@ -90,7 +90,7 @@
             <ng-container matColumnDef="equipment">
               <th mat-header-cell *matHeaderCellDef> Equipment </th>
               <td mat-cell *matCellDef="let element; let i = index">
-                <div *ngIf="!operation_hide; else equipDisplay">
+                <div *ngIf="!operation_hide && !isView; else equipDisplay">
                   <mat-form-field appearance="fill">
                     <mat-label>Equipment</mat-label>
                     <mat-select [(value)]="element.equip.COAL_EQUIP_NAME" (selectionChange)="onEquipChange(element, i + 1 + ': Equipment')" [disabled]="isView || operation_hide" required>
@@ -106,7 +106,7 @@
             <!-- <ng-container matColumnDef="equipment">
               <th mat-header-cell *matHeaderCellDef> Equipment </th>
               <td mat-cell *matCellDef="let element; let i = index">
-                  <div *ngIf="!operation_hide; else equipDisplay">
+                  <div *ngIf="!operation_hide && !isView; else equipDisplay">
                       <mat-form-field appearance="fill">
                           <mat-label>Equipment</mat-label>
                           <mat-select [(ngModel)]="element.equip" (selectionChange)="onEquipChange(element)">

@@ -94,9 +94,14 @@
       
       <h3 #h3Element>H&S</h3>
       <mat-card-content class="mat-elevation-z8" [ngStyle]="{ 'padding-top': '25px' }">
+        <!-- <div *ngIf="!operation_hide && !isView; else hAndsDisplay"> -->
         <mat-form-field class="full-width" [ngStyle]="{ 'display': 'inline' }">
           <textarea matInput [(ngModel)]="comments.hAndS" (input)="onInputChange('H&S Comment')" placeholder="Box for comments/observations/work done/issues recognized regarding H&S" [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
+        <!-- </div>
+        <ng-template #hAndsDisplay>
+          {{ comments.hAndS }}
+        </ng-template> -->
       </mat-card-content>
     </div>
 
@@ -106,9 +111,14 @@
         <h3 #h3Element>Shift Comments</h3>
 
       <mat-card-content class="mat-elevation-z8" [ngStyle]="{ 'padding-top': '25px' }">
+        <!-- <div *ngIf="!operation_hide && !isView; else shiftDisplay"> -->
         <mat-form-field class="full-width" [ngStyle]="{ 'display': 'inline' }">
           <textarea matInput [(ngModel)]="comments.shift" (input)="onInputChange('Shift Comment')" placeholder="Box for comments/observations/work done/issues in shift that are not covered elsewhere" [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
+      <!-- </div>
+      <ng-template #shiftDisplay>
+        {{ comments.hAndS }}
+      </ng-template> -->
       </mat-card-content>
     </div>
   </div>
