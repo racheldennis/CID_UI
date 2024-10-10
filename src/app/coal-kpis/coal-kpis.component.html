@@ -96,7 +96,7 @@
                  [disabled]="operation_hide" min="0" max="10" step="0.1" 
                  pattern="^([0-9]|10)(\.\d{1})?$" #bulkDensityInput="ngModel" required>
           <mat-error>
-          <ng-container *ngIf="(+bulkDensity < 0 || +bulkDensity > 10 || !isValidOneDecimalPlace(+bulkDensity)) && bulkDensity">
+          <ng-container *ngIf="(bulkDensityInput.invalid || +bulkDensity < 0 || +bulkDensity > 10 || !isValidOneDecimalPlace(+bulkDensity)) && bulkDensity">
             Value must be between 0 and 10 with at most one decimal place.
             </ng-container>
           <!-- <ng-container *ngIf="!bulkDensity">
@@ -109,18 +109,18 @@
       <div>
         <mat-form-field appearance="fill">
           <mat-label>Moisture (%)</mat-label>
-          <input matInput type="number" [(ngModel)]="moisture" placeholder="0.0" (input)="onInputChange('Moisture')"
-                 [disabled]="operation_hide" min="0" max="10" step="0.1" 
-                 pattern="^([0-9]|10)(\.\d{1})?$" #moistureInput="ngModel" required>
-                 <mat-error>
-                  <ng-container *ngIf="(+moisture < 0 || +moisture > 10 || !isValidOneDecimalPlace(+moisture)) && moisture">
-                    Value must be between 0 and 10 with at most one decimal place.
-                    </ng-container>
-                  <!-- <ng-container *ngIf="!moisture">
-                    Required
-                  </ng-container> -->
-                </mat-error>
+          <input matInput type="number" [(ngModel)]="moisture" placeholder="0.0" 
+                 (input)="onInputChange('Moisture')" [disabled]="operation_hide" 
+                 min="0" max="100" step="0.1" 
+                 pattern="^([0-9]{1,2}|100)(\.\d{1})?$" #moistureInput="ngModel" required>
+                 
+          <mat-error>
+            <ng-container *ngIf="(moistureInput.invalid || +moisture < 0 || +moisture >= 100 || !isValidOneDecimalPlace(+moisture)) && moisture">
+              Value must be between 0 and 100 with at most one decimal place.
+            </ng-container>
+          </mat-error>
         </mat-form-field>
+        
       </div>
       <div style="width: 36%" >
         <mat-form-field appearance="fill" style="width: 100%">

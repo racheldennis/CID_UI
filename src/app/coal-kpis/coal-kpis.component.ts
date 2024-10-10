@@ -10,6 +10,7 @@ import { MatSort } from '@angular/material/sort';
 import { AuthService } from '../services/CPCH_API/auth.service';
 import { SaveChangesService } from '../services/save-changes.service';
 import { Router } from '@angular/router';
+import { BaseApiUrl } from '../base-api-url';
 
 interface HistoricalData {
   date: string;
@@ -64,7 +65,8 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     private authService: AuthService,
     private saveChangesService: SaveChangesService,
-    private router: Router
+    private router: Router,
+    private _baseApiUrl: BaseApiUrl
   ) {}
 
   ngOnInit(): void {
@@ -95,7 +97,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   onInputChange(unsavedData: string): void {
     
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
-    console.log('Unsavedchanges true' + unsavedData);
+    // console.log('Unsavedchanges true' + unsavedData);
   }
 
   validateDates(unsavedData?: string) {
@@ -105,7 +107,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     
     if (unsavedData != undefined){
       this.saveChangesService.setUnsavedChanges(true, unsavedData);
-      console.log('Unsavedchanges true' + unsavedData);
+      // console.log('Unsavedchanges true' + unsavedData);
     }
 
   }
@@ -311,14 +313,14 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
         this.getLastTenRecords();
         
         // Navigate to the new page
-        this.router.navigate(['/coal-kpis']);
-          window.open('http://passtg/CML2/CPCoalHandling/?CPNo=2/3', '_blank');
+        // this.router.navigate(['/coal-kpis']);
+          window.open(this._baseApiUrl.BaseApi.split('coke_apis/CPCH_API/')[0] + 'CPCoalHandling/?CPNo=2/3', '_blank');
           this.saveChangesService.setUnsavedChanges(false);
   
         } 
   
       } else {
-        window.open('http://passtg/CML2/CPCoalHandling/?CPNo=2/3', '_blank');
+        window.open(this._baseApiUrl.BaseApi.split('coke_apis/CPCH_API/')[0] + 'CPCoalHandling/?CPNo=2/3', '_blank');
         this.saveChangesService.setUnsavedChanges(false);
   
   
