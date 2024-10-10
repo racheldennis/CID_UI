@@ -145,11 +145,10 @@ export class ScraperLogComponent implements OnInit {
         this.getScrapper();
       }
     });
-    this.getOperator();
+    this.getUser();
     this.getCoalTypes();
     this.getEquipNames();
     this.getEmployeeData();
-    this.getOperator();
 
   }
 
@@ -204,7 +203,7 @@ export class ScraperLogComponent implements OnInit {
   //     }));
   //   }
 
-  getOperator(): void {
+  getUser(): void {
     let opName = '';
     this.authService.getUserName().subscribe(
       (userData) => {
