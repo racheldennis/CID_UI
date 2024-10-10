@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { RouterModule, Routes, CanActivateFn} from '@angular/router';
 import { MaterialModule } from './material-module';
 
@@ -49,68 +49,62 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from './services/CPCH_API/auth.service';
 
 
-@NgModule({
-  declarations: [
-    AppComponent,
-    HeaderComponent,
-    ShiftsComponent,
-    ShiftsDialog,
-    MainComponent,
-    ScraperLogComponent,
-    CokePlant2Component,
-    CokePlant3Component,
-    CoalKpisComponent,
-    BlendChangeComponent,
-    FooterComponent],
-  imports: [
-    BrowserModule,
-    BrowserAnimationsModule,
-    CommonModule,
-    MatTabsModule,
-    AppRoutingModule,
-    HttpClientModule,
-    MatIconModule,
-    MatToolbarModule,
-    MatTabsModule,
-    MatToolbarModule,
-    MatTooltipModule,
-    MatTableModule,
-    MatButtonModule,
-    MatCardModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatSelectModule,
-    MatInputModule,
-    MatMenuTrigger,
-    MatMenuModule,
-    RouterModule,
-    MatProgressBarModule,
-    MatProgressSpinnerModule,
-    MaterialModule,
-    MatNativeDateModule,
-    FormsModule,
-    MatCheckboxModule,
-    NgxMatDatetimePickerModule,
-    NgxMatNativeDateModule,
-    MatDatepickerModule,
-    NgxMatTimepickerModule,
-    NgxMatNativeDateModule,
-    MatDatepickerInput,
-    MatDatepickerToggle,
-    MatMomentDateModule,
-    ReactiveFormsModule,
-    NgxMatMomentModule,
-    MatPaginatorModule,
-    MatSortModule,
-  ],
-  providers: [
-    BaseApiUrl,
-    AuthService,
-    ContentFetchService,
-    ShiftsComponent,
-    { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptorService, multi: true }
-  ],
-  bootstrap: [AppComponent]
-
-})
+@NgModule({ declarations: [
+        AppComponent,
+        HeaderComponent,
+        ShiftsComponent,
+        ShiftsDialog,
+        MainComponent,
+        ScraperLogComponent,
+        CokePlant2Component,
+        CokePlant3Component,
+        CoalKpisComponent,
+        BlendChangeComponent,
+        FooterComponent
+    ],
+    bootstrap: [AppComponent], imports: [BrowserModule,
+        BrowserAnimationsModule,
+        CommonModule,
+        MatTabsModule,
+        AppRoutingModule,
+        MatIconModule,
+        MatToolbarModule,
+        MatTabsModule,
+        MatToolbarModule,
+        MatTooltipModule,
+        MatTableModule,
+        MatButtonModule,
+        MatCardModule,
+        MatDialogModule,
+        MatFormFieldModule,
+        MatSelectModule,
+        MatInputModule,
+        MatMenuTrigger,
+        MatMenuModule,
+        RouterModule,
+        MatProgressBarModule,
+        MatProgressSpinnerModule,
+        MaterialModule,
+        MatNativeDateModule,
+        FormsModule,
+        MatCheckboxModule,
+        NgxMatDatetimePickerModule,
+        NgxMatNativeDateModule,
+        MatDatepickerModule,
+        NgxMatTimepickerModule,
+        NgxMatNativeDateModule,
+        MatDatepickerInput,
+        MatDatepickerToggle,
+        MatMomentDateModule,
+        ReactiveFormsModule,
+        NgxMatMomentModule,
+        MatPaginatorModule,
+        MatSortModule], providers: [
+        BaseApiUrl,
+        AuthService,
+        ContentFetchService,
+        ShiftsComponent,
+        { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptorService, multi: true },
+        provideHttpClient(withInterceptorsFromDi())
+    ] })
 export class AppModule { }
