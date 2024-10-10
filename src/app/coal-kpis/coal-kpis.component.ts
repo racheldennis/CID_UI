@@ -73,7 +73,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     this.comments = null;
     this.selectedFilterPlant = '0';
     this.getLastTenRecords();
-    this.getCurrentUser();
+    this.getUser();
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
@@ -118,7 +118,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     return loadTimeDate.toISOString();
   }
 
-  getCurrentUser(): void {
+  getUser(): void {
     this.authService.getUserName().subscribe(
       (userData) => {
         this.currentuser = userData[0].OS_User_Name;

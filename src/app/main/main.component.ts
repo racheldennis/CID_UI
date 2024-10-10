@@ -120,7 +120,7 @@ export class MainComponent implements OnInit {
 
   ngOnInit(): void {
 
-    this.getOp();
+    this.getUser();
 
     for (let i = 0; i < 3; i++) {
       this.opLogs[i] = {
@@ -287,11 +287,11 @@ export class MainComponent implements OnInit {
   }
   }
 
-  getOp(): void {
+  getUser(): void {
     this.authService.getUserName().subscribe(
       (userData) => {
         this.operator = userData[0].OS_User_Name.toUpperCase();
-        console.log('op:', this.operator);
+        console.log('user:', this.operator);
       },
       error => {
         console.error('Error fetching current user:', error);

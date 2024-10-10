@@ -110,7 +110,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
     this.getShiftComments();
     this.selectedShift();
-    this.getCurrentUser();
+    this.getUser();
 
 
         // Fetch data only if it hasn't been loaded yet
@@ -223,7 +223,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     );
   }
 
-  getCurrentUser(): void {
+  getUser(): void {
     this.authService.getUserName().subscribe(
       (userData) => {
         this.currentuser = userData[0].OS_User_Name;
@@ -417,14 +417,14 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
         this.getEmployeeData();
         this.getCoalShiftDataForToday();
-        this.getOperator();
+        this.getUser();
     
 
        
       }
   
 
-      getOperator(): void {
+      getUser(): void {
         let opName = '';
         this.authService.getUserName().subscribe(
           (userData) => {

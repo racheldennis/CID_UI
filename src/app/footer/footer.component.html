@@ -5,8 +5,9 @@
         [color]="operation_hide ? 'default' : 'primary'" 
         type="button"
         class="footer_button_field" 
-        style="float: left">
-        Operator
+        style="float: left"
+        (click)="openEmployeeDetails()">
+        Employee Details
     </button>
     <div class="mainFooter">
         Release Date: 2024-May-30 - Angular v17.3.8 © 2024 Copyright: 
@@ -22,3 +23,21 @@
         Email: Contact Support
     </button>
 </div>
+
+<!-- Dialog Template -->
+<ng-template #employeeDialogTemplate>
+    <h2 mat-dialog-title>Employee Details ({{ userRole }})</h2> <!-- Display the user's role -->
+    <mat-dialog-content *ngIf="employeeData">
+      <!-- <p><strong>Permissions:</strong> Admin Access</p> -->
+      <p><strong>Name:</strong> {{ employeeData.EMPL_FULL_NAME }}</p>
+      <p><strong>User Code:</strong> {{ employeeData.NOVL_IDENT_NAME }}</p>
+      <p><strong>Email:</strong> {{ employeeData.INTERNET_ADDR_NAME }}</p>
+      <p><strong>Employee Number:</strong> {{ employeeData.EMPL_NO }}</p>
+      <p><strong>Department:</strong> {{ employeeData.DEPT_NAME }}</p>
+      <p><strong>Supervisor:</strong> {{ employeeData.SUPERVISOR_NAME }}</p>
+      <!-- Add more fields as necessary -->
+    </mat-dialog-content>
+    <mat-dialog-actions style="justify-content: center;">
+        <button mat-raised-button mat-dialog-close>Close</button>
+    </mat-dialog-actions>
+  </ng-template>

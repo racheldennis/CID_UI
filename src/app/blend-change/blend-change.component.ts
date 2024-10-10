@@ -158,7 +158,7 @@ ngOnInit(): void {
     this.getBlendChanges();
     this.getCoalTypes();
     this.getEmployeeData();
-    this.getOperator();
+    this.getUser();
 
     // this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
     //   this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
@@ -188,7 +188,7 @@ ngOnInit(): void {
     return loadTimeDate.toISOString();
   }
 
-  getOperator(): void {
+  getUser(): void {
     this.authService.getUserName().subscribe(
       (userData) => {
         this.operator = userData[0].OS_User_Name.toUpperCase();

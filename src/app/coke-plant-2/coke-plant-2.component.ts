@@ -136,7 +136,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
       console.log("CP2 shiftRptNo: ", this.shiftRptNo);
       if (this.shiftRptNo) {
         this.plantNo = 2;
-        this.getOperator();
+        this.getUser();
         this.loadCoalRuns();
         this.getEmployeeData();
         // this.getCokePlant2Data();
@@ -193,7 +193,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
       });
    }
 
-  getOperator(): void {
+  getUser(): void {
     let opName = '';
     this.authService.getUserName().subscribe(
       (userData) => {
