@@ -15,7 +15,7 @@ import { BaseApiUrl } from '../base-api-url';
 interface HistoricalData {
   date: string;
   plant: string;
-  oilUsed: string;
+  oilFlow: string;
   waterOn: string;
   bulkDensity: string;
   moisture: string;
@@ -35,7 +35,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   selectedFilterPlants: string[] = [];
   plants: string[] = ['2', '3'];
   selectedPlant!: string;
-  oilUsed!: string;
+  oilFlow!: string;
   waterOn: 'Off' | 'On' = 'Off'; // Set default or initial value
   bulkDensity!: string;
   moisture!: string;
@@ -44,7 +44,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   endDate!: string;
   selectedFilterPlant!: string;
   dataSource = new MatTableDataSource<HistoricalData>();
-  displayedColumns: string[] = ['date', 'plant', 'oilUsed', 'waterOn', 'bulkDensity', 'moisture', 'user', 'comments', 'action'];
+  displayedColumns: string[] = ['date', 'plant', 'oilFlow', 'waterOn', 'bulkDensity', 'moisture', 'user', 'comments', 'action'];
   private subscription!: Subscription;
   operation_hide = true;
   dateError: boolean = false;
@@ -143,7 +143,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
           this.dataSource.data = data.map(record => ({
             date: record.INPUT_EDT,
             plant: record.COKE_PLANT_NO,
-            oilUsed: record.OIL_FLW,
+            oilFlow: record.OIL_FLW,
             waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : record.H2O_FLG,
             bulkDensity: record.BULK_DENS_PCT,
             moisture: record.MOIST_PCT,
@@ -168,7 +168,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     const newData: HistoricalData = {
       date: new Date().toISOString(),
       plant: this.selectedPlant,
-      oilUsed: this.oilUsed,
+      oilFlow: this.oilFlow,
       waterOn: this.waterOn,
       bulkDensity: this.bulkDensity,
       moisture: this.moisture,
@@ -179,14 +179,14 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
     console.log('saveData', newData);
 
-    this.coalBulkMoistService.saveData(+this.selectedPlant, date, +this.bulkDensity, +this.moisture, this.currentuser, +this.oilUsed, waterOnValue, this.comments)
+    this.coalBulkMoistService.saveData(+this.selectedPlant, date, +this.bulkDensity, +this.moisture, this.currentuser, +this.oilFlow, waterOnValue, this.comments)
       .subscribe(
         response => {
           if (response) {
             this.dataSource.data = [newData, ...this.dataSource.data];
             this.selectedDate = '';
             this.selectedPlant = '';
-            this.oilUsed = '';
+            this.oilFlow = '';
             this.waterOn = 'Off';
             this.bulkDensity = '';
             this.moisture = '';
@@ -222,7 +222,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             this.dataSource.data = data.map(record => ({
               date: record.INPUT_EDT,
               plant: record.COKE_PLANT_NO,
-              oilUsed: record.OIL_FLW,
+              oilFlow: record.OIL_FLW,
               waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : record.H2O_FLG,
               bulkDensity: record.BULK_DENS_PCT,
               moisture: record.MOIST_PCT,
@@ -242,7 +242,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             this.dataSource.data = data.map(record => ({
               date: record.INPUT_EDT,
               plant: record.COKE_PLANT_NO,
-              oilUsed: record.OIL_FLW,
+              oilFlow: record.OIL_FLW,
               waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : record.H2O_FLG,
               bulkDensity: record.BULK_DENS_PCT,
               moisture: record.MOIST_PCT,
@@ -332,7 +332,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     // Reset all the input fields to their default values
     this.selectedDate = '';
     this.selectedPlant = '';
-    this.oilUsed = '';
+    this.oilFlow = '';
     this.waterOn = 'Off';
     this.bulkDensity = '';
     this.moisture = '';

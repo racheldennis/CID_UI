@@ -28,8 +28,9 @@ interface Operator {
 }
 
 interface CoalTreatment {
+  cp: string;
   sampleTime: string;
-  oilUsed: string;
+  oilFlow: string;
   waterOn: string;
   bulkDensity: string;
   moisture: string;
@@ -73,6 +74,9 @@ export class MainComponent implements OnInit {
   totalScraperLoads!: number;
   isView = false;
   operation_hide = true;
+  isAdmin = false;
+  isOp = false;
+  isUser = false;
   opLogs: Operator[] = [];
   shiftRptNo : number | null = null;
   shiftRptDate!: string;
@@ -148,7 +152,10 @@ export class MainComponent implements OnInit {
         console.error('Error occurred while subscribing to operationHide$: ', err);
       }
     });
-
+    
+    this.isAdmin = this.authService.getAdminAccess();
+    this.isOp = this.authService.getOpAccess();
+    this.isUser = this.authService.getUserAccess();
     // Subscribe to changes in isView$
     this.viewsubscription = this.stateService.isView$.subscribe(isView => {
       this.isView = isView;});
@@ -270,6 +277,10 @@ export class MainComponent implements OnInit {
     // If there are disabled indexes, format the message
     if (disabledUsageIndexes.length > 0) {
       disabledButtons.push(`Save Coal Usage ${disabledUsageIndexes.join(', ')}`);
+      this.saveChangesService.initializeState(true);
+    }
+    else{
+      this.saveChangesService.initializeState(false);
     }
 
     // If any buttons are disabled, show the snackbar with the list
@@ -290,7 +301,7 @@ export class MainComponent implements OnInit {
   getUser(): void {
     this.authService.getUserName().subscribe(
       (userData) => {
-        this.operator = userData[0].OS_User_Name.toUpperCase();
+        this.operator = userData[0].OS_User_Name;
         console.log('user:', this.operator);
       },
       error => {
@@ -317,7 +328,8 @@ export class MainComponent implements OnInit {
     console.log('Unsavedchanges true' + unsavedData);
   }
   
-  operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'workHours', 'operator', 'deliveredOn'];
+  // operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'workHours', 'operator', 'deliveredOn'];
+  operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'operator', 'deliveredOn'];
 
   comments = {
     hAndS: '',
@@ -405,7 +417,9 @@ export class MainComponent implements OnInit {
   }
   
   deleteUsageLog(element: CoalUsage) {
-    if (this.shiftRptNo !== null) {
+    const confirmation = confirm('Do you want to proceed with deleting this Coal Usage Log?');
+
+    if (confirmation && this.shiftRptNo !== null) {
     this.coalUsageService.deleteData(element.coal.coalId)
     .subscribe((success) => {
       if (success) {
@@ -434,21 +448,21 @@ export class MainComponent implements OnInit {
 
 console.log('Deleting log:', element);  }
   
-  coalTreatmentColumns: string[] = ['sampleTime', 'oilUsed', 'waterOn', 'bulkDensity', 'moisture', 'comment'];
+  coalTreatmentColumns: string[] = ['cp', 'sampleTime', 'oilFlow', 'waterOn', 'bulkDensity', 'moisture', 'comment'];
 
   // dataSource = new MatTableDataSource(COALTREATMENT_CHANGE_DATA);
 
 
   onOilUsedChange(treatment: CoalTreatment): void {
-    // Perform any action you want when the oil used value changes
-    console.log('Oil Used changed:', treatment.oilUsed);
+    // Perform any action you want when the oil Flow value changes
+    console.log('Oil Flow changed:', treatment.oilFlow);
   }
   
-  validateOilUsed(oilUsed: string): boolean {
-    // Validate if the oil used value is between 0 and 10 with at most 1 decimal place
-    const oilUsedRegex = /^\d+(\.\d{1})?$/; // Regex to match numbers with at most one decimal place
-    const numericValue = parseFloat(oilUsed);
-    return oilUsedRegex.test(oilUsed) && numericValue >= 0 && numericValue <= 10;
+  validateOilUsed(oilFlow: string): boolean {
+    // Validate if the oil Flow value is between 0 and 10 with at most 1 decimal place
+    const oilFlowRegex = /^\d+(\.\d{1})?$/; // Regex to match numbers with at most one decimal place
+    const numericValue = parseFloat(oilFlow);
+    return oilFlowRegex.test(oilFlow) && numericValue >= 0 && numericValue <= 10;
   }
   
 
@@ -460,7 +474,7 @@ console.log('Deleting log:', element);  }
     chuteCleaningCmnt: '',
     pantLegChuteCleaning: false,
     pantLegChuteCleaningCmnt: '',
-    buildUpCondition: 'Minimal',
+    buildUpCondition: '',
     comment: ''
   };
 
@@ -501,8 +515,9 @@ console.log('Deleting log:', element);  }
 
   addTreatmentRow(): void {
     const newTreatment: CoalTreatment = {
+      cp: '',
       sampleTime: new Date().toISOString(),
-      oilUsed: 0.1.toString(),
+      oilFlow: 0.1.toString(),
       waterOn: '',
       bulkDensity: '',
       moisture: '',
@@ -917,8 +932,9 @@ console.log('Deleting log:', element);  }
         // Process coal treatment data as needed
         console.log('Coal treatment data:', data);
         this.treatLogs = data.map(item => ({
+          cp: item.COKE_PLANT_NO,
           sampleTime: item.INPUT_EDT,
-          oilUsed: item.OIL_FLW,
+          oilFlow: item.OIL_FLW,
           waterOn: item.H2O_FLG,
           bulkDensity: item.BULK_DENS_PCT,
           moisture: item.MOIST_PCT,

@@ -214,7 +214,7 @@
         
         <div *ngIf="element.newBlend.coalDName">
           <mat-form-field appearance="fill" class="form-field">
-            <mat-select [(ngModel)]="element.newBlend.coalDName" placeholder="Coal D Name" (selectionChange)="onInputChange(i + 1 + ': Coal D Name')" required>
+            <mat-select [(ngModel)]="element.newBlend.coalDName" placeholder="Coal D Name" (selectionChange)="onInputChange(i + 1 + ': Coal D Name')">
               <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
             </mat-select>
             <mat-label>Coal D Name</mat-label>
@@ -229,7 +229,6 @@
               pattern="[0-9]*" 
               min="0" 
               max="100" 
-              required 
               #coalDPct="ngModel" 
               (ngModelChange)="onCoalPctChange(coalDPct, element, i + 1 + 'Coal D Percent')"
 
@@ -276,7 +275,7 @@
         <div *ngIf="!operation_hide; else displayComment">
           <mat-form-field appearance="fill" class="comment-field">
             <mat-label>Comment</mat-label>
-            <textarea matInput [(ngModel)]="element.comment" placeholder="Enter comment" (input)="onInputChange(i + 1 + ': Comment')" required></textarea>
+            <textarea matInput [(ngModel)]="element.comment" placeholder="Enter comment"  maxlength="3000" (input)="onInputChange(i + 1 + ': Comment')"></textarea>
             <!-- <mat-error *ngIf="!element.comment">
               Required
             </mat-error> -->
@@ -308,11 +307,10 @@
         <div class="button-container">
           <button mat-button color="accent" 
           [disabled]="operation_hide || 
-          !log.deliveredOn || !log.cokePlant || !log.comment ||
+          !log.deliveredOn || !log.cokePlant ||
           !log.newBlend.coalAPct || log.newBlend.coalAPct.invalid || 
           !log.newBlend.coalBPct || log.newBlend.coalBPct.invalid || 
-          !log.newBlend.coalCPct || log.newBlend.coalCPct.invalid || 
-          !log.newBlend.coalDPct || log.newBlend.coalDPct.invalid" 
+          !log.newBlend.coalCPct || log.newBlend.coalCPct.invalid" 
           (click)="saveLog(log)">
     Save
   </button>        </div>
@@ -331,21 +329,18 @@
   <h2 mat-dialog-title style="text-align: center;">Add New Blend</h2>
   <mat-dialog-content class="dialog-content">
     <!-- Previous Blend ID -->
-    <div class="blend-container">
-      <mat-form-field appearance="fill">
+    <!-- <div class="blend-container"> -->
+      <!-- <mat-form-field appearance="fill">
         <mat-label>Previous Blend ID</mat-label>
         <mat-select [(ngModel)]="newBlend.previous_blend_id" required>
           <mat-option *ngFor="let previousBlendId of previousBlendIds" [value]="previousBlendId">
             {{ previousBlendId }}
           </mat-option>
         </mat-select>
-        <!-- <mat-error *ngIf="!newBlend.previous_blend_id">
-          Required
-        </mat-error> -->
-      </mat-form-field>
+      </mat-form-field> -->
 
       <!-- Coke Plant Number -->
-      <mat-form-field appearance="fill">
+      <mat-form-field appearance="fill" style="display: flex;">
         <mat-label>Coke Plant</mat-label>
         <mat-select [(ngModel)]="newBlend.coke_plant_no" required>
           <mat-option value="2">2</mat-option>
@@ -355,7 +350,7 @@
           Required
         </mat-error> -->
       </mat-form-field>
-    </div>
+    <!-- </div> -->
 
     <!-- Coal A -->
     <div class="blend-container">
@@ -459,7 +454,7 @@
     <div class="blend-container">
       <mat-form-field appearance="fill">
         <mat-label>Coal D Name</mat-label>
-        <mat-select [(ngModel)]="newBlend.coal_d_name" required>
+        <mat-select [(ngModel)]="newBlend.coal_d_name">
           <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
         </mat-select>
         <!-- <mat-error *ngIf="!newBlend.coal_d_name">
@@ -476,7 +471,6 @@
           type="number"
           min="0"
           max="100"
-          required
           #coalDPct="ngModel"
           (ngModelChange)="coalDPct.control.updateValueAndValidity()"
         />
@@ -493,8 +487,8 @@
         <textarea
           matInput
           [(ngModel)]="newBlend.comnt"
-          required
           placeholder="Enter comment"
+          maxlength="3000"
         ></textarea>
         <!-- <mat-error *ngIf="!newBlend.comnt">
           Required
@@ -520,14 +514,10 @@
         coalAPct.invalid || 
         coalBPct.invalid || 
         coalCPct.invalid || 
-        coalDPct.invalid || 
-        !newBlend.previous_blend_id || 
         !newBlend.coke_plant_no ||
         !newBlend.coal_a_name ||
         !newBlend.coal_b_name ||
-        !newBlend.coal_c_name ||
-        !newBlend.coal_d_name ||
-        !newBlend.comnt
+        !newBlend.coal_c_name
       " 
       (click)="addLog()">Save</button>
   </mat-dialog-actions>

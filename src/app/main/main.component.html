@@ -3,7 +3,8 @@
 </button> -->
 
 <div class="main-container">
-    <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null || isOpWorkHoursInvalid()" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOps()"> Save Ops</button>
+  <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOps()"> Save Ops</button>
+    <!-- <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null || isOpWorkHoursInvalid()" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOps()"> Save Ops</button> -->
   <h3 #h3Element>Operators</h3>
   <table mat-table [dataSource]="opLogs" class="mat-elevation-z8">
     <!-- Operator Column -->
@@ -55,7 +56,7 @@
       </td>
     </ng-container>
     <!-- Work Hours Column -->
-    <ng-container matColumnDef="workHours">
+    <!-- <ng-container matColumnDef="workHours">
       <th mat-header-cell *matHeaderCellDef> Work Hours </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div *ngIf="!operation_hide && !isView; else opDisplay">
@@ -63,7 +64,6 @@
           <mat-label>Work Hours</mat-label>
           <input matInput type="number" [(ngModel)]="row.workHours" #workHoursField="ngModel" (input)="onInputChange('Operators ' + (i + 1) + ': Work Hours')" [min]="0" [max]="12" [disabled]="isView || operation_hide" required>
           <mat-error *ngIf="row.workHours < 0 || row.workHours > 12">
-            <!-- <mat-error *ngIf="workHoursField.invalid && (workHoursField.dirty || workHoursField.touched)"> -->
             Between 0 and 12 ONLY
           </mat-error>
         </mat-form-field>
@@ -72,7 +72,7 @@
         {{ row.workHours }}
       </ng-template>
       </td>
-    </ng-container>
+    </ng-container> -->
     <!-- Operator Column -->
     <ng-container matColumnDef="operator">
       <th mat-header-cell *matHeaderCellDef> Operator </th>
@@ -96,7 +96,7 @@
       <mat-card-content class="mat-elevation-z8" [ngStyle]="{ 'padding-top': '25px' }">
         <!-- <div *ngIf="!operation_hide && !isView; else hAndsDisplay"> -->
         <mat-form-field class="full-width" [ngStyle]="{ 'display': 'inline' }">
-          <textarea matInput [(ngModel)]="comments.hAndS" (input)="onInputChange('H&S Comment')" placeholder="Box for comments/observations/work done/issues recognized regarding H&S" [disabled]="isView || operation_hide"></textarea>
+          <textarea matInput [(ngModel)]="comments.hAndS" (input)="onInputChange('H&S Comment')" placeholder="Box for comments/observations/work done/issues recognized regarding H&S" maxlength="4000" [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
         <!-- </div>
         <ng-template #hAndsDisplay>
@@ -113,7 +113,7 @@
       <mat-card-content class="mat-elevation-z8" [ngStyle]="{ 'padding-top': '25px' }">
         <!-- <div *ngIf="!operation_hide && !isView; else shiftDisplay"> -->
         <mat-form-field class="full-width" [ngStyle]="{ 'display': 'inline' }">
-          <textarea matInput [(ngModel)]="comments.shift" (input)="onInputChange('Shift Comment')" placeholder="Box for comments/observations/work done/issues in shift that are not covered elsewhere" [disabled]="isView || operation_hide"></textarea>
+          <textarea matInput [(ngModel)]="comments.shift" (input)="onInputChange('Shift Comment')" placeholder="Box for comments/observations/work done/issues in shift that are not covered elsewhere" maxlength="4000" [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
       <!-- </div>
       <ng-template #shiftDisplay>
@@ -199,8 +199,8 @@
         <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
         <mat-form-field>
           <mat-label>Comment</mat-label>
-          <textarea matInput [(ngModel)]="row.comment" (input)="onInputChange('Coal Usage ' + (i + 1) + ': Vibrator/Air Blaster Usage & Comments')" 
-          [disabled]="isView || operation_hide" required></textarea>
+          <textarea matInput [(ngModel)]="row.comment" maxlength="1000" (input)="onInputChange('Coal Usage ' + (i + 1) + ': Vibrator/Air Blaster Usage & Comments')" 
+          [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
       </div>
       <ng-template #coalUsageDisplay>
@@ -231,6 +231,13 @@
   <h3 #h3Element >Coal Treatment </h3>
 
   <table mat-table [dataSource]="treatLogs" class="mat-elevation-z8">
+    <ng-container matColumnDef="cp">
+      <th mat-header-cell *matHeaderCellDef> Coke Plant </th>
+      <td mat-cell *matCellDef="let row">
+          {{ row.cp }}
+      </td>
+    </ng-container>
+
     <!-- Sample Time Column -->
     <ng-container matColumnDef="sampleTime">
       <th mat-header-cell *matHeaderCellDef> Sample Time </th>
@@ -249,14 +256,14 @@
       </td>
     </ng-container>
   
-    <!-- Oil Used Column -->
-    <ng-container matColumnDef="oilUsed">
-      <th mat-header-cell *matHeaderCellDef> Oil Used </th>
+    <!-- Oil Flow Column -->
+    <ng-container matColumnDef="oilFlow">
+      <th mat-header-cell *matHeaderCellDef> Oil Flow (l/m) </th>
       <td mat-cell *matCellDef="let treatment">
-        {{ treatment.oilUsed}}
+        {{ treatment.oilFlow}}
         <!-- <mat-form-field appearance="fill">
-          <input matInput [(ngModel)]="treatment.oilUsed" type="number" step="0.1" min="0" max="10" (input)="onOilUsedChange(treatment)" [disabled]="isView || operation_hide">
-          <mat-error *ngIf="!validateOilUsed(treatment.oilUsed)">Oil Used must be between 0 and 10 with at most 1 decimal place.</mat-error>
+          <input matInput [(ngModel)]="treatment.oilFlow" type="number" step="0.1" min="0" max="10" (input)="onOilUsedChange(treatment)" [disabled]="isView || operation_hide">
+          <mat-error *ngIf="!validateOilUsed(treatment.oilFlow)">Oil Flow must be between 0 and 10 with at most 1 decimal place.</mat-error>
         </mat-form-field> -->
       </td>
     </ng-container>
@@ -276,7 +283,7 @@
   
     <!-- Bulk Density Column -->
     <ng-container matColumnDef="bulkDensity">
-      <th mat-header-cell *matHeaderCellDef> Bulk Density </th>
+      <th mat-header-cell *matHeaderCellDef> Bulk Density (lbs/ft³) </th>
       <td mat-cell *matCellDef="let treatment">
         {{ treatment.bulkDensity }}
         <!-- <mat-form-field appearance="fill">
@@ -287,7 +294,7 @@
   
     <!-- Moisture Column -->
     <ng-container matColumnDef="moisture">
-      <th mat-header-cell *matHeaderCellDef> Moisture </th>
+      <th mat-header-cell *matHeaderCellDef> Moisture (%) </th>
       <td mat-cell *matCellDef="let treatment">
         {{ treatment.moisture }}
         <!-- <mat-form-field appearance="fill">
@@ -343,7 +350,7 @@
             Hammermill Chute Cleaning
         <mat-checkbox [(ngModel)]="hammerMill.chuteCleaning" [disabled]="isView || operation_hide"></mat-checkbox>
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
-          <textarea matInput [(ngModel)]="hammerMill.chuteCleaningCmnt" placeholder="Box for Comments"  (input)="onInputChange('Hammermill: Hammermill Chute Cleaning Comment')" [disabled]="isView || operation_hide"></textarea>
+          <textarea matInput [(ngModel)]="hammerMill.chuteCleaningCmnt" placeholder="Box for Comments" maxlength="4000" (input)="onInputChange('Hammermill: Hammermill Chute Cleaning Comment')" [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
       </mat-card-content>
     </div>
@@ -352,7 +359,7 @@
       Pant-Leg Chute Cleaning 
         <mat-checkbox [(ngModel)]="hammerMill.pantLegChuteCleaning" [disabled]="isView || operation_hide"></mat-checkbox>
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
-          <textarea matInput [(ngModel)]="hammerMill.pantLegChuteCleaningCmnt" placeholder="Box for Comments" (input)="onInputChange('Hammermill: Pant-Leg Chute Cleaning Comment')"  [disabled]="isView || operation_hide"></textarea>
+          <textarea matInput [(ngModel)]="hammerMill.pantLegChuteCleaningCmnt" placeholder="Box for Comments" maxlength="4000" (input)="onInputChange('Hammermill: Pant-Leg Chute Cleaning Comment')"  [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
       </mat-card-content>
   </div>
@@ -370,7 +377,7 @@
   <mat-card-content class="mat-elevation-z8">
         Comments:
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
-          <textarea matInput [(ngModel)]="hammerMill.comment" placeholder="Box for Comments"  (input)="onInputChange('Hammermill: Comments')" [disabled]="isView || operation_hide"></textarea>
+          <textarea matInput [(ngModel)]="hammerMill.comment" placeholder="Box for Comments" maxlength="4000" (input)="onInputChange('Hammermill: Comments')" [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
       </mat-card-content>
     </div>
@@ -391,17 +398,17 @@
         <mat-checkbox [(ngModel)]="coalBuildUp.vacTruckUsed" [disabled]="isView || operation_hide"></mat-checkbox>
       </mat-card-content>
 
-      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '25px', 'padding-top': '10px', 'padding-bottom': '5px'}">
+      <!-- <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '25px', 'padding-top': '10px', 'padding-bottom': '5px'}">
          Area(s) Cleaned
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
-          <textarea matInput [(ngModel)]="coalBuildUp.areasCleaned" placeholder="Box for Comments" (input)="onInputChange('Coal Build Up: Area(s) Cleaned Comment')"  [disabled]="isView || operation_hide"></textarea>
+          <textarea matInput [(ngModel)]="coalBuildUp.areasCleaned" placeholder="Box for Comments" maxlength="4000" (input)="onInputChange('Coal Build Up: Area(s) Cleaned Comment')"  [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
-      </mat-card-content>
+      </mat-card-content> -->
 
       <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '25px', 'padding-top': '10px', 'padding-bottom': '5px'}">
         Build-up Condition in different areas of Coal Handling
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
-          <textarea matInput [(ngModel)]="coalBuildUp.buildUpCondition" placeholder="Box for Comments" (input)="onInputChange('Coal Build Up: Build-up Condition in different areas of Coal Handling Comment')"  [disabled]="isView || operation_hide"></textarea>
+          <textarea matInput [(ngModel)]="coalBuildUp.buildUpCondition" placeholder="Box for Comments" maxlength="4000" (input)="onInputChange('Coal Build Up: Build-up Condition in different areas of Coal Handling Comment')"  [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
       </mat-card-content>
     </div>
@@ -418,7 +425,7 @@
     <mat-card-content class="mat-elevation-z8">Any Side Rubber Adjustments
       <mat-checkbox [(ngModel)]="conveyorBelts.sideRubberAdjustments" [disabled]="isView || operation_hide"></mat-checkbox>
       <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
-        <textarea matInput [(ngModel)]="conveyorBelts.sideRubberAdjustmentsCmnt" placeholder="Box for Comments" (input)="onInputChange('Conveyor Belts: Any Side Rubber Adjustments Comment')"  [disabled]="isView || operation_hide"></textarea>
+        <textarea matInput [(ngModel)]="conveyorBelts.sideRubberAdjustmentsCmnt" placeholder="Box for Comments" maxlength="4000" (input)="onInputChange('Conveyor Belts: Any Side Rubber Adjustments Comment')"  [disabled]="isView || operation_hide"></textarea>
       </mat-form-field>
     </mat-card-content>
   </mat-card>

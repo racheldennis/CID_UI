@@ -41,7 +41,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   shiftDialogHtml: string = '';
   dialogData!: ShiftLog;
   operation_hide = true;
-  displayedColumns: string[] = ['action', 'shiftDate', 'shift', 'comment', 'operator', 'delete'];
+  displayedColumns: string[] = ['action', 'shiftDate', 'shift', 'comment', 'operator'];
+  // , 'delete'];
   // shiftLogs = ELEMENT_DATA;
   shiftLogs: ShiftLog[] = [];
   pagedShiftLogs: ShiftLog[] = [];

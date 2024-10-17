@@ -60,14 +60,14 @@
       </ng-container>
 
       <!-- Action Column -->
-      <ng-container matColumnDef="delete">
+      <!-- <ng-container matColumnDef="delete">
         <th mat-header-cell *matHeaderCellDef> Action </th>
         <td mat-cell *matCellDef="let log">
           <div class="button-container">
             <button mat-button color="warn" [disabled]="operation_hide || !isWithin13Hours(log.shiftDate)"  (click)="deleteLog(log)">Delete</button>
           </div>
         </td>
-      </ng-container>
+      </ng-container> -->
 
       <!-- Header and Row Definitions -->
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>

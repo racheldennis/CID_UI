@@ -314,7 +314,7 @@ ngOnInit(): void {
 
   saveLog(element: BlendChange) {
     const {coalAPct, coalBPct, coalCPct, coalDPct} = element.newBlend;
-    if (this.validatePercentages({coalAPct, coalBPct, coalCPct, coalDPct})){
+    if (this.validatePercentages({coalAPct, coalBPct, coalCPct, coalDPct}) || this.validatePercentages({coalAPct, coalBPct, coalCPct}) && coalDPct == null && element.newBlend.coalDName == null){
     const date = this.formatDate(new Date().toISOString());
         this.coalBlendsService.updateBlend(element.newBlend.blendId, element.previousBlend.blendId, +element.cokePlant, element.newBlend.coalAPct, element.newBlend.coalBPct, element.newBlend.coalCPct, element.newBlend.coalDPct, element.newBlend.coalAName, element.newBlend.coalBName, element.newBlend.coalCName, element.newBlend.coalDName, element.comment, date, element.operator).subscribe(
         response => {
@@ -556,7 +556,7 @@ ngOnInit(): void {
   addLog(): void {
     this.newBlend.operator = this.operator;
     const {coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct} = this.newBlend;
-    if (this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct})){
+    if (this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct}) || this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct}) && coal_d_pct == null && this.newBlend.coal_d_name == null){
     this.coalBlendsService
       .addBlend(
         this.newBlend.previous_blend_id || 0,
@@ -589,6 +589,18 @@ ngOnInit(): void {
             this.saveChangesService.setUnsavedChanges(false);
             // this.closeDialog(); // Optionally close the dialog after saving
             // this.getBlendChanges();
+            // Clear newBlend values after successful save
+            this.newBlend.coke_plant_no = undefined;
+            this.newBlend.coal_a_pct = 0;
+            this.newBlend.coal_b_pct = 0;
+            this.newBlend.coal_c_pct = 0;
+            this.newBlend.coal_d_pct = 0;
+            this.newBlend.coal_a_name = '';
+            this.newBlend.coal_b_name = '';
+            this.newBlend.coal_c_name = '';
+            this.newBlend.coal_d_name = '';
+            this.newBlend.comnt = '';
+            this.newBlend.operator = '';
           } else {
             console.error('Failed to save data: unexpected result');
             this.snackBar.open('Failed to save data', 'Close', {
