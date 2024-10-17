@@ -107,10 +107,33 @@
 
     <mat-toolbar>
       <nav mat-tab-nav-bar>
-        <ng-container *ngFor="let link of mainNavLinks" class="sub-nav">
-          <a mat-tab-link [routerLink]="link.link" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive || (isShiftTabActive() && highlightedAction)" (click)="onTabChange(link.link)">
-            <span [class.active-tab]="link.link === '/shifts' && (rla.isActive || (isShiftTabActive() && highlightedAction))">{{ link.label }}</span>
-          </a>
+        <ng-container *ngFor="let link of mainNavLinks">
+          <ng-container *ngIf="link.label !== 'Links'; else dropdownMenu">
+            <a mat-tab-link 
+               [routerLink]="link.link" 
+               routerLinkActive #rla="routerLinkActive" 
+               [active]="rla.isActive || (isShiftTabActive() && highlightedAction)" 
+               (click)="onTabChange(link.link)">
+              <span [class.active-tab]="link.link === '/shifts' && (rla.isActive || (isShiftTabActive() && highlightedAction))">
+                {{ link.label }}
+              </span>
+            </a>
+          </ng-container>
+          <ng-template #dropdownMenu>
+            <a mat-tab-link
+              [routerLink]="link.link" 
+              routerLinkActive #rla="routerLinkActive" 
+              [active]="rla.isActive || (isShiftTabActive() && highlightedAction)" 
+              (click)="onTabChange(link.link)" [matMenuTriggerFor]="linksMenu" >
+              {{ link.label }}
+              <mat-icon>arrow_drop_down</mat-icon>
+            </a>
+            <mat-menu #linksMenu="matMenu">
+              <button mat-menu-item *ngFor="let dropdownLink of dropdownLinks" (click)="redirectTo(dropdownLink.url)">
+                {{ dropdownLink.label }}
+              </button>
+            </mat-menu>
+          </ng-template>
         </ng-container>
       </nav>
     </mat-toolbar>

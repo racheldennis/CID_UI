@@ -38,13 +38,15 @@ export class HeaderComponent implements OnInit {
   windowsAuthentication!: WindowsAuthenticationModel[]; // Array to hold Windows authentication data
   operation_hide = true; // Boolean to hide certain operations based on access
   highlightedAction = false; // Boolean to track whether tabs should be enabled
-  retreivedAllData = false;
+  retrievedAllData = false;
   currentTab: string; // Holds the currently selected tab
   isAdmin: boolean = false;
   isOp: boolean = false;
+  isUser: boolean = false;
 
   mainNavLinks: any[];  // Main Navigation Links
   subNavLinks: any[];   // Sub Navigation Links for the Shifts
+  dropdownLinks: any[];   // Dropdown Link Tabs for the Links Tab
 
   constructor(
     private authService: AuthService, 
@@ -87,6 +89,7 @@ export class HeaderComponent implements OnInit {
       { label: 'Shifts', link: '/shifts' },
       { label: 'Coal KPI\'s', link: '/coal-kpis' },
       { label: 'Blend Change', link: '/blend-change' },
+      { label: 'Links'},
     ];
 
     // Initialize Sub Tab Links for Shifts
@@ -95,6 +98,13 @@ export class HeaderComponent implements OnInit {
       { label: 'Scraper Log', link: '/scraper-log' },
       { label: 'Coke Plant 2', link: '/coke-plant-2' },
       { label: 'Coke Plant 3', link: '/coke-plant-3' },
+    ];
+
+    this.dropdownLinks = [
+      { label: 'Link 1', url: 'https://example.com/link1' },
+      { label: 'Link 2', url: 'https://example.com/link2' },
+      { label: 'Link 3', url: 'https://example.com/link3' },
+      { label: 'Link 4', url: 'https://example.com/link4' },
     ];
 
 
@@ -114,7 +124,7 @@ export class HeaderComponent implements OnInit {
         this.isAdmin = this.authService.getAdminAccess();
         this.isOp = this.authService.getOpAccess();
         this.authService.setOperationHide(!(this.isAdmin || this.isOp));
-        this.retreivedAllData = true; // Data retrieval flag
+        this.retrievedAllData = true; // Data retrieval flag
       },
       (error) => { console.log('Cant get getUserADGroups()', error); }
     );
@@ -149,6 +159,10 @@ export class HeaderComponent implements OnInit {
     //     console.log('Route Changed to:', this.currentTab);
     //   }
     // });
+  }
+
+  redirectTo(url: string) {
+    window.open(url, '_blank'); // Opens the URL in a new tab
   }
 
 // if shift Log is selected then the following tabs is accessible to the user
