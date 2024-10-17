@@ -191,7 +191,7 @@ ngOnInit(): void {
   getUser(): void {
     this.authService.getUserName().subscribe(
       (userData) => {
-        this.operator = userData[0].OS_User_Name.toUpperCase();
+        this.operator = userData[0].OS_User_Name;
         console.log('Current user:', this.operator);
       },
       error => {
@@ -280,7 +280,7 @@ ngOnInit(): void {
           emplName: employee.NOVL_IDENT_NAME
     //       emplName: employee.NOVL_IDENT_NAME !== " " 
     // ? employee.NOVL_IDENT_NAME 
-    // : employee.LOGIN_IDENT_NAME.toUpperCase()
+    // : employee.LOGIN_IDENT_NAME
         }));
         console.log('Employee Names:', this.employeeNames);
       },
@@ -526,6 +526,13 @@ ngOnInit(): void {
     if (unsavedData != undefined){
       this.saveChangesService.setUnsavedChanges(true, unsavedData);
       console.log('Unsavedchanges true' + unsavedData);
+    }
+  }
+
+  onCancelClick(): void {
+    const confirmed = confirm('Click Ok to proceed to cancel. Any unsaved changes will be lost.');
+    if (confirmed) {
+      this.dialog.closeAll();
     }
   }
 

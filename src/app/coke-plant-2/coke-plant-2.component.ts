@@ -197,7 +197,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     let opName = '';
     this.authService.getUserName().subscribe(
       (userData) => {
-        opName = userData[0].OS_User_Name.toUpperCase();
+        opName = userData[0].OS_User_Name;
         console.log('opName', opName);
         this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
           (userData) => {
@@ -273,7 +273,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
           emplName: employee.NOVL_IDENT_NAME
     //       emplName: employee.NOVL_IDENT_NAME !== " " 
     // ? employee.NOVL_IDENT_NAME 
-    // : employee.LOGIN_IDENT_NAME.toUpperCase()
+    // : employee.LOGIN_IDENT_NAME
         }));
         console.log('Employee Names:', this.employeeNames);
       },
@@ -814,9 +814,17 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   //   }, 1000); 
   //   }
       
+  onCancelClick(): void {
+    const confirmed = confirm('Click Ok to proceed to cancel. Any unsaved changes will be lost.');
+    if (confirmed) {
+      this.dialog.closeAll();
+    }
+  }
       
       deleteLog(element: CP2) {
-        if (this.shiftRptNo !== null) {
+        const confirmation = confirm('Do you want to proceed with deleting this Coke Plant 2 Log?');
+
+        if (confirmation && this.shiftRptNo !== null) {
 
           this.coalRunSupplyService.removeRun(this.shiftRptNo, +element.seqId)
             .subscribe((success) => {

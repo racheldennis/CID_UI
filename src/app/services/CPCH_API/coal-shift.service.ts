@@ -80,7 +80,7 @@ export class CoalShiftService {
       map((employeeData: EmplModel[]) => 
       employeeData.map(employee => employee.NOVL_IDENT_NAME).sort() // Sort the list if needed
 
-      // employeeData.map(employee => employee.NOVL_IDENT_NAME === '' || !employee.NOVL_IDENT_NAME ? employee.LOGIN_IDENT_NAME.toUpperCase() : employee.NOVL_IDENT_NAME).sort() // Sort the list if needed
+      // employeeData.map(employee => employee.NOVL_IDENT_NAME === '' || !employee.NOVL_IDENT_NAME ? employee.LOGIN_IDENT_NAME : employee.NOVL_IDENT_NAME).sort() // Sort the list if needed
       )
     );
   }

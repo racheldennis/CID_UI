@@ -243,7 +243,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           shiftLog.operator = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
         // }
         // else {
-        //   shiftLog.operator = employee.LOGIN_IDENT_NAME.toUpperCase();
+        //   shiftLog.operator = employee.LOGIN_IDENT_NAME;
         //   shiftLog.operator = emplNo.toString(); // Assuming 'name' is the property in EmplModel that you want to use for operator
         // }
         this.updatePagedData(); // Call updatePagedData after the operator is updated
@@ -286,6 +286,9 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   }
 
   deleteLog(element: ShiftLog) {
+    const confirmation = confirm('Do you want to proceed with deleting this Coal Shift Log?');
+
+    if (confirmation){
     this.coalShiftService.deleteData(element.action)
       .subscribe((success) => {
         if (success) {
@@ -318,6 +321,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
   
   console.log('Deleting log:', element);
+    }
 }
 
   processComment(comment: any): string {
@@ -429,7 +433,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         let opName = '';
         this.authService.getUserName().subscribe(
           (userData) => {
-            opName = userData[0].OS_User_Name.toUpperCase();
+            opName = userData[0].OS_User_Name;
             console.log('opName', opName);
             this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
               (userData) => {

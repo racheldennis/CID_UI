@@ -507,7 +507,7 @@
   </mat-dialog-content>
 
   <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
-    <button mat-raised-button color="primary" mat-dialog-close>Cancel</button>
+    <button mat-raised-button color="primary" (click)="onCancelClick()">Cancel</button>
     <button mat-raised-button color="primary"
       [disabled]="
         operation_hide || 

@@ -9,6 +9,7 @@ export class SaveChangesService {
   // private hasUnsavedChanges = new BehaviorSubject<boolean>(false);
   private unsavedChanges = false;
   private unsavedData = '';
+  public requiredNeeded = false;
 
   setUnsavedChanges(hasUnsavedChanges: boolean, hasUnsavedData?: string) {
     this.unsavedChanges = hasUnsavedChanges;
@@ -45,6 +46,10 @@ export class SaveChangesService {
         observer.complete();
       }, 1000);
     });
+  }
+
+  initializeState(state: boolean): void{
+    this.requiredNeeded = state;
   }
 
   // Get the current unsaved changes status as an observable

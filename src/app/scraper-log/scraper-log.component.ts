@@ -207,7 +207,7 @@ export class ScraperLogComponent implements OnInit {
     let opName = '';
     this.authService.getUserName().subscribe(
       (userData) => {
-        opName = userData[0].OS_User_Name.toUpperCase();
+        opName = userData[0].OS_User_Name;
         console.log('opName', opName);
         this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
           (userData) => {
@@ -236,7 +236,7 @@ export class ScraperLogComponent implements OnInit {
         emplName: employee.NOVL_IDENT_NAME
   //       emplName: employee.NOVL_IDENT_NAME !== " " 
   // ? employee.NOVL_IDENT_NAME 
-  // : employee.LOGIN_IDENT_NAME.toUpperCase()
+  // : employee.LOGIN_IDENT_NAME
       }));
       console.log('Employee Names:', this.employeeNames);
     },
@@ -318,7 +318,7 @@ updateOpName(emplNo: string, scraprLog: ScraperLog): void {
         scraprLog.operator = employee.NOVL_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
       // }
       // else {
-      //   scraprLog.operator = employee.LOGIN_IDENT_NAME.toUpperCase(); // Assuming 'name' is the property in EmplModel that you want to use for operator
+      //   scraprLog.operator = employee.LOGIN_IDENT_NAME; // Assuming 'name' is the property in EmplModel that you want to use for operator
       //   // scraprLog.operator = emplNo.toString(); // Assuming 'name' is the property in EmplModel that you want to use for operator
       // }
     },
@@ -577,8 +577,18 @@ addNewLog(): void {
     this.getScrapper();
   }
   
+  onCancelClick(): void {
+    const confirmed = confirm('Click Ok to proceed to cancel. Any unsaved changes will be lost.');
+    if (confirmed) {
+      this.dialog.closeAll();
+    }
+  }
   
   deleteLog(element: ScraperLog) {
+    const confirmation = confirm('Do you want to proceed with deleting this Scraper Log?');
+
+    if (confirmation && this.shiftRptNo !== null){
+
       this.coalScraprLogService.deleteScraprLog(element.scraperId)
         .subscribe((success) => {
           if (success) {
@@ -622,6 +632,8 @@ addNewLog(): void {
     
     console.log('Deleting log:', element);
     this.getScrapper();
+      }
+
 
   }
 

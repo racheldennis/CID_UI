@@ -220,7 +220,7 @@
   </mat-dialog-content>
 
   <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
-    <button mat-raised-button color="primary" mat-dialog-close>Cancel</button>
+    <button mat-raised-button color="primary"(click)="onCancelClick()">Cancel</button>
     <button mat-raised-button color="primary" [disabled]="!newLog.coal || !newLog.equip || !newLog.loadTime " (click)="addNewLog()">Save</button>
   </mat-dialog-actions>
 </ng-template>

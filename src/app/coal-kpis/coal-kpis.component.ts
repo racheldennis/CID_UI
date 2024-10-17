@@ -266,6 +266,9 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
 
   deleteRow(element: HistoricalData): void {
+    const confirmation = confirm('Do you want to proceed with deleting this Coal Bulk Moisture Log?');
+
+    if (confirmation) {
     this.coalBulkMoistService.deleteData(+element.plant, element.date)
       .subscribe((success) => {
         if (success) {
@@ -290,7 +293,11 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
           verticalPosition: 'bottom'
         });
       });
+    } else {
+      console.log('Deletion canceled by the user.');
   }
+  }
+  
 
   processComment(comment: any): string {
     if (typeof(comment) === 'object') {

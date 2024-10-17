@@ -189,6 +189,18 @@ export class HeaderComponent implements OnInit {
   
 
   onTabChange(newTab: string): void {
+    if (this.saveChangesService.requiredNeeded == true){
+      this.snackBar.open(
+        'You have required fields that are not saved or initialized. Please fill out the following fields and save before switching tabs.',
+        'Close',
+        {
+          duration: 5000, // Duration in milliseconds (5 seconds in this case)
+          verticalPosition: 'top', // You can adjust the position as needed
+          horizontalPosition: 'center',
+          panelClass: ['warning-snackbar'], // Optional: Add a warning class for styling
+        }
+      );
+    }
     this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
       if (unsavedChanges) {  // If there are unsaved changes
         // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and switch tabs.`);

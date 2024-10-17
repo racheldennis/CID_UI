@@ -257,7 +257,7 @@
 
   <!-- Dialog Actions -->
   <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
-    <button mat-raised-button color="primary" mat-dialog-close>Cancel</button>
+    <button mat-raised-button color="primary"(click)="onCancelClick()">Cancel</button>
     <button mat-raised-button color="primary" [disabled]="!newLog.comment || !newLog.from || (timeError || newLog.from >= newLog.to)" (click)="addNewLog()">Save</button>
   </mat-dialog-actions>
 </ng-template>
