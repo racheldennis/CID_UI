@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { SaveChangesService } from './save-changes.service';
 import { Router } from '@angular/router';
+import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +16,8 @@ export class TabService {
 
   constructor(
     private saveChangesService: SaveChangesService,
-    private router: Router
+    private router: Router,
+    private dialog: MatDialog
   ) {}
 
   // Getter for tabsEnabled$ observable
@@ -29,10 +32,11 @@ export class TabService {
 
   // New method to handle unsaved changes and tab switching
   switchTab(newTab: string): void {
-    this.saveChangesService.getUnsavedChanges().subscribe(hasUnsavedChanges => {
+    this.saveChangesService.getUnsavedChanges().subscribe(async hasUnsavedChanges => {
       if (hasUnsavedChanges) {
         // const confirmed = confirm('You have unsaved changes. Do you want to save them before switching tabs?');
-        const confirmed = confirm(`You have unsaved changes.\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
+        // const confirmed = confirm(`You have unsaved changes.\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
+        const confirmed = await ConfirmationDialogComponent.showUnsavedChangesWarning(this.dialog, '');
 
         if (confirmed) {
           // Save changes before switching

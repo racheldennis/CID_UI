@@ -62,16 +62,13 @@
 
       <div>
         <mat-form-field appearance="fill">
-          <mat-label>Oil Flow (l/m) </mat-label>
-          <input matInput type="number" [(ngModel)]="oilFlow" placeholder="0" (input)="onInputChange('Oil Flow')"
-                 [disabled]="operation_hide" min="0" max="10" step="0.01" pattern="^[0-9]+(\.[0-9]{1,2})?$" #oilFlowInput="ngModel" required>
-          <mat-error>
-          <ng-container *ngIf="oilFlowInput.invalid && oilFlow">
-            Value must be between 0 and 10 with at most two decimal places.
-          </ng-container>
-          <!-- <ng-container *ngIf="!oilFlow">
-            Required
-          </ng-container> -->
+          <mat-label>Oil Flow (l/m)</mat-label>
+          <input matInput type="number" [(ngModel)]="oilFlow" placeholder="0" 
+                 (input)="onInputChange('Oil Flow')" [disabled]="operation_hide" 
+                 min="0" max="30" step="0.01" pattern="^[0-9]+(\.[0-9]{1,2})?$" 
+                 #oilFlowInput="ngModel" required>
+          <mat-error *ngIf="oilFlowInput.invalid">
+            Value must be between 0 and 30 with at most two decimal places.
           </mat-error>
         </mat-form-field>
       </div>
@@ -92,17 +89,13 @@
       <div>
         <mat-form-field appearance="fill">
           <mat-label>Bulk Density (lbs/ft³)</mat-label>
-          <input matInput type="number" [(ngModel)]="bulkDensity" placeholder="0.0" (input)="onInputChange('Bulk Density')"
-                 [disabled]="operation_hide" min="0" max="10" step="0.01" 
-                 pattern="^(10(\.00?)?|[0-9](\.[0-9]{1,2})?)$" #bulkDensityInput="ngModel" required>
-          <mat-error>
-          <ng-container *ngIf="(bulkDensityInput.invalid || +bulkDensity < 0 || +bulkDensity > 10 || !isValidOneDecimalPlace(+bulkDensity)) && bulkDensity">
-            Value must be between 0 and 10 with at most two decimal places.
-            </ng-container>
-          <!-- <ng-container *ngIf="!bulkDensity">
-            Required
-          </ng-container> -->
-        </mat-error>
+          <input matInput type="number" [(ngModel)]="bulkDensity" placeholder="0.0" 
+                 (input)="onInputChange('Bulk Density')" [disabled]="operation_hide" 
+                 min="30" max="60" step="0.01" pattern="^(10(\.00?)?|[0-9](\.[0-9]{1,2})?)$" 
+                 #bulkDensityInput="ngModel" required>
+          <mat-error *ngIf="bulkDensityInput.invalid || +bulkDensity < 30 || +bulkDensity > 60">
+            Value must be between 30 and 60 with at most two decimal places.
+          </mat-error>
         </mat-form-field>
       </div>
       
@@ -111,16 +104,13 @@
           <mat-label>Moisture (%)</mat-label>
           <input matInput type="number" [(ngModel)]="moisture" placeholder="0.0" 
                  (input)="onInputChange('Moisture')" [disabled]="operation_hide" 
-                 min="0" max="100" step="0.01" 
-                 pattern="^(100(\.00?)?|[0-9]{1,2}(\.[0-9]{1,2})?)$" #moistureInput="ngModel" required>
-                 
-          <mat-error>
-            <ng-container *ngIf="(moistureInput.invalid || +moisture < 0 || +moisture >= 100 || !isValidOneDecimalPlace(+moisture)) && moisture">
-              Value must be between 0 and 100 with at most two decimal places.
-            </ng-container>
+                 min="0" max="25" step="0.1" 
+                 pattern="^(100(\.00?)?|[0-9]{1,2}(\.[0-9]{1,2})?)$" 
+                 #moistureInput="ngModel" required>
+          <mat-error *ngIf="moistureInput.invalid || +moisture < 0 || +moisture >= 25">
+            Value must be between 0 and 25 with at most one decimal place.
           </mat-error>
         </mat-form-field>
-        
       </div>
       <div style="width: 36%" >
         <mat-form-field appearance="fill" style="width: 100%">

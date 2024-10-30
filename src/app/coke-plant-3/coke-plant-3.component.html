@@ -246,6 +246,7 @@
       <textarea
         matInput
         [(ngModel)]="newLog.comment"
+        (input)="onInputChange()"
         [disabled]="isView || operation_hide"
         placeholder="Enter comment"
       ></textarea>

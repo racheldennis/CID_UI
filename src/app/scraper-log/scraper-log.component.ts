@@ -11,6 +11,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { StateService } from '../services/state.service';
 import { AuthService } from '../services/CPCH_API/auth.service';
 import { SaveChangesService } from '../services/save-changes.service';
+import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 
 
 export interface ScraperLog {
@@ -159,7 +160,7 @@ export class ScraperLogComponent implements OnInit {
     }
   }
 
-  onInputChange(unsavedData: string): void {
+  onInputChange(unsavedData?: string): void {
     
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
@@ -289,10 +290,8 @@ onCoalTypeChange(element: any, unsavedData?: string) {
     element.coal.COAL_TYPE_CD = selectedCoalType.COAL_TYPE_CD;
   }
   
-  if (unsavedData != undefined){
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
-  }
 
 }
 
@@ -302,10 +301,8 @@ onEquipChange(element: any, unsavedData?: string) {
     element.equip.COAL_EQUIP_CD = selectedEquip.COAL_EQUIP_CD;
   }
 
-  if (unsavedData != undefined){
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
-  }
 
 }
 
@@ -411,22 +408,24 @@ updateOpName(emplNo: string, scraprLog: ScraperLog): void {
   // }
 
 openAddLogDialog(dialogTemplate: TemplateRef<any>): void {
-  this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
+  this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
     if (unsavedChanges) {  // If there are unsaved changes
       // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Add New Log.`);
-      const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
+      const confirmed = await ConfirmationDialogComponent.showUnsavedChangesWarning(this.dialog, unsavedData);
       
       if (confirmed) {
         // User clicked "OK" to save changes
         this.getScrapper();
         this.dialog.open(dialogTemplate);
         this.saveChangesService.setUnsavedChanges(false);
+        this.dialogInit();
 
       } 
 
     } else {
       this.dialog.open(dialogTemplate);
       this.saveChangesService.setUnsavedChanges(false);
+      this.dialogInit();
 
 
     }
@@ -443,6 +442,7 @@ addNewLog(): void {
           this.getScrapper();
           // this.dataSource = [this.newLog, ...this.dataSource];
           this.saveChangesService.setUnsavedChanges(false);
+          this.dialogInit();
           this.snackBar.open('Log saved successfully!', 'Close', {
             duration: 2000,
             verticalPosition: 'bottom',
@@ -577,15 +577,36 @@ addNewLog(): void {
     this.getScrapper();
   }
   
-  onCancelClick(): void {
-    const confirmed = confirm('Click Ok to proceed to cancel. Any unsaved changes will be lost.');
-    if (confirmed) {
-      this.dialog.closeAll();
-    }
+  dialogInit(){
+    this.newLog = {
+      scraperId: 0,
+      coal: { COAL_TYPE_CD: '', COAL_NAME: '' },
+      loadTime: (new Date).toISOString(),
+      equip: { COAL_EQUIP_CD: '', COAL_EQUIP_NAME: '' },
+      operator: ''
+    };
   }
   
-  deleteLog(element: ScraperLog) {
-    const confirmation = confirm('Do you want to proceed with deleting this Scraper Log?');
+  async onCancelClick(): Promise<void> {
+    this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
+      if (unsavedChanges) { 
+      const confirmed = await ConfirmationDialogComponent.showCancelWarning(this.dialog);
+    if (confirmed) {
+          this.dialog.closeAll(); // Proceed with closing the dialog
+          this.saveChangesService.setUnsavedChanges(false);
+          this.dialogInit();
+        }
+      }
+      else{
+      this.dialog.closeAll();
+        this.saveChangesService.setUnsavedChanges(false);
+        this.dialogInit();
+    }
+    });
+  }
+  
+  async deleteLog(element: ScraperLog) {
+    const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Scraper Log');
 
     if (confirmation && this.shiftRptNo !== null){
 

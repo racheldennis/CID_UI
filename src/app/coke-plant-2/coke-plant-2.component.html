@@ -244,8 +244,7 @@
     <mat-form-field appearance="fill">
       <mat-label>Comments</mat-label>
       <textarea
-        matInput
-        [(ngModel)]="newLog.comment"
+        (input)="onInputChange()"
         [disabled]="isView || operation_hide"
         placeholder="Enter comment"
       ></textarea>

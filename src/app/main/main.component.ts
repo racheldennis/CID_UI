@@ -18,6 +18,8 @@ import { MatTabChangeEvent } from '@angular/material/tabs';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { AuthService } from '../services/CPCH_API/auth.service';
+import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
 
 interface Operator {
   isOperator: boolean;
@@ -117,7 +119,8 @@ export class MainComponent implements OnInit {
     private http: HttpClient,
     private coalScraprLogService: CoalScraprLogService,
     private snackBar: MatSnackBar,
-    private maintService: MaintService
+    private maintService: MaintService,
+    private dialog: MatDialog,
 
     // private route: ActivatedRoute
     ) {}
@@ -143,7 +146,7 @@ export class MainComponent implements OnInit {
     //   // console.log('Resolved Coke Plant 3 Data:', cokePlant3Data);
     //   // Perform further logic with cokePlant2Data and cokePlant3Data
     // });
-    this.calculateCoalUsageTotals();
+    // this.calculateCoalUsageTotals();
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
@@ -322,7 +325,7 @@ export class MainComponent implements OnInit {
     });
   }
   
-  onInputChange(unsavedData: string): void {
+  onInputChange(unsavedData?: string): void {
     
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
@@ -416,8 +419,9 @@ export class MainComponent implements OnInit {
 
   }
   
-  deleteUsageLog(element: CoalUsage) {
-    const confirmation = confirm('Do you want to proceed with deleting this Coal Usage Log?');
+  async deleteUsageLog(element: CoalUsage) {
+    const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Coal Usage');
+    // const confirmation = confirm('Do you want to proceed with deleting this Coal Usage Log?');
 
     if (confirmation && this.shiftRptNo !== null) {
     this.coalUsageService.deleteData(element.coal.coalId)

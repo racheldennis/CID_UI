@@ -9,6 +9,7 @@ import { StateService } from '../services/state.service';
 import { MatDialog } from '@angular/material/dialog';
 import { AuthService } from '../services/CPCH_API/auth.service';
 import { SaveChangesService } from '../services/save-changes.service';
+import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 
 
 interface CP2 {
@@ -157,7 +158,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   
   }
 
-  onInputChange(unsavedData: string): void {
+  onInputChange(unsavedData?: string): void {
   
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
@@ -171,22 +172,30 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   // }
 
   openAddCP2Dialog(dialogTemplate: TemplateRef<any>): void {
-      this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
+    // const now = new Date();
+    // const hours = now.getHours().toString().padStart(2, '0');
+    // const minutes = now.getMinutes().toString().padStart(2, '0');
+    
+    // this.newLog.from = `${hours}:${minutes}`; // Set current time in 'HH:mm' format
+    console.log(this.newLog.from);
+      this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
         if (unsavedChanges) {  // If there are unsaved changes
           // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Add New Entry.`);
-          const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
+          const confirmed = await ConfirmationDialogComponent.showUnsavedChangesWarning(this.dialog, unsavedData);
           
           if (confirmed) {
             // User clicked "OK" to save changes
             this.loadCoalRuns();
             this.dialog.open(dialogTemplate);
             this.saveChangesService.setUnsavedChanges(false);
+            this.dialogInit();
     
           } 
     
         } else {
           this.dialog.open(dialogTemplate);
           this.saveChangesService.setUnsavedChanges(false);
+          this.dialogInit();
     
     
         }
@@ -526,20 +535,23 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     }
   
     // Compare the ISO strings (they include both date and time)
-    if (element.from && element.to && element.from > element.to) {
-      this.timeError = true;  // Set error flag if 'from' is later than 'to'
-    } else {
-      this.timeError = false;
-    }
+    // if (element.from && element.to && element.from > element.to) {
+    //   this.timeError = true;  // Set error flag if 'from' is later than 'to'
+    // } 
+    // else {
+    //   this.timeError = false;
+    // }
   
+    this.timeError = element.from && element.to ? element.from > element.to : false;
+
+
     console.log('element.from', element.from);  // Full ISO string
     console.log('element.to', element.to);      // Full ISO string
     console.log('TimeError', this.timeError);   // Validation flag
 
-    if (unsavedData != undefined){
-      this.saveChangesService.setUnsavedChanges(true, unsavedData);
-      console.log('Unsavedchanges true' + unsavedData);
-    }
+    this.saveChangesService.setUnsavedChanges(true, unsavedData);
+    console.log('Unsavedchanges true' + unsavedData);
+    
   }
   
   
@@ -813,16 +825,42 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   //     this.loadCoalRuns();
   //   }, 1000); 
   //   }
-      
-  onCancelClick(): void {
-    const confirmed = confirm('Click Ok to proceed to cancel. Any unsaved changes will be lost.');
-    if (confirmed) {
-      this.dialog.closeAll();
-    }
+
+  dialogInit(){
+    this.newLog = {
+      seqId: '',
+      from: '',
+      to: '',
+      eventMinutes: 0,
+      tons: 0,
+      comment: '',
+      operator: {emplNo: '', emplName: ''},
+  
+      deliveredOn: (new Date).toISOString(), // Set default values as needed
+    };
   }
       
-      deleteLog(element: CP2) {
-        const confirmation = confirm('Do you want to proceed with deleting this Coke Plant 2 Log?');
+  async onCancelClick(): Promise<void> {
+    this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
+      if (unsavedChanges) { 
+      const confirmed = await ConfirmationDialogComponent.showCancelWarning(this.dialog);
+        if (confirmed) {
+          this.dialog.closeAll(); // Proceed with closing the dialog
+          this.saveChangesService.setUnsavedChanges(false);
+          this.dialogInit();
+        }
+      }
+      else{
+        this.dialog.closeAll();
+        this.saveChangesService.setUnsavedChanges(false);
+        this.dialogInit();
+      }
+    });
+  }
+      
+      async deleteLog(element: CP2) {
+        const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Coke Plant 2');
+        // const confirmation = confirm('Do you want to proceed with deleting this Coke Plant 2 Log?');
 
         if (confirmation && this.shiftRptNo !== null) {
 

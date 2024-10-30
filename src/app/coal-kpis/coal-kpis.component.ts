@@ -11,6 +11,8 @@ import { AuthService } from '../services/CPCH_API/auth.service';
 import { SaveChangesService } from '../services/save-changes.service';
 import { Router } from '@angular/router';
 import { BaseApiUrl } from '../base-api-url';
+import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
 
 interface HistoricalData {
   date: string;
@@ -66,7 +68,8 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private saveChangesService: SaveChangesService,
     private router: Router,
-    private _baseApiUrl: BaseApiUrl
+    private _baseApiUrl: BaseApiUrl,
+    private dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
@@ -94,7 +97,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     this.dataSource.sort = this.sort;
   }
 
-  onInputChange(unsavedData: string): void {
+  onInputChange(unsavedData?: string): void {
     
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     // console.log('Unsavedchanges true' + unsavedData);
@@ -265,10 +268,11 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
   }
 
-  deleteRow(element: HistoricalData): void {
-    const confirmation = confirm('Do you want to proceed with deleting this Coal Bulk Moisture Log?');
+  async deleteRow(element: HistoricalData): Promise<void> {
+    const confirmed = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Coal Bulk Moisture');
+    // const confirmation = confirm('Do you want to proceed with deleting this Coal Bulk Moisture Log?');
 
-    if (confirmation) {
+    if (confirmed) {
     this.coalBulkMoistService.deleteData(+element.plant, element.date)
       .subscribe((success) => {
         if (success) {
@@ -307,10 +311,10 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
 
   redirectToCPCoalHandling() {
-    this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
+    this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
       if (unsavedChanges) {  // If there are unsaved changes
         // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Display KPI's.`);
-        const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
+        const confirmed = await ConfirmationDialogComponent.showUnsavedChangesWarning(this.dialog, unsavedData);
 
         if (confirmed) {
         // Reset input fields
@@ -370,7 +374,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   exportData(): void {
     if (!this.dateError) {
     const csv = this.convertToCSV(this.dataSource.data);
-    this.downloadCSV(csv, 'exportedData.csv');
+    this.downloadCSV(csv, 'exportedData(coalKpis).csv');
   }
   
   else {

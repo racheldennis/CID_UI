@@ -12,6 +12,7 @@ import { DatePipe } from '@angular/common';
 import { AuthService } from '../services/CPCH_API/auth.service';
 import { SaveChangesService } from '../services/save-changes.service';
 import { NgModel } from '@angular/forms';
+import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 
 export interface BlendChange {
   deliveredOn: string;
@@ -176,7 +177,7 @@ ngOnInit(): void {
     }
   }
 
-  onInputChange(unsavedData: string): void {
+  onInputChange(unsavedData?: string): void {
     
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
@@ -516,31 +517,52 @@ ngOnInit(): void {
     }
   }
 
-  onCoalPctChange(coalPct: NgModel, element: any, unsavedData?: string): void {
+  onCoalPctChange(coalPct: NgModel, element?: any, unsavedData?: string): void {
     // Update the value and validity whenever the input changes
     coalPct.control.updateValueAndValidity();
     
+    if (element){
     console.log(`${unsavedData} changed: `, element.newBlend.coalAPct);
+    }
     // Additional logic can go here if needed
 
-    if (unsavedData != undefined){
       this.saveChangesService.setUnsavedChanges(true, unsavedData);
       console.log('Unsavedchanges true' + unsavedData);
+      console.log(this.saveChangesService.getUnsavedChanges());
     }
   }
 
-  onCancelClick(): void {
-    const confirmed = confirm('Click Ok to proceed to cancel. Any unsaved changes will be lost.');
+  async onCancelClick(): Promise<void> {
+    this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
+      if (unsavedChanges) { 
+      const confirmed = await ConfirmationDialogComponent.showCancelWarning(this.dialog);
     if (confirmed) {
+          this.dialog.closeAll(); // Proceed with closing the dialog
+          this.saveChangesService.setUnsavedChanges(false);
+          this.dialogInit();
+        }
+      }
+      else{
       this.dialog.closeAll();
+        this.saveChangesService.setUnsavedChanges(false);
+        this.dialogInit();
     }
+    });
   }
+
+  // onCancelClick(): void {
+  //   const confirmed = confirm('Click Ok to proceed to cancel. Any unsaved changes will be lost.');
+  //   if (confirmed) {
+  //     this.dialog.closeAll();
+  //   }
+  // }
 
   openAddLogDialog(dialogTemplate: TemplateRef<any>): void {
-    this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
+    this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
       if (unsavedChanges) {  // If there are unsaved changes
         // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Add New Blend.`);
-        const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
+        // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
+        const confirmed = await ConfirmationDialogComponent.showUnsavedChangesWarning(this.dialog, unsavedData);
 
         if (confirmed) {
           // User clicked "OK" to save changes

@@ -344,7 +344,7 @@
       <!-- Coke Plant Number -->
       <mat-form-field appearance="fill" style="display: flex;">
         <mat-label>Coke Plant</mat-label>
-        <mat-select [(ngModel)]="newBlend.coke_plant_no" required>
+        <mat-select [(ngModel)]="newBlend.coke_plant_no" (selectionChange)="onInputChange()" required>
           <mat-option value="2">2</mat-option>
           <mat-option value="3">3</mat-option>
         </mat-select>
@@ -358,7 +358,7 @@
     <div class="blend-container">
       <mat-form-field appearance="fill">
         <mat-label>Coal A Name</mat-label>
-        <mat-select [(ngModel)]="newBlend.coal_a_name" required>
+        <mat-select [(ngModel)]="newBlend.coal_a_name" (selectionChange)="onInputChange()" required>
           <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
         </mat-select>
         <!-- <mat-error *ngIf="!newBlend.coal_a_name">
@@ -377,7 +377,7 @@
           max="100"
           required
           #coalAPct="ngModel"
-          (ngModelChange)="coalAPct.control.updateValueAndValidity()"
+          (ngModelChange)="onCoalPctChange(coalAPct)"
         />
         <span matSuffix>%</span>
         <mat-error *ngIf="coalAPct.invalid && (coalAPct.dirty || coalAPct.touched)">
@@ -392,7 +392,7 @@
     <div class="blend-container">
       <mat-form-field appearance="fill">
         <mat-label>Coal B Name</mat-label>
-        <mat-select [(ngModel)]="newBlend.coal_b_name" required>
+        <mat-select [(ngModel)]="newBlend.coal_b_name" (selectionChange)="onInputChange()" required>
           <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
         </mat-select>
         <!-- <mat-error *ngIf="!newBlend.coal_b_name">
@@ -411,7 +411,7 @@
           max="100"
           required
           #coalBPct="ngModel"
-          (ngModelChange)="coalBPct.control.updateValueAndValidity()"
+          (ngModelChange)="onCoalPctChange(coalBPct)"
         />
         <span matSuffix>%</span>
         <mat-error *ngIf="coalBPct.invalid && (coalBPct.dirty || coalBPct.touched)">
@@ -424,7 +424,7 @@
     <div class="blend-container">
       <mat-form-field appearance="fill">
         <mat-label>Coal C Name</mat-label>
-        <mat-select [(ngModel)]="newBlend.coal_c_name" required>
+        <mat-select [(ngModel)]="newBlend.coal_c_name" (selectionChange)="onInputChange()" required>
           <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
         </mat-select>
         <!-- <mat-error *ngIf="!newBlend.coal_c_name">
@@ -456,7 +456,7 @@
     <div class="blend-container">
       <mat-form-field appearance="fill">
         <mat-label>Coal D Name</mat-label>
-        <mat-select [(ngModel)]="newBlend.coal_d_name">
+        <mat-select [(ngModel)]="newBlend.coal_d_name" (selectionChange)="onInputChange()" >
           <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
         </mat-select>
         <!-- <mat-error *ngIf="!newBlend.coal_d_name">
@@ -474,7 +474,8 @@
           min="0"
           max="100"
           #coalDPct="ngModel"
-          (ngModelChange)="coalDPct.control.updateValueAndValidity()"
+          (ngModelChange)="onCoalPctChange(coalDPct)"
+          [value]="newBlend.coal_d_name ? newBlend.coal_d_pct : ''" 
         />
         <span matSuffix>%</span>
         <mat-error *ngIf="coalDPct.invalid && (coalDPct.dirty || coalDPct.touched)">
@@ -489,6 +490,7 @@
         <textarea
           matInput
           [(ngModel)]="newBlend.comnt"
+          (input)="onInputChange()"
           placeholder="Enter comment"
           maxlength="3000"
         ></textarea>

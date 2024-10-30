@@ -156,7 +156,7 @@
         <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
         <mat-form-field>
           <mat-label>Bin</mat-label>
-          <mat-select [(ngModel)]="row.bin" (selectionChange)="onInputChange('Coal Usage ' + (i + 1) + ': Bin')"  [disabled]="isView || operation_hide" required>
+          <mat-select [(ngModel)]="row.bin" (selectionChange)="onInputChange('Coal Usage ' + (i + 1) + ': Bin')"  [disabled]="isView || operation_hide">
             <mat-option *ngFor="let bin of bins" [value]="bin">{{ bin }}</mat-option>
           </mat-select>
         </mat-form-field>
@@ -176,7 +176,7 @@
         <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
         <mat-form-field>
           <mat-label>Coal Flowability</mat-label>
-          <mat-select [(ngModel)]="row.coalFlw" (selectionChange)="onInputChange('Coal Usage ' + (i + 1) + ': Coal Flowability')"  [disabled]="isView || operation_hide" required>
+          <mat-select [(ngModel)]="row.coalFlw" (selectionChange)="onInputChange('Coal Usage ' + (i + 1) + ': Coal Flowability')"  [disabled]="isView || operation_hide">
             <mat-option *ngFor="let flowability of coalFlowabilities"
                         [style.background-color]="flowability === 'Good' ? 'green' : (flowability === 'Somewhat Poor' ? 'yellow' : 'red')"
                         [style.color]="flowability === 'Somewhat Poor' ? 'black' : 'white'"

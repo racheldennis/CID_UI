@@ -1,0 +1,14 @@
+.mat-mdc-dialog-title {
+    color: red; /* Make titles red */
+  }
+  
+  /* Center the buttons in the dialog */
+  .mat-mdc-dialog-actions {
+    display: flex; /* Use flexbox for centering */
+    justify-content: center; /* Center the buttons horizontally */
+  }
+  
+  /* Optional: Additional styles for button spacing */
+  .mat-mdc-dialog-actions button {
+    margin: 0 10px; /* Add some horizontal margin between buttons */
+  }

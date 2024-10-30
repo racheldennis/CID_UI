@@ -18,6 +18,7 @@ import { HttpClient } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TabService } from '../services/tab.service';
 import { AuthService } from '../services/CPCH_API/auth.service';
+import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 
 
 export interface ShiftLog {
@@ -475,8 +476,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     });
   }
 
-  deleteLog(element: ShiftLog) {
-    const confirmation = confirm('Do you want to proceed with deleting this Coal Shift Log?');
+  async deleteLog(element: ShiftLog) {
+    const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Shift');
 
     if (confirmation){
     this.coalShiftService.deleteData(element.action)

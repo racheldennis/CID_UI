@@ -209,7 +209,7 @@ export class HeaderComponent implements OnInit {
         'Close',
         {
           duration: 5000, // Duration in milliseconds (5 seconds in this case)
-          verticalPosition: 'top', // You can adjust the position as needed
+          verticalPosition: 'bottom', // You can adjust the position as needed
           horizontalPosition: 'center',
           panelClass: ['warning-snackbar'], // Optional: Add a warning class for styling
         }

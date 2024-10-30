@@ -1,0 +1,46 @@
+<ng-container *ngIf="dialogType === 'cancel'; else deleteOrUnsaved">
+  <ng-container *ngTemplateOutlet="cancelDialog"></ng-container>
+</ng-container>
+<ng-template #deleteOrUnsaved>
+  <ng-container *ngIf="dialogType === 'delete'; else unsavedTemplate">
+    <ng-container *ngTemplateOutlet="deleteDialog"></ng-container>
+  </ng-container>
+</ng-template>
+<ng-template #unsavedTemplate>
+  <ng-container *ngIf="dialogType === 'unsaved'">
+    <ng-container *ngTemplateOutlet="unsavedChangesDialog"></ng-container>
+  </ng-container>
+</ng-template>
+
+<ng-template #cancelDialog>
+  <h2 mat-dialog-title>Cancel Warning!</h2>
+  <mat-dialog-content>
+    <p>{{ data.message }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions class="mat-mdc-dialog-actions">
+    <button mat-button (click)="onConfirm()">{{ data.confirmButton }}</button>
+    <button mat-button (click)="onCancel()">{{ data.cancelButton }}</button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #deleteDialog>
+  <h2 mat-dialog-title>Delete Warning!</h2>
+  <mat-dialog-content>
+    <p>{{ data.message }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions class="mat-mdc-dialog-actions">
+    <button mat-button (click)="onConfirm()">{{ data.confirmButton }}</button>
+    <button mat-button (click)="onCancel()">{{ data.cancelButton }}</button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #unsavedChangesDialog>
+  <h2 mat-dialog-title>Unsaved Changes Warning!</h2>
+  <mat-dialog-content>
+    <p>{{ data.message }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions class="mat-mdc-dialog-actions">
+    <button mat-button (click)="onConfirm()">{{ data.confirmButton }}</button>
+    <button mat-button (click)="onCancel()">{{ data.cancelButton }}</button>
+  </mat-dialog-actions>
+</ng-template>
