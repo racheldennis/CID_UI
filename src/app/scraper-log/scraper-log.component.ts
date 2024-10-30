@@ -161,7 +161,7 @@ export class ScraperLogComponent implements OnInit {
   }
 
   onInputChange(unsavedData?: string): void {
-    
+  
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
   }
@@ -576,7 +576,7 @@ addNewLog(): void {
     console.log('Saving log:', element);
     this.getScrapper();
   }
-  
+
   dialogInit(){
     this.newLog = {
       scraperId: 0,
@@ -591,17 +591,17 @@ addNewLog(): void {
     this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
       if (unsavedChanges) { 
       const confirmed = await ConfirmationDialogComponent.showCancelWarning(this.dialog);
-    if (confirmed) {
+        if (confirmed) {
           this.dialog.closeAll(); // Proceed with closing the dialog
           this.saveChangesService.setUnsavedChanges(false);
           this.dialogInit();
         }
       }
       else{
-      this.dialog.closeAll();
+        this.dialog.closeAll();
         this.saveChangesService.setUnsavedChanges(false);
         this.dialogInit();
-    }
+      }
     });
   }
   

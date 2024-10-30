@@ -57,8 +57,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
   newShift = {
     crew: '',
-    empl2No: {emplNo: '', emplName: ''},
-    empl3No: {emplNo: '', emplName: ''},
+    // empl2No: {emplNo: '', emplName: ''},
+    // empl3No: {emplNo: '', emplName: ''},
     operator: this.currentuser,
     rptDate: new Date().toISOString(),
     shiftCd: ''
@@ -167,16 +167,17 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       width: '300px',  // Customize dialog size as needed
       data: this.dialogData  // Pass data to the dialog if necessary
     });
-
+  
     dialogRef.afterClosed().subscribe(result => {
       console.log('The dialog was closed', result);
       // Handle any logic after closing the dialog
     });
-        }
+  }
   
 
   closeShiftDialog(): void {
     this.dialogVisible = false;
+    this.dialog.closeAll();
   }
 
   saveShiftDialog(): void {
@@ -238,28 +239,28 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     );
   }
 
-  filteredEmployees(field: string): any[] {
-    return this.employeeNames.filter(employee => {
-      const empNo = employee.emplNo;
+  // filteredEmployees(field: string): any[] {
+  //   return this.employeeNames.filter(employee => {
+  //     const empNo = employee.emplNo;
       
-      // For 'operator', exclude employee 2 and employee 3
-      // if (field === 'operator') {
-      //   return empNo !== this.empl2No?.emplNo && empNo !== this.empl3No?.emplNo;
-      // }
+  //     // For 'operator', exclude employee 2 and employee 3
+  //     // if (field === 'operator') {
+  //     //   return empNo !== this.empl2No?.emplNo && empNo !== this.empl3No?.emplNo;
+  //     // }
   
-      // For 'empl2', exclude operator and employee 3
-      if (field === 'empl2') {
-        return empNo !== this.newShift.empl3No?.emplNo;
-      }
+  //     // For 'empl2', exclude operator and employee 3
+  //     if (field === 'empl2') {
+  //       return empNo !== this.newShift.empl3No?.emplNo;
+  //     }
   
-      // For 'empl3', exclude operator and employee 2
-      if (field === 'empl3') {
-        return empNo !== this.newShift.empl2No?.emplNo;
-      }
+  //     // For 'empl3', exclude operator and employee 2
+  //     if (field === 'empl3') {
+  //       return empNo !== this.newShift.empl2No?.emplNo;
+  //     }
   
-      return true;
-    });
-  }
+  //     return true;
+  //   });
+  // }
 
   onDateChange(event: any) {
     console.log(event.value);
@@ -285,7 +286,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
     if (this.rowCount != 2){
 
-      this.coalShiftService.saveData(this.newShift.rptDate, this.newShift.shiftCd, this.newShift.crew, this.newShift.empl2No.emplNo, this.newShift.empl3No.emplNo, this.newShift.operator).subscribe({
+      this.coalShiftService.saveData(this.newShift.rptDate, this.newShift.shiftCd, this.newShift.crew, this.newShift.operator).subscribe({
         next: (result: number) => {
           if (result && result != -1) {
             console.log(`Data saved successfully with ID: ${result}`);
@@ -333,7 +334,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 }
 
 
-
+  
   // ngAfterViewInit() {
   //   this.pagedShiftLogs.sort = this.sort;
   // }

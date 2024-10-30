@@ -45,7 +45,7 @@
                   <mat-option [value]="operator">{{ operator }}</mat-option>
                 </div>
                 <ng-template #selectEmployee>
-                  <mat-option *ngFor="let emp of filteredEmployeeNames()" [value]="emp">{{ emp }}</mat-option>
+                  <mat-option *ngFor="let emp of employeeNames" [value]="emp.emplName">{{ emp.emplName }}</mat-option>
                 </ng-template>
               </mat-select>
             </mat-form-field>

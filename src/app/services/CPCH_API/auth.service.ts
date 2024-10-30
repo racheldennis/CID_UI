@@ -33,6 +33,20 @@ export class AuthService {
     const storedUser = localStorage.getItem('currentUser');
     this.currentUserSubject = new BehaviorSubject<User>(storedUser ? JSON.parse(storedUser) : null);
     this.currentUserModel = this.currentUserSubject.asObservable();
+    this.loadUserADGroups();  // Load AD groups when the service is initialized
+
+  }
+
+  // Load Active Directory groups on service initialization
+  private loadUserADGroups(): void {
+    this.getUserADGroups().subscribe(
+      (value) => {
+        this.ActiveDirectorySecurity = value;
+      },
+      (error) => {
+        console.error('Error loading AD groups:', error);
+      }
+    );
   }
 
   // Handle operation hide/show

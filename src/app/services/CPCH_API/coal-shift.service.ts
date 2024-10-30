@@ -118,13 +118,11 @@ export class CoalShiftService {
   }
 
   // Method to save data
-  saveData(rptDate: string, shiftCd: string, crewCd: string, empl2No: string, empl3No: string, opEmplNo: string): Observable<number> {
+  saveData(rptDate: string, shiftCd: string, crewCd: string, opEmplNo: string): Observable<number> {
     let params = new HttpParams()
     .set('rpt_date_edt', rptDate)
     .set('shift_cd', shiftCd)
     .set('crew_cd', crewCd)
-    .set('empl_2_no', empl2No)
-    .set('empl_3_no', empl3No)
     .set('op_empl_no', opEmplNo);
 
     console.log(rptDate);
@@ -170,19 +168,19 @@ export class CoalShiftService {
     return this.http.put<boolean>(this.apiUrl + 'updaterubberside', null, { params });
   }
 
-  updateEmployees(shiftRptNo: number, opEmplNo: string, empl2No: string, empl3No: string, empl1NoHrs: string, empl2NoHrs: string, empl3NoHrs: string, empl1PosFlg: string, empl2PosFlg: string, empl3PosFlg: string): Observable<boolean> {
-    const params = new HttpParams()
-    .set('shift_rpt_no', shiftRptNo.toString())
-    .set('op_empl_no', opEmplNo)
-    .set('empl_2_no', empl2No)
-    .set('empl_3_no', empl3No)
-    .set('empl_1_no_hrs', empl1NoHrs)
-    .set('empl_2_no_hrs', empl2NoHrs)
-    .set('empl_3_no_hrs', empl3NoHrs)
-    .set('empl_1_pos_flg', empl1PosFlg)
-    .set('empl_2_pos_flg', empl2PosFlg)
-    .set('empl_3_pos_flg', empl3PosFlg)
-      ;
-    return this.http.put<boolean>(this.apiUrl + 'updateemployees', null, { params });
-  }
+  // updateEmployees(shiftRptNo: number, opEmplNo: string, empl2No: string, empl3No: string, empl1NoHrs: string, empl2NoHrs: string, empl3NoHrs: string, empl1PosFlg: string, empl2PosFlg: string, empl3PosFlg: string): Observable<boolean> {
+  //   const params = new HttpParams()
+  //   .set('shift_rpt_no', shiftRptNo.toString())
+  //   .set('op_empl_no', opEmplNo)
+  //   .set('empl_2_no', empl2No)
+  //   .set('empl_3_no', empl3No)
+  //   .set('empl_1_no_hrs', empl1NoHrs)
+  //   .set('empl_2_no_hrs', empl2NoHrs)
+  //   .set('empl_3_no_hrs', empl3NoHrs)
+  //   .set('empl_1_pos_flg', empl1PosFlg)
+  //   .set('empl_2_pos_flg', empl2PosFlg)
+  //   .set('empl_3_pos_flg', empl3PosFlg)
+  //     ;
+  //   return this.http.put<boolean>(this.apiUrl + 'updateemployees', null, { params });
+  // }
 }

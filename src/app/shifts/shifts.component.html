@@ -142,7 +142,7 @@
   
   <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
     <button mat-raised-button color="primary" (click)="closeShiftDialog()">Cancel</button>
-    <button mat-raised-button color="primary" [disabled]="!newShift.shiftCd || !newShift.crew || !newShift.empl2No || !newShift.empl3No" (click)="addDialog()">Save</button>
+    <button mat-raised-button color="primary" [disabled]="!newShift.shiftCd || !newShift.crew" (click)="addDialog()">Save</button>
   </mat-dialog-actions>
   </ng-template>
 

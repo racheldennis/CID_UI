@@ -314,9 +314,17 @@ export class MainComponent implements OnInit {
   }
 
   getEmployeeNames(){
-    this.coalShiftService.getEmployeeNames().subscribe({
-      next: (names: string[]) => {
-        this.employeeNames = names;
+      this.coalShiftService.getEmployees().subscribe({
+        next: (data: EmplModel[]) => {
+          console.log('Employee data:', data);
+          // Mapping the data array to employeeNames with only emplNo and emplName
+          this.employeeNames = data.map(employee => ({
+            emplNo: employee.EMPL_NO,
+            emplName: employee.NOVL_IDENT_NAME
+    //         emplName: employee.NOVL_IDENT_NAME !== ' '
+    // ? employee.NOVL_IDENT_NAME 
+    // : 
+          }));
         console.log('Employee Names:', this.employeeNames);
       },
       error: (err) => {
