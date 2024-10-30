@@ -11,7 +11,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { BaseApiUrl } from './base-api-url';
 import { HttpInterceptorService } from './http-interceptor.service';
 import { HeaderComponent } from './header/header.component';
-import { ShiftsComponent, ShiftsDialog } from './shifts/shifts.component';
+import { ShiftsComponent } from './shifts/shifts.component';
 import { MainComponent } from './main/main.component';
 import { ScraperLogComponent } from './scraper-log/scraper-log.component';
 import { CokePlant2Component } from './coke-plant-2/coke-plant-2.component';
@@ -47,20 +47,21 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from './services/CPCH_API/auth.service';
+import { ConfirmationDialogComponent } from './confirmation-dialog/confirmation-dialog.component';
 
 
 @NgModule({ declarations: [
         AppComponent,
         HeaderComponent,
         ShiftsComponent,
-        ShiftsDialog,
         MainComponent,
         ScraperLogComponent,
         CokePlant2Component,
         CokePlant3Component,
         CoalKpisComponent,
         BlendChangeComponent,
-        FooterComponent
+        FooterComponent,
+        ConfirmationDialogComponent
     ],
     bootstrap: [AppComponent], imports: [BrowserModule,
         BrowserAnimationsModule,

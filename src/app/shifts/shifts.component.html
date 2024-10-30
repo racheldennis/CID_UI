@@ -85,6 +85,68 @@
   <!-- </mat-card> -->
 </div>
 
+<ng-template #shiftDialogTemplate let-data="data">
+  <h2 mat-dialog-title style="text-align: center;">Shift Details</h2>
+  <mat-dialog-content style="display: flex; flex-direction: column; align-items: center;">
+    <form style="width: 100%; max-width: 500px;">
+      
+        <!-- Shift Code (Radio Buttons) -->
+        <mat-label>Shift Code:</mat-label>
+        <div>
+          <mat-radio-group [(ngModel)]="newShift.shiftCd" name="shift" required>
+                    <mat-radio-button [value]="'D'" [disabled]="usedShiftCd === 'D'">
+                Day</mat-radio-button>
+                <mat-radio-button [value]="'N'" [disabled]="usedShiftCd === 'N'">
+                  Night</mat-radio-button>
+          </mat-radio-group>
+        </div>
+  
+     <!-- Crew (Radio Buttons) -->
+     <mat-label>Crew:</mat-label>
+     <div>
+     <mat-radio-group [(ngModel)]="newShift.crew" name="crew" required>
+       <mat-radio-button *ngFor="let crew of ['A', 'B', 'C', 'D']" [value]="crew">{{ crew }}</mat-radio-button>
+     </mat-radio-group>
+    </div>
+  
+      <!-- Operator Dropdown (Bind entire employee object) -->
+      <!-- <mat-form-field style="width: 100%;">
+        <mat-label>Operator</mat-label>
+        <mat-select [(ngModel)]="newShift.opEmplNo" name="operator" required>
+          <mat-option *ngFor="let employee of filteredEmployees('operator')" [value]="employee">
+            {{ employee.emplName }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field> -->
+  
+      <!-- Employee Dropdown -->
+      <!-- <mat-form-field style="width: 100%;">
+        <mat-label>Employee 2:</mat-label>
+        <mat-select [(ngModel)]="newShift.empl2No" name="employee2" required>
+          <mat-option *ngFor="let employee of filteredEmployees('empl2')" [value]="employee">
+            {{ employee.emplName }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+  
+      <mat-form-field style="width: 100%;">
+        <mat-label>Employee 3:</mat-label>
+        <mat-select [(ngModel)]="newShift.empl3No" name="employee3" required>
+          <mat-option *ngFor="let employee of filteredEmployees('empl3')" [value]="employee">
+            {{ employee.emplName }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field> -->
+    </form>
+  </mat-dialog-content>
+  
+  <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
+    <button mat-raised-button color="primary" (click)="closeShiftDialog()">Cancel</button>
+    <button mat-raised-button color="primary" [disabled]="!newShift.shiftCd || !newShift.crew || !newShift.empl2No || !newShift.empl3No" (click)="addDialog()">Save</button>
+  </mat-dialog-actions>
+  </ng-template>
+
+
 <!-- <ng-template #shiftDialogTemplate>
   <ng-container *ngTemplateOutlet="shiftDialog"></ng-container>
 </ng-template>
