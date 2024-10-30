@@ -4,7 +4,8 @@
 
 <div class="main-container">
   <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOps()"> Save Ops</button>
-    <!-- <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null || isOpWorkHoursInvalid()" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOps()"> Save Ops</button> -->
+  <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px; margin-right: 5px;" (click)="openDialog()"> Add Employee</button>
+  <!-- <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null || isOpWorkHoursInvalid()" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOps()"> Save Ops</button> -->
   <h3 #h3Element>Operators</h3>
   <table mat-table [dataSource]="opLogs" class="mat-elevation-z8">
     <!-- Operator Column -->
@@ -84,6 +85,16 @@
       <td mat-cell *matCellDef="let row"> {{ row.deliveredOn | date: 'yyyy-MM-dd hh:mm:ss a' }} </td>
     </ng-container>
 
+    <ng-container matColumnDef="action">
+      <th mat-header-cell *matHeaderCellDef> Action </th>
+      <td mat-cell *matCellDef="let row; let i = index">
+        <div class="button-container">
+          <button mat-button color="warn" [disabled]="isView || operation_hide" (click)="deleteOpEmployee(row)">Delete</button>
+        </div>
+      </td>
+      <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> - </td>
+    </ng-container>
+
     <tr mat-header-row *matHeaderRowDef="operatorColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: operatorColumns;"></tr>
   </table>
@@ -123,6 +134,8 @@
     </div>
   </div>
 
+  <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="true"> Save Coal Usage</button>
+
   <h3 #h3Element>Coal Usage</h3>
   <table mat-table [dataSource]="coalUsage" class="mat-elevation-z8">
     <!-- Coal Column -->
@@ -134,7 +147,7 @@
     <!-- Blend 2CP Column -->
     <ng-container matColumnDef="blend2cp">
       <th mat-header-cell *matHeaderCellDef> Blend 2CP </th>
-      <td mat-cell *matCellDef="let row; let i = index"> {{ row.blend3cp.blendPct }} </td>
+      <td mat-cell *matCellDef="let row; let i = index"> {{ row.blend2cp.blendPct }} </td>
       <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> {{ totalBlend2cp }} </td>
     </ng-container>
     <!-- Blend 3CP Column -->
@@ -215,8 +228,8 @@
       <th mat-header-cell *matHeaderCellDef> Action </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div class="button-container">
-          <button mat-button color="accent" [disabled]="isView || operation_hide || !row.bin || !row.coalFlw || !row.comment " (click)="updateUsageLog(row)">Save</button>/ 
-          <button mat-button color="warn" [disabled]="isView || operation_hide || !row.bin || !row.coalFlw || !row.comment" (click)="deleteUsageLog(row)">Delete</button>
+          <button mat-button color="accent" [disabled]="isView || operation_hide " (click)="updateUsageLog(row)">Save</button>/ 
+          <button mat-button color="warn" [disabled]="isView || operation_hide" (click)="deleteUsageLog(row)">Delete</button>
         </div>
       </td>
       <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> - </td>
@@ -476,8 +489,28 @@
   <tr mat-row *matRowDef="let row; columns: maintenanceCallColumns;"></tr>
 </table>
 <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]"></mat-paginator>
-
-
-
   </div>
   
+
+  <ng-template #addEmployeeDialogTemplate>
+    <h2 mat-dialog-title>Add Employee</h2>
+    <mat-dialog-content>
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Employee</mat-label>
+                <mat-select [(ngModel)]="addEmployee.employee" [disabled]="isView || operation_hide" required>
+                    <mat-option *ngFor="let emp of employeeNames" [value]="emp">{{ emp.emplName }}</mat-option>
+                </mat-select>
+      </mat-form-field>
+    
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Work Hours</mat-label>
+        <input matInput type="number" [(ngModel)]="addEmployee.workHours" min="0" max="12" required>
+        <mat-error *ngIf="addEmployee.workHours < 0 || addEmployee.workHours > 12">Work hours must be between 0 and 12</mat-error>
+      </mat-form-field>
+
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button (click)="onCancel()">Cancel</button>
+      <button mat-button color="accent" (click)="addOpEmployee()" [disabled]="!addEmployee.employee.emplName">Add</button>
+    </mat-dialog-actions>
+  </ng-template>

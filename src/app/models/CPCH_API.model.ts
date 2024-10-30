@@ -14,8 +14,11 @@ export interface CoalBulkMoistModel {
 export interface CoalShiftModel{
   CREW_CD: string,
   EDIT_LOCK_FLG: string,
-  IP_ADDR: string,
+  GEN_EST: string,
   GEN_MACHINE_CD: string,
+  GEN_USER_CD: string,
+  IP_ADDR: string,
+  RPT_DATE_EST: string,
   RPT_DATE_EDT: string,
   RPT_TYPE_CD: string,
   SHIFT_CD: string,
@@ -24,10 +27,13 @@ export interface CoalShiftModel{
   UPD_MACHINE_CD: string,
   UPD_USER_CD: string,
   HEALTH_SAFETY_COMNT: string,
-  UPD_MACHINE_CD: string,
+  SHIFT_COMNT: string,
   HAMMER_MILL_CHUTE_CLEAN_FLG: string,
   HAMMER_MILL_CHUTE_CLEAN_CMNTS: string,
   PANT_LEG_CHUTE_CLEAN_FLG: string,
+  PANT_LEG_CHUTE_CLEAN_COMNTS: string,
+  BUILD_UP_COND_CD: string,
+  HAMMER_MILL_COMNTS: string,
   VAC_TRUCK_FLG: string,
   AREAS_COMNTS: string,
   BUILD_UP_COND_COMNTS: string,
@@ -39,7 +45,10 @@ export interface CoalShiftModel{
 export interface CoalShiftCrewModel {
   SHIFT_RPT_NO: string,
   EMPL_NO: string,
-  OP_EMPL_NO: string
+  HRS_CNT: string
+}
+
+export interface EmplModel {
   EMPL_NO: string,
   EMPL_NAME: string,
   DEPT_CD: string,

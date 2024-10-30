@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, TemplateRef } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatTableModule } from '@angular/material/table';
 import { SaveChangesService } from '../services/save-changes.service';
@@ -20,6 +20,7 @@ import { MatSort } from '@angular/material/sort';
 import { AuthService } from '../services/CPCH_API/auth.service';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
+import { CoalShiftCrewService } from '../services/CPCH_API/coal-shift-crew.service';
 
 interface Operator {
   isOperator: boolean;
@@ -68,6 +69,13 @@ interface CoalRun {
   styleUrls: ['./main.component.css']
 })
 export class MainComponent implements OnInit {
+  addEmployee = {
+    employee: {emplNo: null, emplName: null},
+    workHours: 0
+    }
+
+  @ViewChild('addEmployeeDialogTemplate') dialogTemplate!: TemplateRef<any>;
+
   operator!: string;
   currentDate: string = new Date().toISOString().split('T')[0]; // Today's date without time
   data: any;
@@ -93,8 +101,8 @@ export class MainComponent implements OnInit {
   coalUsage: CoalUsage[] = [];
   // employee: EmplModel[] = [];
   // employeeName: string | null = null;
-  employeeNames: string[] = [];
-  selectedCokePlantNo: number = 0;
+    employeeNames!: { emplNo: string, emplName: string }[];
+selectedCokePlantNo: number = 0;
   maintenanceCP2Calls: MaintenanceCall[] = [];
   maintenanceCP3Calls: MaintenanceCall[] = [];
   maintenanceCalls: MaintenanceCall[] = [];
@@ -112,7 +120,6 @@ export class MainComponent implements OnInit {
     private authService: AuthService,
     private router: Router,
     private coalRunSupplyService: CoalRunSupplyService,
-    
     private coalUsageService: CoalUsageService,
     private coalShiftService: CoalShiftService,
     private coalBulkMoistService: CoalBulkMoistService,
@@ -121,6 +128,7 @@ export class MainComponent implements OnInit {
     private snackBar: MatSnackBar,
     private maintService: MaintService,
     private dialog: MatDialog,
+    private coalShiftCrewService: CoalShiftCrewService
 
     // private route: ActivatedRoute
     ) {}
@@ -224,6 +232,61 @@ export class MainComponent implements OnInit {
     }
   }
 
+  openDialog(): void {
+    this.dialog.open(this.dialogTemplate, {
+      width: '400px',
+      // Add additional configuration if needed
+    });
+  }
+
+  onCancel(): void {
+    // Logic for Cancel action
+    this.dialog.closeAll();
+  }
+
+  addOpEmployee(): void {
+    // Call the service method with the inputted data
+    console.log('addEmployee', this.addEmployee);
+    if (this.shiftRptNo && this.addEmployee.employee.emplNo != null){
+      this.coalShiftCrewService.addData(this.shiftRptNo, this.addEmployee.employee.emplNo, this.addEmployee.workHours).subscribe(
+        (result: boolean) => {
+          if (result) {
+            console.log('AddEmployees Data added successfully');
+            // Additional success handling if needed
+          } else {
+            console.log('Failed to add data');
+          }
+        },
+        (error) => {
+          console.error('Error adding data:', error);
+        }
+      );
+  
+      this.dialog.closeAll();
+    }
+    
+  }
+
+  deleteOpEmployee(element: Operator): void {
+    if (this.shiftRptNo){
+      this.coalShiftCrewService.deleteData(this.shiftRptNo, +element.employee.emplNo).subscribe(
+        (result: boolean) => {
+          if (result) {
+            console.log('AddEmployees Data added successfully');
+            this.getOperators();
+            // Additional success handling if needed
+          } else {
+            console.log('Failed to add data');
+          }
+        },
+        (error) => {
+          console.error('Error adding data:', error);
+        }
+      );
+      }
+  }
+
+
   checkIfButtonsDisabled() {
     let disabledButtons: string[] = [];
     let disabledUsageIndexes: number[] = []; // Array to store all row indexes
@@ -304,7 +367,7 @@ export class MainComponent implements OnInit {
   getUser(): void {
     this.authService.getUserName().subscribe(
       (userData) => {
-        this.operator = userData[0].OS_User_Name;
+        this.operator = userData[0].OS_User_Name.toUpperCase();
         console.log('user:', this.operator);
       },
       error => {
@@ -325,22 +388,22 @@ export class MainComponent implements OnInit {
     // ? employee.NOVL_IDENT_NAME 
     // : 
           }));
-        console.log('Employee Names:', this.employeeNames);
-      },
-      error: (err) => {
-        console.error('Error fetching Employee names:', err);
-      }
-    });
+          console.log('Employee Names:', this.employeeNames);
+        },
+        error: (err) => {
+          console.error('Error fetching Employee names:', err);
+        }
+      });
   }
   
   onInputChange(unsavedData?: string): void {
-    
+  
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
   }
   
   // operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'workHours', 'operator', 'deliveredOn'];
-  operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'operator', 'deliveredOn'];
+  operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'operator', 'deliveredOn', 'action'];
 
   comments = {
     hAndS: '',
@@ -572,123 +635,123 @@ console.log('Deleting log:', element);  }
     }
 
     getOperators(): void {
-      if (this.shiftRptNo !== null) {
-        this.coalShiftService.getCoalShiftData(this.shiftRptNo).subscribe({
-          next: (data: CoalShiftModel) => {
-            console.log('Operator data:', data);
+      // if (this.shiftRptNo !== null) {
+      //   this.coalShiftService.getCoalShiftData(this.shiftRptNo).subscribe({
+      //     next: (data: CoalShiftModel) => {
+      //       console.log('Operator data:', data);
     
-            const operators: Operator[] = [];
-            this.shiftRptDate = data.RPT_DATE_EDT.split('T')[0];
+      //       const operators: Operator[] = [];
+      //       this.shiftRptDate = data.RPT_DATE_EDT.split('T')[0];
 
-            // Handle each employee number and hours
-            if (data.EMPL_1_NO) {
-              operators.push({
-                isOperator: data.EMPL_1_POS_FLG === "Y", // or false depending on your logic
-                employee: {emplNo: data.EMPL_1_NO, emplName: ''},
-                workHours: data.EMPL_1_NO_HRS || '',
-                operator: data.OP_EMPL_NO || '',
-                deliveredOn: data.RPT_DATE_EDT || ''
-              });
+      //       // Handle each employee number and hours
+      //       if (data.EMPL_1_NO) {
+      //         operators.push({
+      //           isOperator: data.EMPL_1_POS_FLG === "Y", // or false depending on your logic
+      //           employee: {emplNo: data.EMPL_1_NO, emplName: ''},
+      //           workHours: data.EMPL_1_NO_HRS || '',
+      //           operator: data.OP_EMPL_NO || '',
+      //           deliveredOn: data.RPT_DATE_EDT || ''
+      //         });
 
-            }
+      //       }
     
-            if (data.EMPL_2_NO) {
-              operators.push({
-                isOperator: data.EMPL_2_POS_FLG === "Y", // or false depending on your logic
-                employee: {emplNo: data.EMPL_2_NO, emplName: ''},
-                workHours: data.EMPL_2_NO_HRS || '',
-                operator: data.OP_EMPL_NO || '',
-                deliveredOn: data.RPT_DATE_EDT || ''
-              });
-            }
+      //       if (data.EMPL_2_NO) {
+      //         operators.push({
+      //           isOperator: data.EMPL_2_POS_FLG === "Y", // or false depending on your logic
+      //           employee: {emplNo: data.EMPL_2_NO, emplName: ''},
+      //           workHours: data.EMPL_2_NO_HRS || '',
+      //           operator: data.OP_EMPL_NO || '',
+      //           deliveredOn: data.RPT_DATE_EDT || ''
+      //         });
+      //       }
     
-            if (data.EMPL_3_NO) {
-              operators.push({
-                isOperator: data.EMPL_3_POS_FLG === "Y", // or false depending on your logic
-                employee: {emplNo: data.EMPL_3_NO, emplName: ''},
-                workHours: data.EMPL_3_NO_HRS || '',
-                operator: data.OP_EMPL_NO || '',
-                deliveredOn: data.RPT_DATE_EDT || ''
-              });
-            }
+      //       if (data.EMPL_3_NO) {
+      //         operators.push({
+      //           isOperator: data.EMPL_3_POS_FLG === "Y", // or false depending on your logic
+      //           employee: {emplNo: data.EMPL_3_NO, emplName: ''},
+      //           workHours: data.EMPL_3_NO_HRS || '',
+      //           operator: data.OP_EMPL_NO || '',
+      //           deliveredOn: data.RPT_DATE_EDT || ''
+      //         });
+      //       }
     
-            this.opLogs = operators;
+      //       this.opLogs = operators;
 
-            this.opLogs.forEach(opLog => {
-              this.updateName(opLog.employee.emplNo as unknown as number, opLog, 'empl'); // Assuming operator is initially an employee number
-            });
-            this.opLogs.forEach(opLog => {
-              this.updateName(opLog.operator as unknown as number, opLog, 'op'); // Assuming operator is initially an employee number
-            });
+      //       this.opLogs.forEach(opLog => {
+      //         this.updateName(opLog.employee.emplNo as unknown as number, opLog, 'empl'); // Assuming operator is initially an employee number
+      //       });
+      //       this.opLogs.forEach(opLog => {
+      //         this.updateName(opLog.operator as unknown as number, opLog, 'op'); // Assuming operator is initially an employee number
+      //       });
 
-            console.log('Mapped Operators data:', this.opLogs);
-            this.getMaintData();
+      //       console.log('Mapped Operators data:', this.opLogs);
+      //       this.getMaintData();
 
-          },
-          error: error => {
-            console.error('Error fetching coal shift data:', error);
-          },
-          complete: () => {
-            console.log('Fetch coal shift data completed');
-            console.log('opLogs:', this.opLogs);
-          }
-        });
-      } else {
-        console.warn('shiftRptNo is null. Unable to fetch Coal Crew.');
-      }
+      //     },
+      //     error: error => {
+      //       console.error('Error fetching coal shift data:', error);
+      //     },
+      //     complete: () => {
+      //       console.log('Fetch coal shift data completed');
+      //       console.log('opLogs:', this.opLogs);
+      //     }
+      //   });
+      // } else {
+      //   console.warn('shiftRptNo is null. Unable to fetch Coal Crew.');
+      // }
     }
 
     saveOps(): void {
-      if (this.shiftRptNo !== null) {
-        // Extract relevant data for saving operations
-        const empl1No = this.opLogs[0]?.employee.emplNo; // Assuming first operator data is for empl1
-        const empl2No = this.opLogs[1]?.employee.emplNo; // Assuming second operator data is for empl2
-        const empl3No = this.opLogs[2]?.employee.emplNo; // Assuming second operator data is for empl2
-        const empl1NoHrs = this.opLogs[0]?.workHours; // Assuming first operator data is for empl1
-        const empl2NoHrs = this.opLogs[1]?.workHours; // Assuming second operator data is for empl2
-        const empl3NoHrs = this.opLogs[2]?.workHours; // Assuming second operator data is for empl2
+      // if (this.shiftRptNo !== null) {
+      //   // Extract relevant data for saving operations
+      //   const empl1No = this.opLogs[0]?.employee.emplNo; // Assuming first operator data is for empl1
+      //   const empl2No = this.opLogs[1]?.employee.emplNo; // Assuming second operator data is for empl2
+      //   const empl3No = this.opLogs[2]?.employee.emplNo; // Assuming third operator data is for empl3
+      //   const empl1NoHrs = this.opLogs[0]?.workHours; // Assuming first operator data is for empl1
+      //   const empl2NoHrs = this.opLogs[1]?.workHours; // Assuming second operator data is for empl2
+      //   const empl3NoHrs = this.opLogs[2]?.workHours; // Assuming third operator data is for empl3
 
-        const empl1PosFlg = this.opLogs[0]?.isOperator ? 'Y' : 'N'; // Assuming first operator data is for empl1
-        const empl2PosFlg = this.opLogs[1]?.isOperator ? 'Y' : 'N'; // Assuming second operator data is for empl2
-        const empl3PosFlg = this.opLogs[2]?.isOperator ? 'Y' : 'N'; // Assuming third operator data is for empl3
+      //   const empl1PosFlg = this.opLogs[0]?.isOperator ? 'Y' : 'N'; // Assuming first operator data is for empl1
+      //   const empl2PosFlg = this.opLogs[1]?.isOperator ? 'Y' : 'N'; // Assuming second operator data is for empl2
+      //   const empl3PosFlg = this.opLogs[2]?.isOperator ? 'Y' : 'N'; // Assuming third operator data is for empl3
     
-        console.log(empl1No, empl1NoHrs, empl2No, empl2NoHrs, empl3No, empl3NoHrs);
+      //   console.log(empl1No, empl1NoHrs, empl2No, empl2NoHrs, empl3No, empl3NoHrs);
 
-        // Validate extracted data
-        if (empl1No === undefined || empl2No === undefined || empl3No === undefined) {
-          console.error('Missing employee data. Ensure all required fields are filled.');
-          this.snackBar.open('Failed to save operations. Missing employee data.', 'Close', { duration: 3000 });
-          return;
-        }
+      //   // Validate extracted data
+      //   if (empl1No === undefined || empl2No === undefined || empl3No === undefined) {
+      //     console.error('Missing employee data. Ensure all required fields are filled.');
+      //     this.snackBar.open('Failed to save operations. Missing employee data.', 'Close', { duration: 3000 });
+      //     return;
+      //   }
     
-        console.log('updateEmployees', this.shiftRptNo, empl1No, empl2No, empl3No, empl1NoHrs, empl2NoHrs, empl3NoHrs, empl1PosFlg, empl2PosFlg, empl3PosFlg);
-        // Make the service call to update employee data
-        this.coalShiftService.updateEmployees(this.shiftRptNo, empl1No, empl2No, empl3No, empl1NoHrs, empl2NoHrs, empl3NoHrs, empl1PosFlg, empl2PosFlg, empl3PosFlg)
-          .subscribe(
-            (response: boolean) => {
-              if (response) {
-                // Handle successful update
-                console.log('Operations updated successfully');
-                this.snackBar.open('Operations saved successfully!', 'Close', { duration: 3000 });
-              } else {
-                // Handle failure scenario
-                console.error('Failed to update operations');
-                this.snackBar.open('Failed to save operations. Please try again.', 'Close', { duration: 3000 });
-              }
-              this.saveChangesService.setUnsavedChanges(false);
-              console.log('Unsavedchanges false')
+      //   console.log('updateEmployees', this.shiftRptNo, empl1No, empl2No, empl3No, empl1NoHrs, empl2NoHrs, empl3NoHrs, empl1PosFlg, empl2PosFlg, empl3PosFlg);
+      //   // Make the service call to update employee data
+      //   this.coalShiftService.updateEmployees(this.shiftRptNo, empl1No, empl2No, empl3No, empl1NoHrs, empl2NoHrs, empl3NoHrs, empl1PosFlg, empl2PosFlg, empl3PosFlg)
+      //     .subscribe(
+      //       (response: boolean) => {
+      //         if (response) {
+      //           // Handle successful update
+      //           console.log('Operations updated successfully');
+      //           this.snackBar.open('Operations saved successfully!', 'Close', { duration: 3000 });
+      //         } else {
+      //           // Handle failure scenario
+      //           console.error('Failed to update operations');
+      //           this.snackBar.open('Failed to save operations. Please try again.', 'Close', { duration: 3000 });
+      //         }
+      //         this.saveChangesService.setUnsavedChanges(false);
+      //         console.log('Unsavedchanges false')
 
-            },
-            (error) => {
-              // Handle error response
-              console.error('Error updating operations:', error);
-              this.snackBar.open('An error occurred while saving operations.', 'Close', { duration: 3000 });
-            }
-          );
-      } else {
-        console.warn('shiftRptNo is null. Unable to save operations.');
-        this.snackBar.open('Shift report number is missing. Unable to save operations.', 'Close', { duration: 3000 });
-      }
+      //       },
+      //       (error) => {
+      //         // Handle error response
+      //         console.error('Error updating operations:', error);
+      //         this.snackBar.open('An error occurred while saving operations.', 'Close', { duration: 3000 });
+      //       }
+      //     );
+      // } else {
+      //   console.warn('shiftRptNo is null. Unable to save operations.');
+      //   this.snackBar.open('Shift report number is missing. Unable to save operations.', 'Close', { duration: 3000 });
+      // }
       
     }
 
@@ -705,13 +768,13 @@ console.log('Deleting log:', element);  }
     //   });
     // }
 
-    filteredEmployeeNames(): string[] {
-      // Collect currently selected employee numbers from opLogs
-      const selectedEmployeeNumbers = this.opLogs.map(log => log.employee.emplNo);
+    // filteredEmployeeNames(): string[] {
+    //   // Collect currently selected employee numbers from opLogs
+    //   const selectedEmployeeNumbers = this.opLogs.map(log => log.employee.emplNo);
     
-      // Filter the employeeNames to exclude those that are currently selected
-      return this.employeeNames.filter(emp => !selectedEmployeeNumbers.includes(emp));
-    }
+    //   // Filter the employeeNames to exclude those that are currently selected
+    //   return this.employeeNames.filter(emp => !selectedEmployeeNumbers.includes(emp.emplName));
+    // }
 
     getComments(): void {
       if (this.shiftRptNo !== null) {
