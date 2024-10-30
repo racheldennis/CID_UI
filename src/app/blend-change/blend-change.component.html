@@ -6,7 +6,9 @@
   <!-- <mat-card> -->
 
   <!-- <button mat-raised-button color="accent" class="add-blend-button" style="float: right;" [disabled]="operation_hide">Add New Blend</button> -->
-
+  <button mat-raised-button color="primary" class="add-button" style="float: right; margin: 10px;" 
+  [disabled]="operation_hide" (click)="exportData()"
+  >Export</button> 
   <button mat-raised-button color="accent" class="add-button" style="float: right; margin: 10px;" 
   [disabled]="operation_hide" (click)="openAddLogDialog(addBlendDialog)"
   >Add New Blend</button>

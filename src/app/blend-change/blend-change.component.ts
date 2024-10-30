@@ -631,6 +631,39 @@ ngOnInit(): void {
     }
   }
 
+  convertToCSV(data: BlendChange[]): string {
+    const header = 'Date,Plant,Previous Blend,New Blend,Comment,Operator\n';
+    const rows = data.map(row => {
+      const previousBlendString = this.formatBlendData(row.previousBlend);
+      const newBlendString = this.formatBlendData(row.newBlend);
+  
+      return `${row.deliveredOn},${row.cokePlant},"${previousBlendString}","${newBlendString}",${row.comment},${row.operator}`;
+    }).join('\n');
+    
+    return header + rows;
+  }
+  
+  formatBlendData(blend: BlendData): string {
+    return `Coal A: ${blend.coalAName} ${blend.coalAPct}%\nCoal B: ${blend.coalBName} ${blend.coalBPct}%\nCoal C: ${blend.coalCName} ${blend.coalCPct}%\nCoal D: ${blend.coalDName} ${blend.coalDPct}%`;
+  }  
+
+  downloadCSV(csv: string, filename: string): void {
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.setAttribute('download', filename);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+  }
+
+  exportData(): void {
+    const csv = this.convertToCSV(this.dataSource.data);
+    this.downloadCSV(csv, 'exportedData(coalBlend).csv');
+}
+
   // addNewLog(): void {
   //   console.log(this.newLog);
   //   if (this.shiftRptNo !== null) {
