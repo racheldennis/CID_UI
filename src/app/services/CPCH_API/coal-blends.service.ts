@@ -57,40 +57,79 @@ getBlends(): Observable<CoalBlendsModel[]> {
 }
 
 addBlend( previousBlendId: number, 
-          cokePlantNo: number, 
-          coalAPct: number, 
-          coalBPct: number, 
-          coalCPct: number, 
-          coalDPct: number, 
-          coalAName: string, 
-          coalBName: string, 
-          coalCName: string, 
-          coalDName: string, 
-          comnt: string, 
-          changeEdt: string, 
-          changeUsrCd: string
-        ): Observable<boolean> {
-  const params = new HttpParams()
-    .set('previous_blend_id', previousBlendId.toString())
-    .set('coke_plant_no', cokePlantNo.toString())
-    .set('coal_a_pct', coalAPct.toString())
-    .set('coal_b_pct', coalBPct.toString())
-    .set('coal_c_pct', coalCPct.toString())
-    .set('coal_d_pct', coalDPct.toString())
-    .set('coal_a_name', coalAName)
-    .set('coal_b_name', coalBName)
-    .set('coal_c_name', coalCName)
-    .set('coal_d_name', coalDName)
-    .set('comnt', comnt)
-    .set('change_edt', changeEdt)
-    .set('change_usr_cd', changeUsrCd);
+  cokePlantNo: number, 
+  coalAPct: number, 
+  coalBPct: number, 
+  coalCPct: number, 
+  coalDPct: number, 
+  coalAName: string, 
+  coalBName: string, 
+  coalCName: string, 
+  coalDName: string, 
+  comnt: string, 
+  changeEdt: string, 
+  changeUsrCd: string
+): Observable<boolean> {
+const params = new HttpParams()
+.set('coke_plant_no', cokePlantNo.toString())
+.set('coal_a_pct', coalAPct.toString())
+.set('coal_b_pct', coalBPct.toString())
+.set('coal_c_pct', coalCPct.toString())
+.set('coal_d_pct', coalDPct.toString())
+.set('coal_a_name', coalAName)
+.set('coal_b_name', coalBName)
+.set('coal_c_name', coalCName)
+.set('coal_d_name', coalDName)
+.set('comnt', comnt)
+.set('change_edt', changeEdt)
+.set('change_usr_cd', changeUsrCd);
 
-    // return this.http.post<boolean>(this.apiUrl + 'addblend', null, { params });
-  
-  return this.http.post<boolean>(this.apiUrl + 'addblend', null, { params });
+// return this.http.post<boolean>(this.apiUrl + 'addblend', null, { params });
 
-    
-  }
+return this.http.post<boolean>(this.apiUrl + 'addblend', null, { params });
+
+
+}
+
+// addBlend(
+//   cokePlantNo: number,
+//   coalAPct: number,
+//   coalBPct: number,
+//   coalCPct: number,
+//   coalDPct: number | undefined,
+//   coalAName: string,
+//   coalBName: string,
+//   coalCName: string,
+//   coalDName: string | undefined,
+//   comnt: string,
+//   changeEdt: string,
+//   changeUsrCd: string
+// ): Observable<boolean> {
+//   let params = new HttpParams()
+//     .set('coke_plant_no', cokePlantNo.toString())
+//     .set('coal_a_pct', coalAPct.toString())
+//     .set('coal_b_pct', coalBPct.toString())
+//     .set('coal_c_pct', coalCPct.toString())
+//     .set('coal_a_name', coalAName)
+//     .set('coal_b_name', coalBName)
+//     .set('coal_c_name', coalCName)
+//     .set('comnt', comnt)
+//     .set('change_edt', changeEdt)
+//     .set('change_usr_cd', changeUsrCd);
+
+//   // Only add coal_d_pct if it's defined
+//   if (coalDPct !== undefined) {
+//     params = params.set('coal_d_pct', coalDPct.toString());
+//   }
+
+//   // Only add coal_d_name if it's not null
+//   if (coalDName !== undefined) {
+//     params = params.set('coal_d_name', coalDName);
+//   }
+
+//   return this.http.post<boolean>(this.apiUrl + 'addblend', null, { params });
+// }
+
 
   updateBlend( blendId: number,
     previousBlendId: number, 

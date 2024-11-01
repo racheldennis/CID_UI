@@ -68,7 +68,7 @@
           <div *ngIf="element.previousBlend.coalCName">
             {{ element.previousBlend.coalCName }}: {{ element.previousBlend.coalCPct }}%
           </div>
-          <div *ngIf="element.previousBlend.coalDName">
+          <div *ngIf="element.previousBlend.coalDName !== '[object Object]'">
             {{ element.previousBlend.coalDName }}: {{ element.previousBlend.coalDPct }}%
           </div>
         </div>
@@ -230,7 +230,7 @@
               matInput 
               [(ngModel)]="element.newBlend.coalDPct" 
               placeholder="Enter percent" 
-              type="number" 
+              type="number"
               pattern="[0-9]*" 
               min="0" 
               max="100" 
@@ -267,7 +267,7 @@
       <div *ngIf="element.newBlend.coalCName">
         {{ element.newBlend.coalCName }}: {{ element.newBlend.coalCPct }}%
       </div>
-      <div *ngIf="element.newBlend.coalDName">
+      <div *ngIf="element.newBlend.coalDName !== '[object Object]'">
         {{ element.newBlend.coalDName }}: {{ element.newBlend.coalDPct }}%
       </div>
     </div>
@@ -282,7 +282,8 @@
         <div *ngIf="!operation_hide; else displayComment">
           <mat-form-field appearance="fill" class="comment-field">
             <mat-label>Comment</mat-label>
-            <textarea matInput [(ngModel)]="element.comment" placeholder="Enter comment"  maxlength="3000" (input)="onInputChange(i + 1 + ': Comment')"></textarea>
+            <textarea matInput [(ngModel)]="element.comment" [ngModel]="element.comment == '[object Object]' ? '' : element.comment"
+            placeholder="Enter comment"  maxlength="3000" (input)="onInputChange(i + 1 + ': Comment')"></textarea>
             <!-- <mat-error *ngIf="!element.comment">
               Required
             </mat-error> -->
@@ -290,7 +291,7 @@
 
         </div>
         <ng-template #displayComment>
-          {{ element.comment }}
+          {{ element.coalFlw == '[object Object]' ? '' : element.coalFlw }}
         </ng-template>
       </td>
     </ng-container>
@@ -384,7 +385,7 @@
           required
           #coalAPct="ngModel"
           (ngModelChange)="onCoalPctChange(coalAPct)"
-        />
+          />
         <span matSuffix>%</span>
         <mat-error *ngIf="coalAPct.invalid && (coalAPct.dirty || coalAPct.touched)">
           <!-- Between 0 and 100 ONLY. -->
