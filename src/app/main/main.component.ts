@@ -7,7 +7,7 @@ import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CoalUsageService } from '../services/CPCH_API/coal-usage.service';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
-import { EmplModel, CoalShiftModel, CoalUsageModel, CoalScraprLogModel, CoalRunSupplyModel, CoalBulkMoistModel, MaintDataModel, CoalRunSummaryModel } from '../models/CPCH_API.model';
+import { EmplModel, CoalShiftModel, CoalUsageModel, CoalScraprLogModel, CoalRunSupplyModel, CoalBulkMoistModel, MaintDataModel, CoalRunSummaryModel, CoalShiftCrewModel } from '../models/CPCH_API.model';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CoalScraprLogService } from '../services/CPCH_API/coal-scrapr-log.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -27,7 +27,7 @@ interface Operator {
   employee: {emplNo: string, emplName: string};
   workHours: string;
   operator: string;
-  deliveredOn: string;
+  // deliveredOn: string;
 }
 
 interface CoalTreatment {
@@ -137,15 +137,16 @@ selectedCokePlantNo: number = 0;
 
     this.getUser();
 
-    for (let i = 0; i < 3; i++) {
-      this.opLogs[i] = {
-        isOperator: false,
-        employee: {emplNo: '', emplName: ''},
-        workHours: '',
-        operator: this.operator,
-        deliveredOn: ''
-      };
-    }
+    // for (let i = 1; i < 3; i++) {
+    //   this.opLogs[i] = {
+    //     isOperator: false,
+    //     employee: {emplNo: '', emplName: ''},
+    //     workHours: '',
+    //     operator: this.operator,
+    //     deliveredOn: ''
+    //   };
+    // }
+
     // Access resolved data
     // this.route.data.subscribe(data => {
     //   const cokePlant2Data = data['cokePlant2Data'];
@@ -177,6 +178,13 @@ selectedCokePlantNo: number = 0;
         console.log("Main shiftRptNo: ", this.shiftRptNo);
         if (this.shiftRptNo) {
           // this.getEmployees();
+          // this.opLogs[0] = {
+          //   isOperator: true,
+          //   employee: {emplNo: '', emplName: this.operator},
+          //   workHours: '10',
+          //   operator: this.operator,
+          //   deliveredOn: (new Date).toISOString()
+          // };
           this.getEmployeeNames();
           this.getOperators();
           this.getComments();
@@ -252,6 +260,7 @@ selectedCokePlantNo: number = 0;
         (result: boolean) => {
           if (result) {
             console.log('AddEmployees Data added successfully');
+            this.getOperators();
             // Additional success handling if needed
           } else {
             console.log('Failed to add data');
@@ -403,7 +412,7 @@ selectedCokePlantNo: number = 0;
   }
   
   // operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'workHours', 'operator', 'deliveredOn'];
-  operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'operator', 'deliveredOn', 'action'];
+  operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'operator', 'action'];
 
   comments = {
     hAndS: '',
@@ -635,6 +644,46 @@ console.log('Deleting log:', element);  }
     }
 
     getOperators(): void {
+      if (this.shiftRptNo !== null) {
+        this.coalShiftCrewService.getData(this.shiftRptNo).pipe(
+          map((crewData: CoalShiftCrewModel[]) => {
+            return crewData.map((crewMember) => {
+              return {
+                isOperator: crewMember.POS_FLG === "Y",
+                employee: {
+                  emplNo: crewMember.EMPL_NO,
+                  emplName: '',
+                },
+                workHours: crewMember.HRS_CNT,
+                operator: this.operator,
+              };
+            });
+          })
+        ).subscribe({
+          next: (operators: Operator[]) => {
+            this.getUser();
+            // Sort operators so that those with isOperator = true come first
+            this.opLogs = operators.sort((a, b) => {
+              return (a.isOperator === b.isOperator) ? 0 : a.isOperator ? -1 : 1;
+            });
+    
+            // Update each operator's name
+            this.opLogs.forEach(opLog => {
+              this.updateName(opLog.employee.emplNo as unknown as number, opLog, 'empl');
+            });
+    
+            console.log('Operators initialized:', this.opLogs);
+            this.getMaintData();
+          },
+          error: (error) => {
+            console.error('Failed to fetch operator data:', error);
+          }
+        });
+      }
+    }
+    
+
+    // getOperators(): void {
       // if (this.shiftRptNo !== null) {
       //   this.coalShiftService.getCoalShiftData(this.shiftRptNo).subscribe({
       //     next: (data: CoalShiftModel) => {
@@ -699,7 +748,7 @@ console.log('Deleting log:', element);  }
       // } else {
       //   console.warn('shiftRptNo is null. Unable to fetch Coal Crew.');
       // }
-    }
+    // }
 
     saveOps(): void {
       // if (this.shiftRptNo !== null) {
@@ -775,6 +824,11 @@ console.log('Deleting log:', element);  }
     //   // Filter the employeeNames to exclude those that are currently selected
     //   return this.employeeNames.filter(emp => !selectedEmployeeNumbers.includes(emp.emplName));
     // }
+
+      // Check if build-up condition is required based on checkboxes
+    get isBuildUpConditionRequired(): boolean {
+      return (this.hammerMill.chuteCleaning || this.hammerMill.pantLegChuteCleaning) && !this.hammerMill.buildUpCondition;
+    }
 
     getComments(): void {
       if (this.shiftRptNo !== null) {

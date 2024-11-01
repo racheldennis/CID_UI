@@ -45,7 +45,8 @@ export interface CoalShiftModel{
 export interface CoalShiftCrewModel {
   SHIFT_RPT_NO: string,
   EMPL_NO: string,
-  HRS_CNT: string
+  HRS_CNT: string,
+  POS_FLG: string
 }
 
 export interface EmplModel {
