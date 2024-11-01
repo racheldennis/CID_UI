@@ -320,72 +320,63 @@ export class CokePlant3Component implements OnInit, OnDestroy {
 
 
   loadCoalRuns(): void {
-    if (this.shiftRptNo !== null){
+    if (this.shiftRptNo !== null) {
       this.coalRunSupplyService.getRuns(this.shiftRptNo, this.plantNo).subscribe({
-          next: (data: CoalRunSupplyModel[]) => {
-            console.log('CP3 data:', data);
-            this.cp3 = data.map(item => ({
-              seqId: item.SEQ_ID,
-              from: item.START_TIME_EDT, // Assuming RUN_ST_EDT is a timestamp
-              to: item.END_TIME_EDT, // Assuming RUN_END_EDT is a timestamp
-              eventMinutes: +item.EVENT_MIN/* Uncomment and adjust if needed */,
-              tons: +item.TONS,
-              comment: item.COMNT,
-              operator: {emplNo: item.EMPL_NO, emplName: ''},
-              deliveredOn: item.UPD_EDT,
-              action: true,
-              // isNew: false
-            }));
-
-            this.cp3.forEach(cp3Log => {
-              this.updateOpName(cp3Log.operator.emplNo as unknown as string, cp3Log); // Assuming operator is initially an employee number
-            });
-
-            console.log('cp3', this.cp3);
-
-            // Check if cp3 is empty
-            if (this.cp3.length === 0 && !this.operation_hide && !this.isView) {
-              this.snackBar.open(
-                'No Coke Plant 3 entries found. Please add a new log for Coke Plant 3.', 
-                'Close', 
-                          { duration: 5000,
-            verticalPosition: 'bottom',  // Position the snackbar at the top
-            horizontalPosition: 'center'  // Center it horizontally (optional)}
-          } 
-              );
-            }
+        next: (data: CoalRunSupplyModel[]) => {
+          console.log('CP2 data:', data);
   
-           // Update running totals
+          // Map the API response to cp2 array
+          this.cp3 = data.map(item => ({
+            seqId: item.SEQ_ID,
+            from: item.START_TIME_EDT,
+            to: item.END_TIME_EDT,
+            eventMinutes: +item.EVENT_MIN,
+            tons: +item.TONS,
+            comment: item.COMNT,
+            operator: { emplNo: item.EMPL_NO, emplName: '' },
+            deliveredOn: item.UPD_EDT, // Keep deliveredOn as a string
+            action: true,
+          }));
+  
+          // Sort cp3 by deliveredOn in descending order
+          this.cp3.sort((a, b) => b.deliveredOn.localeCompare(a.deliveredOn));
+  
+          // Update operator names
+          this.cp3.forEach(cp3Log => {
+            this.updateOpName(cp3Log.operator.emplNo as unknown as string, cp3Log);
+          });
+  
+          console.log('cp3 sorted:', this.cp3);
+  
+          // Check if cp3 is empty
+          if (this.cp3.length === 0 && !this.operation_hide && !this.isView) {
+            this.snackBar.open(
+              'No Coke Plant 3 entries found. Please add a new log for Coke Plant 3.', 
+              'Close', 
+              { duration: 5000, verticalPosition: 'bottom', horizontalPosition: 'center' }
+            );
+          }
+  
+          // Update running totals
           this.running.minutes = this.cp3.reduce((sum, cp3) => sum + cp3.eventMinutes, 0);
           this.running.tons = this.cp3.reduce((sum, cp3) => sum + cp3.tons, 0);
   
           this.totalMinutes = this.running.minutes + this.delay.minutes;
   
-          // this.getTonsPerHour();
           this.updateFooterRows();
-
-          // if (this.cp3.length > 0) {
-          //   const recentDeliveredOn = new Date(Math.max(...this.cp3.map(cp3 => new Date(cp3.deliveredOn).getTime())));
-          //   console.log('Recent deliveredOn:', recentDeliveredOn);
-          //   this.lastDelivered = new Date (recentDeliveredOn);
-          //   // Optionally format or use the earliestDeliveredOn value as needed
-          // }
-  
-  
-          },
-          error: error => {
-            console.error('Error fetching cp3 logs:', error);
-          },
-          complete: () => {
+        },
+        error: error => {
+          console.error('Error fetching cp3 logs:', error);
+        },
+        complete: () => {
           console.log('Fetch cp3 logs completed (coalCrew)');
         }
       });
     } else {
       console.warn('shiftRptNo is null. Unable to fetch Coke Plant 3.');
-      // Optionally handle the case where shiftRptNo is null
     }
-    
   }
+  
 
   // getCokePlant3Data(): void {
   //   if (this.shiftRptNo !== null) {

@@ -325,33 +325,34 @@ updateOpName(emplNo: string, scraprLog: ScraperLog): void {
   });
 }
   
-  private getScrapper(): void {
-    if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
-      this.coalScraprLogService.getScraprData(this.shiftRptNo).subscribe({
-        next: (data: CoalScraprLogModel[]) => {
-          // Process coal treatment data as needed
-          console.log('Scrapper log data:', data);
-          this.dataSource = data.map(item => ({
-            scraperId: +item.SCRAPR_LOG_ID,
-            coal: {
-              COAL_TYPE_CD: item.COAL_TYPE_CD,
-              COAL_NAME: item.COAL_NAME
-            },
-            loadTime: item.LOAD_EDT,
-            equip: {
-              COAL_EQUIP_CD: item.EQUIP_CD,
-              COAL_EQUIP_NAME: item.EQUIP_CD
-            },            // deliveredOn: item.GEN_EST,
-            operator: item.CHG_USR_CD
-          }));
-          
-          this.dataSource.forEach(scrapLog => {
-            this.updateEquipName(scrapLog.equip.COAL_EQUIP_CD, scrapLog); // Update equipment name
-          });
+private getScrapper(): void {
+  if (this.shiftRptNo !== null) {
+    this.coalScraprLogService.getScraprData(this.shiftRptNo).subscribe({
+      next: (data: CoalScraprLogModel[]) => {
+        console.log('Scrapper log data:', data);
 
-            this.dataSource.forEach(scrapLog => {
-              this.updateOpName(scrapLog.operator, scrapLog); // Update equipment name
-        
+        // Map the API response to dataSource
+        this.dataSource = data.map(item => ({
+          scraperId: +item.SCRAPR_LOG_ID,
+          coal: {
+            COAL_TYPE_CD: item.COAL_TYPE_CD,
+            COAL_NAME: item.COAL_NAME
+          },
+          loadTime: item.LOAD_EDT, // Keep loadTime as a string
+          equip: {
+            COAL_EQUIP_CD: item.EQUIP_CD,
+            COAL_EQUIP_NAME: item.EQUIP_CD
+          },
+          operator: item.CHG_USR_CD
+        }));
+
+        // Sort dataSource by loadTime in descending order
+        this.dataSource.sort((a, b) => b.loadTime.localeCompare(a.loadTime));
+
+        // Update equipment and operator names
+        this.dataSource.forEach(scrapLog => {
+          this.updateEquipName(scrapLog.equip.COAL_EQUIP_CD, scrapLog);
+          this.updateOpName(scrapLog.operator, scrapLog);
         });
 
         console.log('Mapped Scraper data:', this.dataSource);
@@ -361,28 +362,22 @@ updateOpName(emplNo: string, scraprLog: ScraperLog): void {
           this.snackBar.open(
             'No Scrapper Log entries found. Please add a new log for Scrapper Log.', 
             'Close', 
-                      { duration: 5000,
-            verticalPosition: 'bottom',  // Position the snackbar at the top
-            horizontalPosition: 'center'  // Center it horizontally (optional)}
-          } 
+            { duration: 5000, verticalPosition: 'bottom', horizontalPosition: 'center' }
           );
         }
-              
-
-
-        },
-        error: error => {
-          console.error('Error fetching shift comments (scrapperLog):', error);
-        },
-        complete: () => {
-          console.log('Fetch shift comments completed (scrapperLog)');
-        }
-      });
-    } else {
-      console.warn('shiftRptNo is null. Unable to fetch Scrapper Log.');
-      // Optionally handle the case where shiftRptNo is null
-    }
+      },
+      error: error => {
+        console.error('Error fetching shift comments (scrapperLog):', error);
+      },
+      complete: () => {
+        console.log('Fetch shift comments completed (scrapperLog)');
+      }
+    });
+  } else {
+    console.warn('shiftRptNo is null. Unable to fetch Scrapper Log.');
   }
+}
+
 
   formatDate(date: string): string {
     let loadTimeDate = (new Date(date));

@@ -331,70 +331,59 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   loadCoalRuns(): void {
     if (this.shiftRptNo !== null){
       this.coalRunSupplyService.getRuns(this.shiftRptNo, this.plantNo).subscribe({
-          next: (data: CoalRunSupplyModel[]) => {
-            console.log('CP2 data:', data);
+        next: (data: CoalRunSupplyModel[]) => {
+          console.log('CP2 data:', data);
             this.cp2 = data.map(item => ({
-              seqId: item.SEQ_ID,
-              from: item.START_TIME_EDT, // Assuming RUN_ST_EDT is a timestamp
-              to: item.END_TIME_EDT, // Assuming RUN_END_EDT is a timestamp
-              eventMinutes: +item.EVENT_MIN/* Uncomment and adjust if needed */,
-              tons: +item.TONS,
-              comment: item.COMNT,
-              operator: {emplNo: item.EMPL_NO, emplName: ''},
-              deliveredOn: item.UPD_EDT,
-              action: true,
-              // isNew: false
-            }));
-
-            this.cp2.forEach(cp2Log => {
-              this.updateOpName(cp2Log.operator.emplNo as unknown as string, cp2Log); // Assuming operator is initially an employee number
-            });
-
-            console.log('cp2', this.cp2);
-
-            // Check if cp2 is empty
-            if (this.cp2.length === 0 && !this.operation_hide && !this.isView) {
-              this.snackBar.open(
-                'No Coke Plant 2 entries found. Please add a new log for Coke Plant 2.', 
-                'Close', 
-                          { duration: 5000,
-            verticalPosition: 'bottom',  // Position the snackbar at the top
-            horizontalPosition: 'center'  // Center it horizontally (optional)}
-          } 
-              );
-            }
+            seqId: item.SEQ_ID,
+            from: item.START_TIME_EDT,
+            to: item.END_TIME_EDT,
+            eventMinutes: +item.EVENT_MIN,
+            tons: +item.TONS,
+            comment: item.COMNT,
+            operator: { emplNo: item.EMPL_NO, emplName: '' },
+            deliveredOn: item.UPD_EDT, // Keep deliveredOn as a string
+            action: true,
+          }));
   
-           // Update running totals
+          // Sort cp2 by deliveredOn in descending order
+          this.cp2.sort((a, b) => b.deliveredOn.localeCompare(a.deliveredOn));
+  
+          // Update operator names
+          this.cp2.forEach(cp2Log => {
+            this.updateOpName(cp2Log.operator.emplNo as unknown as string, cp2Log);
+          });
+  
+          console.log('cp2 sorted:', this.cp2);
+  
+          // Check if cp2 is empty
+          if (this.cp2.length === 0 && !this.operation_hide && !this.isView) {
+            this.snackBar.open(
+              'No Coke Plant 2 entries found. Please add a new log for Coke Plant 2.', 
+              'Close', 
+              { duration: 5000, verticalPosition: 'bottom', horizontalPosition: 'center' }
+            );
+          }
+  
+          // Update running totals
           this.running.minutes = this.cp2.reduce((sum, cp2) => sum + cp2.eventMinutes, 0);
           this.running.tons = this.cp2.reduce((sum, cp2) => sum + cp2.tons, 0);
   
           this.totalMinutes = this.running.minutes + this.delay.minutes;
   
-          // this.getTonsPerHour();
           this.updateFooterRows();
-          
-          // if (this.cp2.length > 0) {
-          //   const recentDeliveredOn = new Date(Math.max(...this.cp2.map(cp2 => new Date(cp2.deliveredOn).getTime())));
-          //   console.log('Recent deliveredOn:', recentDeliveredOn);
-          //   this.lastDelivered = new Date (recentDeliveredOn);
-          //   // Optionally format or use the earliestDeliveredOn value as needed
-          // }
-  
-  
-          },
-          error: error => {
-            console.error('Error fetching cp2 logs:', error);
-          },
-          complete: () => {
+        },
+        error: error => {
+          console.error('Error fetching cp2 logs:', error);
+        },
+        complete: () => {
           console.log('Fetch cp2 logs completed (coalCrew)');
         }
       });
     } else {
       console.warn('shiftRptNo is null. Unable to fetch Coke Plant 2.');
-      // Optionally handle the case where shiftRptNo is null
     }
-    
   }
+  
 
   // getCokePlant2Data(): void {
   //   if (this.shiftRptNo !== null) {
