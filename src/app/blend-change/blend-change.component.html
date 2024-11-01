@@ -214,12 +214,15 @@
           </mat-form-field>
         </div>
         
-        <div *ngIf="element.newBlend.coalDName">
+        <div *ngIf="element.newBlend.coalDName !== null">
           <mat-form-field appearance="fill" class="form-field">
-            <mat-select [(ngModel)]="element.newBlend.coalDName" placeholder="Coal D Name" (selectionChange)="onInputChange(i + 1 + ': Coal D Name')">
+            <mat-label>Coal D Name</mat-label>
+            <mat-select [(ngModel)]="element.newBlend.coalDName" [ngModel]="element.newBlend.coalDName == '[object Object]' ? '' : element.newBlend.coalDName"
+            placeholder="Coal D Name" (selectionChange)="onInputChange(i + 1 + ': Coal D Name')" (selectionChange)="element.newBlend.coalDName === '' ? element.newBlend.coalDPct = 0 : null"
+            >
+              <mat-option value=''>None</mat-option>
               <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
             </mat-select>
-            <mat-label>Coal D Name</mat-label>
           </mat-form-field>
           
           <mat-form-field appearance="fill" class="form-field">
@@ -232,7 +235,9 @@
               min="0" 
               max="100" 
               #coalDPct="ngModel" 
+              [value]="(element.newBlend.coalDName === '' || element.newBlend.coalDName == '[object Object]')? 0: element.newBlend.coalDPct" 
               (ngModelChange)="onCoalPctChange(coalDPct, element, i + 1 + 'Coal D Percent')"
+              [disabled]="element.newBlend.coalDName === '' || element.newBlend.coalDName == '[object Object]'"
 
             >
             <span matSuffix>%</span>
@@ -373,6 +378,7 @@
           [(ngModel)]="newBlend.coal_a_pct"
           placeholder="Enter percent"
           type="number"
+          pattern="[0-9]*"
           min="0"
           max="100"
           required
@@ -407,6 +413,7 @@
           [(ngModel)]="newBlend.coal_b_pct"
           placeholder="Enter percent"
           type="number"
+          pattern="[0-9]*"
           min="0"
           max="100"
           required
@@ -439,11 +446,12 @@
           [(ngModel)]="newBlend.coal_c_pct"
           placeholder="Enter percent"
           type="number"
+          pattern="[0-9]*"
           min="0"
           max="100"
           required
           #coalCPct="ngModel"
-          (ngModelChange)="coalCPct.control.updateValueAndValidity()"
+          (ngModelChange)="onCoalPctChange(coalCPct)"
         />
         <span matSuffix>%</span>
         <mat-error *ngIf="coalCPct.invalid && (coalCPct.dirty || coalCPct.touched)">
@@ -457,6 +465,7 @@
       <mat-form-field appearance="fill">
         <mat-label>Coal D Name</mat-label>
         <mat-select [(ngModel)]="newBlend.coal_d_name" (selectionChange)="onInputChange()" >
+          <mat-option value="">None</mat-option>
           <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
         </mat-select>
         <!-- <mat-error *ngIf="!newBlend.coal_d_name">
@@ -471,11 +480,14 @@
           [(ngModel)]="newBlend.coal_d_pct"
           placeholder="Enter percent"
           type="number"
+          pattern="[0-9]*"
           min="0"
           max="100"
           #coalDPct="ngModel"
           (ngModelChange)="onCoalPctChange(coalDPct)"
-          [value]="newBlend.coal_d_name ? newBlend.coal_d_pct : ''" 
+          [value]="newBlend.coal_d_name ? newBlend.coal_d_pct : 0" 
+          [disabled]="!newBlend.coal_d_name"
+
         />
         <span matSuffix>%</span>
         <mat-error *ngIf="coalDPct.invalid && (coalDPct.dirty || coalDPct.touched)">

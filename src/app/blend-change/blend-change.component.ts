@@ -178,7 +178,7 @@ ngOnInit(): void {
   }
 
   onInputChange(unsavedData?: string): void {
-    
+  
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
   }
@@ -354,7 +354,7 @@ ngOnInit(): void {
         }, 1000); 
       }
   }
-
+  
   // private updateOpName(emplNo: number, blendLog: BlendChange): void {
   //   this.coalShiftService.getEmployeeData(emplNo).subscribe({
   //     next: (employee: EmplModel) => {
@@ -369,44 +369,42 @@ ngOnInit(): void {
   // }
 
   getBlendChanges(): void {
-    console.log('getting BlendChanges')
-    // if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
-      this.coalBlendsService.getBlends().subscribe({
-        next: (data: CoalBlendsModel[]) => {
-          console.log('Blend changes data: ', data);
-          // Map the API response to BlendChange
-          const blendChanges: BlendChange[] = data.map(item => ({
-            deliveredOn: item.CHANGE_EDT, // Convert to Date if necessary
-            cokePlant: item.COKE_PLANT_NO.toString(), // Convert to string if necessary
-            previousBlend: this.mapBlend(+item.PREVIOUS_BLEND_ID, data),
-            newBlend: this.mapBlend(+item.BLEND_ID, data),
-            comment: item.COMNT,
-            operator: item.CHANGE_USR_CD
-          }));
-          this.dataSource.data = blendChanges;
-
-          // this.dataSource.data.forEach(blendLog => {
-          //   this.updateOpName(blendLog.operator.emplNo as unknown as number, blendLog); // Assuming operator is initially an employee number
-          // });
-
-          this.dataSource.data.forEach(blendLog => {
-            this.previousBlendIds.push(blendLog.previousBlend.blendId);
-          });
-
-          console.log('previousBlendIds', this.previousBlendIds)
-        },
-        error: error => {
-          console.error('Error fetching blend changes:', error);
-        },
-        complete: () => {
-          console.log('Fetch blend changes completed');
-        }
-      });
-    // } else {
-    //   console.warn('shiftRptNo is null. Unable to fetch Blend Change.');
-    // }
+    console.log('getting BlendChanges');
+    this.coalBlendsService.getBlends().subscribe({
+      next: (data: CoalBlendsModel[]) => {
+        console.log('Blend changes data: ', data);
+        // Map the API response to BlendChange
+        const blendChanges: BlendChange[] = data.map(item => ({
+          deliveredOn: item.CHANGE_EDT,
+          cokePlant: item.COKE_PLANT_NO.toString(),
+          previousBlend: this.mapBlend(+item.PREVIOUS_BLEND_ID, data),
+          newBlend: this.mapBlend(+item.BLEND_ID, data),
+          comment: item.COMNT,
+          operator: item.CHANGE_USR_CD
+        }));
+  
+        // Sort blendChanges by deliveredOn in descending order
+        blendChanges.sort((a, b) => b.deliveredOn.localeCompare(a.deliveredOn));
+  
+        // Assign sorted blendChanges to dataSource
+        this.dataSource.data = blendChanges;
+  
+        // Push previous blend IDs
+        this.dataSource.data.forEach(blendLog => {
+          this.previousBlendIds.push(blendLog.previousBlend.blendId);
+        });
+  
+        console.log('previousBlendIds', this.previousBlendIds);
+      },
+      error: error => {
+        console.error('Error fetching blend changes:', error);
+      },
+      complete: () => {
+        console.log('Fetch blend changes completed');
+      }
+    });
   }
-
+  
   // getBlendChanges(): void {
   //   this.coalBlendsService.getBlends().pipe(
   //     switchMap(data => {
@@ -529,24 +527,41 @@ ngOnInit(): void {
       this.saveChangesService.setUnsavedChanges(true, unsavedData);
       console.log('Unsavedchanges true' + unsavedData);
       console.log(this.saveChangesService.getUnsavedChanges());
-    }
+  }
+
+  dialogInit(){
+    this.newBlend = {
+      previous_blend_id: undefined,
+      coke_plant_no: undefined,
+      coal_a_pct: 0,
+      coal_b_pct: 0,
+      coal_c_pct: 0,
+      coal_d_pct: 0,
+      coal_a_name: '',
+      coal_b_name: '',
+      coal_c_name: '',
+      coal_d_name: '',
+      comnt: '',
+      change_edt: new Date().toISOString(),
+      operator: this.operator,
+    };
   }
 
   async onCancelClick(): Promise<void> {
     this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
       if (unsavedChanges) { 
       const confirmed = await ConfirmationDialogComponent.showCancelWarning(this.dialog);
-    if (confirmed) {
+        if (confirmed) {
           this.dialog.closeAll(); // Proceed with closing the dialog
           this.saveChangesService.setUnsavedChanges(false);
           this.dialogInit();
         }
       }
       else{
-      this.dialog.closeAll();
+        this.dialog.closeAll();
         this.saveChangesService.setUnsavedChanges(false);
         this.dialogInit();
-    }
+      }
     });
   }
 
@@ -569,12 +584,14 @@ ngOnInit(): void {
           this.getBlendChanges();
           this.dialog.open(dialogTemplate);
           this.saveChangesService.setUnsavedChanges(false);
+          this.dialogInit();
   
         } 
   
       } else {
         this.dialog.open(dialogTemplate);
         this.saveChangesService.setUnsavedChanges(false);
+        this.dialogInit();
   
   
       }
@@ -619,17 +636,7 @@ ngOnInit(): void {
             // this.closeDialog(); // Optionally close the dialog after saving
             // this.getBlendChanges();
             // Clear newBlend values after successful save
-            this.newBlend.coke_plant_no = undefined;
-            this.newBlend.coal_a_pct = 0;
-            this.newBlend.coal_b_pct = 0;
-            this.newBlend.coal_c_pct = 0;
-            this.newBlend.coal_d_pct = 0;
-            this.newBlend.coal_a_name = '';
-            this.newBlend.coal_b_name = '';
-            this.newBlend.coal_c_name = '';
-            this.newBlend.coal_d_name = '';
-            this.newBlend.comnt = '';
-            this.newBlend.operator = '';
+            this.dialogInit();
           } else {
             console.error('Failed to save data: unexpected result');
             this.snackBar.open('Failed to save data', 'Close', {
@@ -666,9 +673,16 @@ ngOnInit(): void {
   }
   
   formatBlendData(blend: BlendData): string {
-    return `Coal A: ${blend.coalAName} ${blend.coalAPct}%\nCoal B: ${blend.coalBName} ${blend.coalBPct}%\nCoal C: ${blend.coalCName} ${blend.coalCPct}%\nCoal D: ${blend.coalDName} ${blend.coalDPct}%`;
-  }  
-
+    let blendDataString = `Coal A: ${blend.coalAName} ${blend.coalAPct}%\nCoal B: ${blend.coalBName} ${blend.coalBPct}%\nCoal C: ${blend.coalCName} ${blend.coalCPct}%`;
+  
+    // Only add Coal D if coalDName is not '[object Object]'
+    if (blend.coalDName !== '[object Object]') {
+      blendDataString += `\nCoal D: ${blend.coalDName} ${blend.coalDPct}%`;
+    }
+    
+    return blendDataString;
+  }
+  
   downloadCSV(csv: string, filename: string): void {
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
@@ -680,11 +694,11 @@ ngOnInit(): void {
     document.body.removeChild(a);
     window.URL.revokeObjectURL(url);
   }
-
+  
   exportData(): void {
     const csv = this.convertToCSV(this.dataSource.data);
     this.downloadCSV(csv, 'exportedData(coalBlend).csv');
-}
+  }
 
   // addNewLog(): void {
   //   console.log(this.newLog);
