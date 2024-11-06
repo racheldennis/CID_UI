@@ -108,6 +108,9 @@ selectedCokePlantNo: number = 0;
   maintenanceCalls: MaintenanceCall[] = [];
   dataSource: MatTableDataSource<MaintenanceCall> = new MatTableDataSource<MaintenanceCall>([]);
 
+  operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'operator'];
+  coalUsageColumns: string[] = ['coal', 'blend2cp', 'blend3cp', 'scraperLoads', 'bin', 'coalFlowability', 'comment'];
+
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
   pageSizeOptions: number[] = [];
@@ -156,6 +159,13 @@ selectedCokePlantNo: number = 0;
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
+        if (!this.operation_hide) {
+          this.operatorColumns.push('action');
+          this.coalUsageColumns.push('action');
+        } else {
+          this.operatorColumns = this.operatorColumns.filter(column => column !== 'action');
+          this.coalUsageColumns = this.coalUsageColumns.filter(column => column !== 'action');
+        }
       },
       error: err => {
         console.error('Error occurred while subscribing to operationHide$: ', err);

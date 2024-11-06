@@ -36,7 +36,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   operator! : {emplNo: string, emplName: string};
   operation_hide = true;
   showTemplate1 = true; // Flag to toggle between templates
-  lastDelivered = new Date().toISOString();
+  lastDelivered = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
   addCoal: boolean = false;
     isView = false;
       private viewsubscription!: Subscription;
@@ -45,7 +45,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
 
 
   cp2: CP2[] = [];
-  displayedColumns: string[] = ['from', 'to', 'eventMinutes', 'tons', 'comment', 'deliveredOn', 'operator', 'action'];
+  displayedColumns: string[] = ['from', 'to', 'eventMinutes', 'tons', 'comment', 'deliveredOn', 'operator'];
 
   newLog = {
     seqId: '',
@@ -92,7 +92,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     private stateService: StateService,
     private dialog: MatDialog,
-    private saveChangesService: SaveChangesService,
+    private saveChangesService: SaveChangesService
 
     // private cokePlant2Resolver: CokePlant2Resolver,
     //  private route: ActivatedRoute
@@ -105,6 +105,11 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
+        if (!this.operation_hide) {
+          this.displayedColumns.push('action');
+        } else {
+          this.displayedColumns = this.displayedColumns.filter(column => column !== 'action');
+        }
       },
       error: err => {
         console.error('Error occurred while subscribing to operationHide$: ', err);
@@ -491,11 +496,11 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     const formattedDateTime = `${dateString}T${newTime}:00`;  // 'YYYY-MM-DDTHH:mm:ss'
   
     // Update the element's 'from' or 'to' field with the ISO date-time string
-    if (timeType === 'from') {
-      element.from = formattedDateTime;
-    } else if (timeType === 'to') {
-      element.to = formattedDateTime;
-    }
+      if (timeType === 'from') {
+        newTime != '' ? element.from = formattedDateTime : element.from = '';
+      } else if (timeType === 'to') {
+        newTime != '' ? element.to = formattedDateTime : element.to = '';
+      }
   
     // Compare the ISO strings (they include both date and time)
     // if (element.from && element.to && element.from > element.to) {
@@ -506,7 +511,6 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     // }
   
     this.timeError = element.from && element.to ? element.from > element.to : false;
-
 
     console.log('element.from', element.from);  // Full ISO string
     console.log('element.to', element.to);      // Full ISO string
@@ -607,9 +611,18 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   }
 
   formatDate(date: string): string {
-    let loadTimeDate = (new Date(date));
-    loadTimeDate.setHours(loadTimeDate.getHours() - 4);
-    return loadTimeDate.toISOString();
+    // Decode the URL-encoded date string if needed
+    let loadTimeString = decodeURIComponent(date);
+  
+    // Check if the date is already in the format YYYY-MM-DDTHH:mm:ss
+    const isoFormatRegex = /^(?:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?|\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,3})?)$/;
+    if (isoFormatRegex.test(loadTimeString)) {
+      return loadTimeString;
+  }
+
+    // If not in the correct format, parse and convert to the desired format
+    const formattedDate = moment(loadTimeString, "ddd MMM DD YYYY HH:mm:ss [GMT]ZZ").format("YYYY-MM-DDTHH:mm:ss");
+    return formattedDate;
   }
   
   

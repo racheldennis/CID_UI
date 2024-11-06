@@ -65,9 +65,9 @@
           <mat-label>Oil Flow (l/m)</mat-label>
           <input matInput type="number" [(ngModel)]="oilFlow" placeholder="0" 
                  (input)="onInputChange('Oil Flow')" [disabled]="operation_hide" 
-                 min="0" max="30" step="0.01" pattern="^[0-9]+(\.[0-9]{1,2})?$" 
+                 min="0" max="30" step="0.01" pattern="^(30(\.0{1,2})?|[0-2]?[0-9](\.[0-9]{1,2})?)$" 
                  #oilFlowInput="ngModel" required>
-          <mat-error *ngIf="oilFlowInput.invalid">
+          <mat-error *ngIf="oilFlowInput.invalid || +oilFlow < 0 || +oilFlow >= 30">
             Value must be between 0 and 30 with at most two decimal places.
           </mat-error>
         </mat-form-field>
@@ -91,9 +91,9 @@
           <mat-label>Bulk Density (lbs/ft³)</mat-label>
           <input matInput type="number" [(ngModel)]="bulkDensity" placeholder="0.0" 
                  (input)="onInputChange('Bulk Density')" [disabled]="operation_hide" 
-                 min="30" max="60" step="0.01" pattern="^(10(\.00?)?|[0-9](\.[0-9]{1,2})?)$" 
+                 min="30" max="60" step="0.01" pattern="^(3[0-9](\.[0-9]{1,2})?|[4-5][0-9](\.[0-9]{1,2})?|60(\.0{1,2})?)$" 
                  #bulkDensityInput="ngModel" required>
-          <mat-error *ngIf="bulkDensityInput.invalid || +bulkDensity < 30 || +bulkDensity > 60">
+          <mat-error *ngIf="bulkDensityInput.invalid || +bulkDensity <= 30 || +bulkDensity >= 60">
             Value must be between 30 and 60 with at most two decimal places.
           </mat-error>
         </mat-form-field>
@@ -105,7 +105,7 @@
           <input matInput type="number" [(ngModel)]="moisture" placeholder="0.0" 
                  (input)="onInputChange('Moisture')" [disabled]="operation_hide" 
                  min="0" max="25" step="0.1" 
-                 pattern="^(100(\.00?)?|[0-9]{1,2}(\.[0-9]{1,2})?)$" 
+                 pattern="^(25(\.0)?|2[0-4](\.[0-9])?|[01]?[0-9](\.[0-9])?)$" 
                  #moistureInput="ngModel" required>
           <mat-error *ngIf="moistureInput.invalid || +moisture < 0 || +moisture >= 25">
             Value must be between 0 and 25 with at most one decimal place.
@@ -119,8 +119,11 @@
         </mat-form-field>
       </div>
       <div style="text-align: right;">
-        <button mat-raised-button color="accent" (click)="saveData()" [disabled]="operation_hide">Save</button>
-      </div>
+        <button mat-raised-button color="accent" (click)="saveData()" 
+        [disabled]="operation_hide || oilFlowInput.invalid || !selectedPlant || !waterOn || (!bulkDensity || !moisture)">
+        Save
+      </button>
+    </div>
     </div>
   </div>
   <div>
@@ -166,7 +169,7 @@
 
       
       <button mat-raised-button (click)="requeryData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide || dateError || !startDate">ReQuery</button>
-      <button mat-raised-button (click)="exportData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide || dateError || !startDate">Export</button>
+      <button mat-raised-button (click)="exportData()" color="primary" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide">Export</button>
 
     
     </div>
@@ -208,7 +211,7 @@
         <th mat-header-cell *matHeaderCellDef> Comments </th>
         <td mat-cell *matCellDef="let element"> {{ element.comments }} </td>
       </ng-container>
-      <ng-container matColumnDef="action">
+      <ng-container *ngIf="!operation_hide" matColumnDef="action">
         <th mat-header-cell *matHeaderCellDef> Action </th>
         <td mat-cell *matCellDef="let element">
           <button mat-button color="warn" (click)="deleteRow(element)" [disabled]="operation_hide">Delete</button>

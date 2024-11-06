@@ -134,11 +134,11 @@
             </ng-container>
 
             <!-- Action Column -->
-            <ng-container matColumnDef="action">
+            <ng-container *ngIf="!operation_hide" matColumnDef="action">
               <th mat-header-cell *matHeaderCellDef> Action </th>
               <td mat-cell *matCellDef="let log">
                 <div class="button-container">
-                  <button mat-button color="accent" [disabled]="isView || operation_hide " (click)="saveLog(log)">Save</button>/ 
+                  <!-- <button mat-button color="accent" [disabled]="isView || operation_hide " (click)="saveLog(log)">Save</button>/  -->
                   <button mat-button color="warn" [disabled]="isView || operation_hide" (click)="deleteLog(log)">Delete</button>
                 </div>
               </td>

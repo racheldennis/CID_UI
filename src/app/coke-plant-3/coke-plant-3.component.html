@@ -12,7 +12,9 @@
   </div>
   
   <!-- <button mat-raised-button color="accent" class="add-button" style="float: right;" [disabled]="isView || operation_hide || shiftRptNo == null" (click)="addNewEntry()">Add New Entry</button> -->
-
+  <!-- <button mat-raised-button color="accent" class="add-button" style="float: right;" 
+  [disabled]="isView || operation_hide || shiftRptNo == null" 
+  (click)="true">Save CP3</button> -->
   <button mat-raised-button color="accent" class="add-button" style="float: right;" [disabled]="isView || operation_hide || shiftRptNo == null" (click)="openAddCP3Dialog(addLogDialog)">Add New Entry</button>
 
   
@@ -95,8 +97,8 @@
           <mat-form-field>
         <!-- <mat-form-field *ngIf="i < combinedDataSource.length - 3"> -->
           <mat-label>Comment</mat-label>
-          <textarea matInput [(ngModel)]="element.comment"
-          [ngModel]="element.comment == '[object Object]' ? '' : element.comment" (input)="onInputChange(i + 1 + ': Comment')" [disabled]="isView || operation_hide" placeholder="Enter comment"></textarea>
+          <textarea matInput
+          [(ngModel)]="element.comment" (input)="onInputChange(i + 1 + ': Comment')" [disabled]="isView || operation_hide" placeholder="Enter comment"></textarea>
         </mat-form-field>
       </ng-container>
 
@@ -121,7 +123,7 @@
       </ng-container>
 
       <!-- Action Column -->
-      <ng-container matColumnDef="action">
+      <ng-container *ngIf="!operation_hide" matColumnDef="action">
         <th mat-header-cell *matHeaderCellDef> Action </th>
         <td mat-cell *matCellDef="let log">
           <div *ngIf="log.action" class="button-container">
@@ -245,8 +247,8 @@
     <mat-form-field appearance="fill">
       <mat-label>Comments</mat-label>
       <textarea
-        matInput
-        [(ngModel)]="newLog.comment"
+      matInput
+      [(ngModel)]="newLog.comment"
         (input)="onInputChange()"
         [disabled]="isView || operation_hide"
         placeholder="Enter comment"
@@ -260,7 +262,7 @@
   <!-- Dialog Actions -->
   <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
     <button mat-raised-button color="primary"(click)="onCancelClick()">Cancel</button>
-    <button mat-raised-button color="primary" [disabled]="!newLog.from || timeError" (click)="addNewLog()">Save</button>
+    <button mat-raised-button color="primary" [disabled]="timeError" (click)="addNewLog()">Save</button>
   </mat-dialog-actions>
 </ng-template>
 

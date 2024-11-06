@@ -119,6 +119,11 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
+        if (!this.operation_hide) {
+          this.displayedColumns.push('delete');
+        } else {
+          this.displayedColumns = this.displayedColumns.filter(column => column !== 'delete');
+        }
       },
       error: err => {
         console.error('Error occurred while subscribing to operationHide$: ', err);

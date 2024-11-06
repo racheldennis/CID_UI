@@ -69,7 +69,7 @@ export class CoalScraprLogService {
   // Method to save data
   addScraprLog(
     shiftRptNo: number,
-    coalTypeCd: number,
+    coalTypeCd: string,
     loadEdt: string,
     equipCd: string,
     chgUsrCd: string
@@ -88,7 +88,7 @@ export class CoalScraprLogService {
 updateScraprLog(
   scraperLogId: number,
   shiftRptNo: number,
-  coalTypeCd: number,
+  coalTypeCd: string,
   loadEdt: string,
   equipCd: string,
   chgUsrCd: string

@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { Component, Inject, OnInit, TemplateRef, ViewChild, ViewEncapsulation } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { Observable, Subscription, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
@@ -13,6 +13,8 @@ import { AuthService } from '../services/CPCH_API/auth.service';
 import { SaveChangesService } from '../services/save-changes.service';
 import { NgModel } from '@angular/forms';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import moment from 'moment';
 
 export interface BlendChange {
   deliveredOn: string;
@@ -78,10 +80,12 @@ export interface BlendData
 })
 export class BlendChangeComponent implements OnInit {
   operation_hide = true;
-  displayedColumns: string[] = ['deliveredOn', 'cokePlant', 'previousBlend', 'newBlend', 'comment', 'operator', 'action'];
+  displayedColumns: string[] = ['deliveredOn', 'cokePlant', 'previousBlend', 'newBlend', 'comment', 'operator'];
   // dataSource = new MatTableDataSource<BlendChange>(BLEND_CHANGE_DATA);
   // dataSource: BlendChange[] = []
-  dataSource = new MatTableDataSource<BlendChange>([]);
+  // dataSource = new MatTableDataSource<BlendChange>([]);
+  blendLogs: BlendChange[] = [];
+  pagedBlendLogs: BlendChange[] = [];
 
   shiftRptNo : number | null = null;
   private subscription!: Subscription;
@@ -136,7 +140,11 @@ export class BlendChangeComponent implements OnInit {
   //   'Logan County HV \'B\' 24'
   // ]
 
-
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  pageSizeOptions: number[] = [];
+  pageSize: number = 5;
+  pageIndex: number = 0;
+  totalItems: number = 0;
 
   constructor(
     private authService: AuthService,
@@ -148,9 +156,15 @@ export class BlendChangeComponent implements OnInit {
     ) {}
 
 ngOnInit(): void {
+  this.operator = this.authService.username;
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
+        if (!this.operation_hide) {
+          this.displayedColumns.push('action');
+        } else {
+          this.displayedColumns = this.displayedColumns.filter(column => column !== 'action');
+        }
       },
       error: err => {
         console.error('Error occurred while subscribing to operationHide$: ', err);
@@ -184,9 +198,18 @@ ngOnInit(): void {
   }
 
   formatDate(date: string): string {
-    let loadTimeDate = (new Date(date));
-    loadTimeDate.setHours(loadTimeDate.getHours() - 4);
-    return loadTimeDate.toISOString();
+    // Decode the URL-encoded date string if needed
+    let loadTimeString = decodeURIComponent(date);
+  
+    // Check if the date is already in the format YYYY-MM-DDTHH:mm:ss
+    const isoFormatRegex = /^(?:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?|\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,3})?)$/;
+    if (isoFormatRegex.test(loadTimeString)) {
+      return loadTimeString;
+  }
+
+    // If not in the correct format, parse and convert to the desired format
+    const formattedDate = moment(loadTimeString, "ddd MMM DD YYYY HH:mm:ss [GMT]ZZ").format("YYYY-MM-DDTHH:mm:ss");
+    return formattedDate;
   }
 
   getUser(): void {
@@ -200,7 +223,7 @@ ngOnInit(): void {
       }
     );
   }
-
+  
   // addNewBlend(): void {
   //   const newBlend: BlendChange = {
   //     deliveredOn: new Date(),
@@ -315,9 +338,22 @@ ngOnInit(): void {
 
   saveLog(element: BlendChange) {
     const {coalAPct, coalBPct, coalCPct, coalDPct} = element.newBlend;
-    if (this.validatePercentages({coalAPct, coalBPct, coalCPct, coalDPct}) || this.validatePercentages({coalAPct, coalBPct, coalCPct}) && coalDPct == null && element.newBlend.coalDName == null){
-    const date = this.formatDate(new Date().toISOString());
-        this.coalBlendsService.updateBlend(element.newBlend.blendId, element.previousBlend.blendId, +element.cokePlant, element.newBlend.coalAPct, element.newBlend.coalBPct, element.newBlend.coalCPct, element.newBlend.coalDPct, element.newBlend.coalAName, element.newBlend.coalBName, element.newBlend.coalCName, element.newBlend.coalDName, element.comment, date, element.operator).subscribe(
+    if (this.validatePercentages({coalAPct, coalBPct, coalCPct, coalDPct}) || this.validatePercentages({coalAPct, coalBPct, coalCPct}) && coalDPct == 0 && element.newBlend.coalDName == null){
+        this.coalBlendsService.updateBlend(
+          element.newBlend.blendId,
+          element.previousBlend.blendId,
+          +element.cokePlant,
+          element.newBlend.coalAPct,
+          element.newBlend.coalBPct,
+          element.newBlend.coalCPct,
+          element.newBlend.coalDPct,
+          element.newBlend.coalAName,
+          element.newBlend.coalBName,
+          element.newBlend.coalCName,
+          element.newBlend.coalDName,
+          element.comment,
+          this.formatDate(element.deliveredOn),
+          element.operator).subscribe(
         response => {
           console.log(response);
           if (response) {
@@ -379,7 +415,7 @@ ngOnInit(): void {
           cokePlant: item.COKE_PLANT_NO.toString(),
           previousBlend: this.mapBlend(+item.PREVIOUS_BLEND_ID, data),
           newBlend: this.mapBlend(+item.BLEND_ID, data),
-          comment: item.COMNT,
+          comment: typeof item.COMNT === 'object' ? '' : item.COMNT,
           operator: item.CHANGE_USR_CD
         }));
   
@@ -387,13 +423,14 @@ ngOnInit(): void {
         blendChanges.sort((a, b) => b.deliveredOn.localeCompare(a.deliveredOn));
   
         // Assign sorted blendChanges to dataSource
-        this.dataSource.data = blendChanges;
+        this.blendLogs = blendChanges;
   
         // Push previous blend IDs
-        this.dataSource.data.forEach(blendLog => {
+        this.blendLogs.forEach(blendLog => {
           this.previousBlendIds.push(blendLog.previousBlend.blendId);
         });
   
+        this.updatePagedData();
         console.log('previousBlendIds', this.previousBlendIds);
       },
       error: error => {
@@ -404,6 +441,37 @@ ngOnInit(): void {
       }
     });
   }
+  
+  onPageChange(event: PageEvent) {
+    this.pageSize = event.pageSize;
+    this.pageIndex = event.pageIndex;
+    this.updatePagedData();
+  }
+
+  // private updatePagedData() {
+  //   const startIndex = this.pageIndex * this.pageSize;
+  //   const endIndex = startIndex + this.pageSize;
+  //   this.pagedBlendLogs = this.blendLogs.slice(startIndex, endIndex);
+  //   this.totalItems = this.blendLogs.length;
+
+  //   // Update pageSizeOptions based on totalItems
+  //   const numberOfOptions = Math.ceil(this.totalItems / 100); // Example: Change 100 to your desired increment
+  //   this.pageSizeOptions = [5, 10].concat(Array.from({ length: numberOfOptions }, (_, i) => (i + 1) * 100));
+  // }
+
+  private updatePagedData() {
+    const startIndex = this.pageIndex * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    this.pagedBlendLogs = this.blendLogs.slice(startIndex, endIndex);
+    this.totalItems = this.blendLogs.length;
+  
+    // Start with 5 as a fixed option and add increments of 10 up to total items
+    const maxOption = Math.min(100, this.totalItems); // Limits to a maximum of 100 per page for practical UI handling
+    this.pageSizeOptions = [5, ...Array.from({ length: Math.ceil(maxOption / 10) }, (_, i) => (i + 1) * 10)];
+  
+    console.log('pageSizeOptions:', this.pageSizeOptions);
+  }
+  
   
   // getBlendChanges(): void {
   //   this.coalBlendsService.getBlends().pipe(
@@ -490,8 +558,8 @@ ngOnInit(): void {
       coalBPct: +blend.COAL_B_PCT,
       coalCName: blend.COAL_C_NAME,
       coalCPct: +blend.COAL_C_PCT,
-      coalDName: blend.COAL_D_NAME,
-      coalDPct: +blend.COAL_D_PCT
+      coalDName: typeof blend.COAL_D_NAME === 'object' ? '' : blend.COAL_D_NAME,
+      coalDPct: typeof +blend.COAL_D_PCT === 'object' ? 0 : +blend.COAL_D_PCT
     };
   }
 
@@ -582,16 +650,18 @@ ngOnInit(): void {
         if (confirmed) {
           // User clicked "OK" to save changes
           this.getBlendChanges();
+          this.dialogInit();
           this.dialog.open(dialogTemplate);
           this.saveChangesService.setUnsavedChanges(false);
-          this.dialogInit();
+          console.log(this.newBlend);
   
         } 
   
       } else {
+        this.dialogInit();
         this.dialog.open(dialogTemplate);
         this.saveChangesService.setUnsavedChanges(false);
-        this.dialogInit();
+        console.log(this.newBlend);
   
   
       }
@@ -600,12 +670,10 @@ ngOnInit(): void {
 
 
   addLog(): void {
-    this.newBlend.operator = this.operator;
     const {coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct} = this.newBlend;
-    if (this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct}) || this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct}) && coal_d_pct == null && this.newBlend.coal_d_name == null){
+    if (this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct}) || this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct}) && coal_d_pct == 0 && this.newBlend.coal_d_name == null){
     this.coalBlendsService
       .addBlend(
-        this.newBlend.previous_blend_id || 0,
         this.newBlend.coke_plant_no || 0,
         this.newBlend.coal_a_pct,
         this.newBlend.coal_b_pct,
@@ -616,8 +684,8 @@ ngOnInit(): void {
         this.newBlend.coal_c_name,
         this.newBlend.coal_d_name,
         this.newBlend.comnt,
-        this.formatDate(this.newBlend.change_edt),
-        this.newBlend.operator
+        new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
+        this.operator
       )
       .subscribe(
         {
@@ -676,7 +744,7 @@ ngOnInit(): void {
     let blendDataString = `Coal A: ${blend.coalAName} ${blend.coalAPct}%\nCoal B: ${blend.coalBName} ${blend.coalBPct}%\nCoal C: ${blend.coalCName} ${blend.coalCPct}%`;
   
     // Only add Coal D if coalDName is not '[object Object]'
-    if (blend.coalDName !== '[object Object]') {
+    if (blend.coalDName !== '') {
       blendDataString += `\nCoal D: ${blend.coalDName} ${blend.coalDPct}%`;
     }
     
@@ -696,7 +764,7 @@ ngOnInit(): void {
   }
   
   exportData(): void {
-    const csv = this.convertToCSV(this.dataSource.data);
+    const csv = this.convertToCSV(this.blendLogs);
     this.downloadCSV(csv, 'exportedData(coalBlend).csv');
   }
 

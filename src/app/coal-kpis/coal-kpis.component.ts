@@ -46,7 +46,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   endDate!: string;
   selectedFilterPlant!: string;
   dataSource = new MatTableDataSource<HistoricalData>();
-  displayedColumns: string[] = ['date', 'plant', 'oilFlow', 'waterOn', 'bulkDensity', 'moisture', 'user', 'comments', 'action'];
+  displayedColumns: string[] = ['date', 'plant', 'oilFlow', 'waterOn', 'bulkDensity', 'moisture', 'user', 'comments'];
   private subscription!: Subscription;
   operation_hide = true;
   dateError: boolean = false;
@@ -80,6 +80,12 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
+        if (!this.operation_hide){
+          this.displayedColumns.push('action');
+        }
+      else {
+        this.displayedColumns = this.displayedColumns.filter(column => column !== 'action');
+      }
       },
       error: err => {
         console.error('Error occurred while subscribing to operationHide$: ', err);
@@ -116,15 +122,24 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
 
   formatDate(date: string): string {
-    let loadTimeDate = (new Date(date));
-    loadTimeDate.setHours(loadTimeDate.getHours() - 4);
-    return loadTimeDate.toISOString();
+    // Decode the URL-encoded date string if needed
+    let loadTimeString = decodeURIComponent(date);
+  
+    // Check if the date is already in the format YYYY-MM-DDTHH:mm:ss
+    const isoFormatRegex = /^(?:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?|\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,3})?)$/;
+    if (isoFormatRegex.test(loadTimeString)) {
+      return loadTimeString;
+  }
+
+    // If not in the correct format, parse and convert to the desired format
+    const formattedDate = moment(loadTimeString, "ddd MMM DD YYYY HH:mm:ss [GMT]ZZ").format("YYYY-MM-DDTHH:mm:ss");
+    return formattedDate;
   }
 
   getUser(): void {
     this.authService.getUserName().subscribe(
       (userData) => {
-        this.currentuser = userData[0].OS_User_Name;
+        this.currentuser = userData[0].OS_User_Name.toUpperCase();
         console.log('Current user:', this.currentuser);
       },
       error => {
@@ -148,10 +163,10 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             plant: record.COKE_PLANT_NO,
             oilFlow: record.OIL_FLW,
             waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : record.H2O_FLG,
-            bulkDensity: record.BULK_DENS_PCT,
-            moisture: record.MOIST_PCT,
+            bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
+            moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
             user: record.EMPL_NAME,
-            comments: this.processComment(record.COMNT),
+            comments: typeof record.COMNT === 'object' ? '' : record.COMNT,
             action: ''
           }));
           this.dataSource.paginator = this.paginator; // Assign the paginator
@@ -182,7 +197,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
     console.log('saveData', newData);
 
-    this.coalBulkMoistService.saveData(+this.selectedPlant, date, +this.bulkDensity, +this.moisture, this.currentuser, +this.oilFlow, waterOnValue, this.comments)
+    this.coalBulkMoistService.saveData(this.selectedPlant, date, this.bulkDensity, this.moisture, this.currentuser, this.oilFlow, waterOnValue, this.comments)
       .subscribe(
         response => {
           if (response) {
@@ -227,10 +242,10 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
               plant: record.COKE_PLANT_NO,
               oilFlow: record.OIL_FLW,
               waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : record.H2O_FLG,
-              bulkDensity: record.BULK_DENS_PCT,
-              moisture: record.MOIST_PCT,
+              bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
+              moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
               user: record.EMPL_NAME,
-              comments: this.processComment(record.COMNT),
+              comments: typeof record.COMNT === 'object' ? '' : record.COMNT,
               action: ''
             }));
             this.dataSource.paginator = this.paginator; // Reassign paginator after data update
@@ -247,10 +262,10 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
               plant: record.COKE_PLANT_NO,
               oilFlow: record.OIL_FLW,
               waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : record.H2O_FLG,
-              bulkDensity: record.BULK_DENS_PCT,
-              moisture: record.MOIST_PCT,
+              bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
+              moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
               user: record.EMPL_NAME,
-              comments: this.processComment(record.COMNT),
+              comments: typeof record.COMNT === 'object' ? '' : record.COMNT,
               action: ''
             }));
             this.dataSource.paginator = this.paginator; // Reassign paginator after data update
@@ -303,12 +318,12 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
   
 
-  processComment(comment: any): string {
-    if (typeof(comment) === 'object') {
-      return '';
-    }
-    return comment;
-  }
+  // processComment(comment: any): string {
+  //   if (typeof(comment) === 'object') {
+  //     return '';
+  //   }
+  //   return comment;
+  // }
 
   redirectToCPCoalHandling() {
     this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {

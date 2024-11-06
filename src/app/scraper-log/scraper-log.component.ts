@@ -47,11 +47,11 @@ export interface ScraperLog {
 
 export class ScraperLogComponent implements OnInit {
   operator!: string;
-  displayedColumns: string[] = ['coalType', 'loadTime', 'equipment',  'operator', 'action'];
+  displayedColumns: string[] = ['coalType', 'loadTime', 'equipment',  'operator'];
   // displayedColumns: string[] = ['coalType', 'loadTime', 'equipment', 'deliveredOn', 'operator'];
 
-  // dataSource = new MatTableDataSource(SCRAPER_LOG_DATA);
-  dataSource: ScraperLog[] = []
+  // scraprLog = new MatTableDataSource(SCRAPER_LOG_DATA);
+  scraprLog: ScraperLog[] = []
   shiftRptNo : number | null = null;
   coalTypes : CoalNamesModel[] = [];
   equipments : CoalEquipNamesModel[] = [];
@@ -134,6 +134,11 @@ export class ScraperLogComponent implements OnInit {
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
+        if (!this.operation_hide) {
+          this.displayedColumns.push('action');
+        } else {
+          this.displayedColumns = this.displayedColumns.filter(column => column !== 'action');
+        }
       },
       error: err => {
         console.error('Error occurred while subscribing to operationHide$: ', err);
@@ -180,7 +185,7 @@ export class ScraperLogComponent implements OnInit {
   //       next: (data: ScrapperLogModel[]) => {
   //         // Process coal treatment data as needed
   //         console.log('Scrapper log data:', data);
-  //         this.dataSource = data.map(item => ({
+  //         this.scraprLog = data.map(item => ({
   //           coalType: item.SHORT_DESC,
   //           loadTime: item.LOAD_EST,
   //           equipment: item.EQUIP_CD,
@@ -330,8 +335,8 @@ private getScrapper(): void {
       next: (data: CoalScraprLogModel[]) => {
         console.log('Scrapper log data:', data);
 
-        // Map the API response to dataSource
-        this.dataSource = data.map(item => ({
+        // Map the API response to scraprLog
+        this.scraprLog = data.map(item => ({
           scraperId: +item.SCRAPR_LOG_ID,
           coal: {
             COAL_TYPE_CD: item.COAL_TYPE_CD,
@@ -345,19 +350,19 @@ private getScrapper(): void {
           operator: item.CHG_USR_CD
         }));
 
-        // Sort dataSource by loadTime in descending order
-        this.dataSource.sort((a, b) => b.loadTime.localeCompare(a.loadTime));
+        // Sort scraprLog by loadTime in descending order
+        this.scraprLog.sort((a, b) => b.loadTime.localeCompare(a.loadTime));
 
         // Update equipment and operator names
-        this.dataSource.forEach(scrapLog => {
+        this.scraprLog.forEach(scrapLog => {
           this.updateEquipName(scrapLog.equip.COAL_EQUIP_CD, scrapLog);
           this.updateOpName(scrapLog.operator, scrapLog);
         });
 
-        console.log('Mapped Scraper data:', this.dataSource);
+        console.log('Mapped Scraper data:', this.scraprLog);
 
-        // Check if dataSource is empty
-        if (this.dataSource.length === 0 && !this.operation_hide && !this.isView) {
+        // Check if scraprLog is empty
+        if (this.scraprLog.length === 0 && !this.operation_hide && !this.isView) {
           this.snackBar.open(
             'No Scrapper Log entries found. Please add a new log for Scrapper Log.', 
             'Close', 
@@ -379,10 +384,20 @@ private getScrapper(): void {
 
 
   formatDate(date: string): string {
-    let loadTimeDate = (new Date(date));
-    loadTimeDate.setHours(loadTimeDate.getHours() - 4);
-    return loadTimeDate.toISOString();
+  // Decode the URL-encoded date string if needed
+  let loadTimeString = decodeURIComponent(date);
+
+  // Check if the date is already in the format YYYY-MM-DDTHH:mm:ss
+  const isoFormatRegex = /^(?:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?|\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,3})?)$/;
+  if (isoFormatRegex.test(loadTimeString)) {
+    return loadTimeString;
   }
+
+  // If not in the correct format, parse and convert to the desired format
+  const formattedDate = moment(loadTimeString, "ddd MMM DD YYYY HH:mm:ss [GMT]ZZ").format("YYYY-MM-DDTHH:mm:ss");
+  return formattedDate;
+}
+
 
 
   // onDateChange(date: Date) {
@@ -430,11 +445,11 @@ addNewLog(): void {
   this.newLog.operator = this.operator;
   console.log(this.newLog);
   if (this.shiftRptNo !== null) {
-    this.coalScraprLogService.addScraprLog(this.shiftRptNo, +this.newLog.coal.COAL_TYPE_CD, this.formatDate(this.newLog.loadTime), this.newLog.equip.COAL_EQUIP_CD, this.newLog.operator).subscribe(
+    this.coalScraprLogService.addScraprLog(this.shiftRptNo, this.newLog.coal.COAL_TYPE_CD, this.formatDate(this.newLog.loadTime), this.newLog.equip.COAL_EQUIP_CD, this.newLog.operator).subscribe(
       response => {
         if (response) {
           this.getScrapper();
-          // this.dataSource = [this.newLog, ...this.dataSource];
+          // this.scraprLog = [this.newLog, ...this.scraprLog];
           this.saveChangesService.setUnsavedChanges(false);
           this.dialogInit();
           this.snackBar.open('Log saved successfully!', 'Close', {
@@ -463,10 +478,10 @@ addNewLog(): void {
     );
   }
   // // Assign a new scraperId for the log
-  // this.newLog.scraperId = this.dataSource.length ? Math.max(...this.dataSource.map(log => log.scraperId)) + 1 : 1;
+  // this.newLog.scraperId = this.scraprLog.length ? Math.max(...this.scraprLog.map(log => log.scraperId)) + 1 : 1;
 
   // // Add the new log to the data source
-  // this.dataSource = [this.newLog, ...this.dataSource];
+  // this.scraprLog = [this.newLog, ...this.scraprLog];
 
   // // Close the dialog
   // this.dialog.closeAll();
@@ -494,7 +509,7 @@ addNewLog(): void {
   // addNewLog() {
 
     
-  //   const lastBlend = this.dataSource[this.dataSource.length - 1];
+  //   const lastBlend = this.scraprLog[this.scraprLog.length - 1];
 
   //   const newLog: ScraperLog = {
   //     scraperId: lastBlend.scraperId+1,
@@ -505,7 +520,7 @@ addNewLog(): void {
   //   };
 
   //   // Add new log entry to the data source
-  //   this.dataSource = [newLog, ...this.dataSource];
+  //   this.scraprLog = [newLog, ...this.scraprLog];
   // }
 
   // saveLog(element: ScraperLog) {
@@ -517,7 +532,7 @@ addNewLog(): void {
   //   this.coalScraprLogService.addScraprLog(this.shiftRptNo, element.coal.COAL_TYPE_CD, formattedLoadTime, element.equip.COAL_EQUIP_CD, element.operator).subscribe(
   //       response => {
   //         if (response) {
-  //           this.dataSource = [element, ...this.dataSource];
+  //           this.scraprLog = [element, ...this.scraprLog];
   //         } else {
   //           console.error('Failed to save data');
   //         }
@@ -535,12 +550,12 @@ addNewLog(): void {
   saveLog(element: ScraperLog) {
 
     if (this.shiftRptNo !== null) {
-      this.coalScraprLogService.updateScraprLog(element.scraperId, this.shiftRptNo, +element.coal.COAL_TYPE_CD, this.formatDate(element.loadTime)
+      this.coalScraprLogService.updateScraprLog(element.scraperId, this.shiftRptNo, element.coal.COAL_TYPE_CD, this.formatDate(element.loadTime)
 , element.equip.COAL_EQUIP_CD, element.operator).subscribe(
         response => {
           if (response) {
             this.getScrapper();
-            // this.dataSource = [element, ...this.dataSource];
+            // this.scraprLog = [element, ...this.scraprLog];
             this.saveChangesService.setUnsavedChanges(false);
             this.snackBar.open('Log saved successfully!', 'Close', {
               duration: 2000,
@@ -613,7 +628,7 @@ addNewLog(): void {
               horizontalPosition: 'center',
               verticalPosition: 'bottom'
             });
-            this.dataSource = this.dataSource.filter(data => data !== element);
+            this.scraprLog = this.scraprLog.filter(data => data !== element);
           } else {
             this.snackBar.open('Failed to delete data', 'Close', {
               duration: 2000,
@@ -635,7 +650,7 @@ addNewLog(): void {
       //     if (response) {
       //       console.log('Log deleted successfully:', element.scraperId);
       //       // Remove the log from the data source if the delete was successful
-      //       this.dataSource = this.dataSource.filter(log => log.scraperId !== element.scraperId);
+      //       this.scraprLog = this.scraprLog.filter(log => log.scraperId !== element.scraperId);
       //     } else {
       //       console.warn('Log could not be deleted:', element.scraperId);
       //     }
