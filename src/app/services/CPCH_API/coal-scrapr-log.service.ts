@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { Observable, catchError, map, of } from 'rxjs';
-import { CoalEquipNamesModel, CoalScraprLogModel, CoalShiftModel, EmplModel } from '../../models/CPCH_API.model';
+import { Observable, catchError, forkJoin, map, of } from 'rxjs';
+import { CoalEquipNamesModel, CoalScraprLogModel } from '../../models/CPCH_API.model';
 import { BaseApiUrl } from '../../base-api-url';
 
 @Injectable({
@@ -106,7 +106,28 @@ updateScraprLog(
   return this.http.put<boolean>(this.apiUrl + 'updatescraprlog', null,  { params });
 }
 
-    deleteScraprLog(scraprLogId: number): Observable<boolean> {
+updateScraprLogs(scraprLog: CoalScraprLogModel[]): Observable<boolean> {
+  const requests = scraprLog.map((scrapr) =>
+  this.updateScraprLog(
+    +scrapr.SCRAPR_LOG_ID,
+    +scrapr.SHIFT_RPT_NO,
+    scrapr.COAL_TYPE_CD,
+    scrapr.LOAD_EDT,
+    scrapr.EQUIP_CD,
+    scrapr.CHG_USR_CD
+    )
+  );
+  
+  // Use forkJoin to wait for all requests to complete
+  return forkJoin(requests).pipe(
+    map((responses) => {
+      // Return true if all responses are true
+      return responses.every(response => response === true);
+    })
+  );
+}
+
+  deleteScraprLog(scraprLogId: number): Observable<boolean> {
     const params = new HttpParams()
       .set('scrapr_log_id', scraprLogId);
 

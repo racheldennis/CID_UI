@@ -3,7 +3,7 @@
 </button> -->
 
 <div class="main-container">
-  <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOps()"> Save Ops</button>
+  <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOpEmployee()"> Save Ops</button>
   <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px; margin-right: 5px;" (click)="openDialog()"> Add Employee</button>
   <!-- <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null || isOpWorkHoursInvalid()" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOps()"> Save Ops</button> -->
   <h3 #h3Element>Operators</h3>
@@ -85,7 +85,7 @@
       <td mat-cell *matCellDef="let row"> {{ row.deliveredOn | date: 'yyyy-MM-dd hh:mm:ss a' }} </td>
     </ng-container> -->
 
-    <ng-container matColumnDef="action">
+    <ng-container *ngIf="!operation_hide" matColumnDef="action">
       <th mat-header-cell *matHeaderCellDef> Action </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div class="button-container">
@@ -134,7 +134,7 @@
     </div>
   </div>
 
-  <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="true"> Save Coal Usage</button>
+  <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="updateCoalUsage()"> Save Coal Usage</button>
 
   <h3 #h3Element>Coal Usage</h3>
   <table mat-table [dataSource]="coalUsage" class="mat-elevation-z8">
@@ -224,11 +224,11 @@
     </ng-container>
 
     <!-- Action Column -->
-    <ng-container matColumnDef="action">
+    <ng-container *ngIf="!operation_hide" matColumnDef="action">
       <th mat-header-cell *matHeaderCellDef> Action </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div class="button-container">
-          <button mat-button color="accent" [disabled]="isView || operation_hide " (click)="updateUsageLog(row)">Save</button>/ 
+          <!-- <button mat-button color="accent" [disabled]="isView || operation_hide " (click)="updateUsageLog(row)">Save</button>/  -->
           <button mat-button color="warn" [disabled]="isView || operation_hide" (click)="deleteUsageLog(row)">Delete</button>
         </div>
       </td>

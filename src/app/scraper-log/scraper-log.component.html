@@ -6,10 +6,14 @@
 
   <button mat-raised-button color="accent" class="add-button" style="float: right;" 
   [disabled]="isView || operation_hide || shiftRptNo == null" 
+  (click)="saveScraprLog()">Save Scraper Log</button>
+
+  <button mat-raised-button color="accent" class="add-button" style="float: right;" 
+  [disabled]="isView || operation_hide || shiftRptNo == null" 
   (click)="openAddLogDialog(addLogDialog)">Add New Log</button>
 
 
-        <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+        <table mat-table [dataSource]="scraprLog" class="mat-elevation-z8">
             <!-- Coal Type Column -->
             <ng-container matColumnDef="coalType">
                 <th mat-header-cell *matHeaderCellDef> Coal Type </th>
@@ -221,7 +225,7 @@
 
   <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
     <button mat-raised-button color="primary"(click)="onCancelClick()">Cancel</button>
-    <button mat-raised-button color="primary" [disabled]="!newLog.coal || !newLog.equip || !newLog.loadTime " (click)="addNewLog()">Save</button>
+    <button mat-raised-button color="primary" [disabled]="!newLog.coal || !newLog.equip.COAL_EQUIP_CD || !newLog.equip.COAL_EQUIP_NAME || !newLog.loadTime " (click)="addNewLog()">Save</button>
   </mat-dialog-actions>
 </ng-template>
   

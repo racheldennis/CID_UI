@@ -224,11 +224,11 @@ export class ScraperLogComponent implements OnInit {
             this.operator = userData.EMPL_NO;
             console.log('operator', this.operator);
 
-      },
-      error => {
-        console.error('Error fetching current user:', error);
-      }
-    );
+          },
+          error => {
+            console.error('Error fetching current user:', error);
+          }
+        );
   }
 
   getEmployeeData() {
@@ -383,7 +383,7 @@ private getScrapper(): void {
 }
 
 
-  formatDate(date: string): string {
+formatDate(date: string): string {
   // Decode the URL-encoded date string if needed
   let loadTimeString = decodeURIComponent(date);
 
@@ -391,7 +391,7 @@ private getScrapper(): void {
   const isoFormatRegex = /^(?:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?|\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,3})?)$/;
   if (isoFormatRegex.test(loadTimeString)) {
     return loadTimeString;
-  }
+}
 
   // If not in the correct format, parse and convert to the desired format
   const formattedDate = moment(loadTimeString, "ddd MMM DD YYYY HH:mm:ss [GMT]ZZ").format("YYYY-MM-DDTHH:mm:ss");
@@ -584,6 +584,52 @@ addNewLog(): void {
     // Implement logic to save the log
     console.log('Saving log:', element);
     this.getScrapper();
+  }
+
+  convertScraprLogToModel(scraprLogArray: ScraperLog[], shiftRptNo: number): CoalScraprLogModel[] {
+    return scraprLogArray.map(scrapr => ({
+      SCRAPR_LOG_ID: scrapr.scraperId.toString(),
+      SHIFT_RPT_NO: shiftRptNo.toString(),
+      COAL_TYPE_CD: scrapr.coal.COAL_TYPE_CD,
+      COAL_NAME: scrapr.coal.COAL_NAME,
+      LOAD_EDT: this.formatDate(scrapr.loadTime),
+      EQUIP_CD: scrapr.equip.COAL_EQUIP_CD,
+      CHG_USR_CD: scrapr.operator
+
+    }));
+  }
+
+  saveScraprLog() {
+    if (this.shiftRptNo !== null) {
+      const updateScraprLog = this.convertScraprLogToModel(this.scraprLog, this.shiftRptNo);
+      console.log(updateScraprLog);
+      this.coalScraprLogService.updateScraprLogs(updateScraprLog
+      ).subscribe(
+        response => {
+          if (response) {
+            this.snackBar.open('Scraper Log updated successfully!', 'Close', { duration: 3000 });
+            this.getScrapper();
+            this.saveChangesService.setUnsavedChanges(false);
+            console.log('Unsavedchanges false')
+          } else {
+            console.error('Failed to save data');
+            this.snackBar.open('Failed to update log!', 'Close', { duration: 3000 });
+          }
+        },
+        error => {
+          // if (element.bin === undefined || element.coalFlw === undefined || element.comment == ""){
+          //   console.error('All values must be filled');
+          //   this.snackBar.open('Error updating log! : All values must be filled', 'Close', { duration: 3000 });
+          // }
+          // else{
+            console.error('Error saving data:', error);
+            this.snackBar.open('Error updating log!', 'Close', { duration: 3000 });
+          // }
+
+        }
+      );
+    }
+    console.log('Saving log:', this.scraprLog);
   }
 
   dialogInit(){
