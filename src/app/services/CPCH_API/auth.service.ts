@@ -16,7 +16,7 @@ export class AuthService {
   private headers = new HttpHeaders({ 'Content-Type': 'application/json' });
   private currentUserSubject: BehaviorSubject<User>;
   public currentUserModel: Observable<User>;
-
+  public username: string = '';
   private operationHide = true;
   private operationHideSource = new BehaviorSubject<boolean>(this.operationHide);
   operationHide$ = this.operationHideSource.asObservable();
@@ -94,10 +94,21 @@ export class AuthService {
 
   // Get Windows Authentication
   getUserName(): Observable<WindowsAuthenticationModel[]> {
+    // Call the API and subscribe to store the username from the response
+    this.http
+      .get<WindowsAuthenticationModel[]>(`${this.apiUrl}getAuthentication`)
+      .pipe(catchError(this.handleError))
+      .subscribe(response => {
+        // Assuming `response[0].username` exists and is the correct field
+        this.username = response[0].OS_User_Name.toUpperCase();
+      });
+    
+    // Return the observable so other components can subscribe to it if needed
     return this.http
       .get<WindowsAuthenticationModel[]>(`${this.apiUrl}getAuthentication`)
       .pipe(catchError(this.handleError));
   }
+  
 
   // Get AD string list
   getOpADStringList(): string[] {

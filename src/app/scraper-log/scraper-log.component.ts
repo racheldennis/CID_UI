@@ -12,6 +12,7 @@ import { StateService } from '../services/state.service';
 import { AuthService } from '../services/CPCH_API/auth.service';
 import { SaveChangesService } from '../services/save-changes.service';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
+import moment from 'moment';
 
 
 export interface ScraperLog {
@@ -103,11 +104,14 @@ export class ScraperLogComponent implements OnInit {
   private subscription!: Subscription;
     private viewsubscription!: Subscription;
   operation_hide = true;
+  adminAccess = false;
+  opAccess = false;
+  userAccess = false;
 
   newLog: ScraperLog = {
     scraperId: 0,
     coal: { COAL_TYPE_CD: '', COAL_NAME: '' },
-    loadTime: (new Date).toISOString(),
+    loadTime: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
     equip: { COAL_EQUIP_CD: '', COAL_EQUIP_NAME: '' },
     operator: ''
   };
@@ -135,6 +139,10 @@ export class ScraperLogComponent implements OnInit {
         console.error('Error occurred while subscribing to operationHide$: ', err);
       }
     });
+
+    this.adminAccess = this.authService.getAdminAccess();
+    this.opAccess= this.authService.getOpAccess();
+    this.userAccess = this.authService.getUserAccess();
 
     this.viewsubscription = this.stateService.isView$.subscribe(isView => {
       this.isView = isView;});
@@ -205,21 +213,12 @@ export class ScraperLogComponent implements OnInit {
   //   }
 
   getUser(): void {
-    let opName = '';
-    this.authService.getUserName().subscribe(
-      (userData) => {
-        opName = userData[0].OS_User_Name;
-        console.log('opName', opName);
+    let opName = this.authService.username;
         this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
           (userData) => {
             this.operator = userData.EMPL_NO;
             console.log('operator', this.operator);
 
-          },
-          error => {
-            console.error('Error fetching current user:', error);
-          }
-        );
       },
       error => {
         console.error('Error fetching current user:', error);
@@ -576,7 +575,7 @@ addNewLog(): void {
     this.newLog = {
       scraperId: 0,
       coal: { COAL_TYPE_CD: '', COAL_NAME: '' },
-      loadTime: (new Date).toISOString(),
+      loadTime: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
       equip: { COAL_EQUIP_CD: '', COAL_EQUIP_NAME: '' },
       operator: ''
     };

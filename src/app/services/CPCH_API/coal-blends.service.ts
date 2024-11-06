@@ -56,7 +56,7 @@ getBlends(): Observable<CoalBlendsModel[]> {
   return this.http.get<CoalBlendsModel[]>(this.apiUrl + 'getblends');
 }
 
-addBlend( previousBlendId: number, 
+addBlend( 
   cokePlantNo: number, 
   coalAPct: number, 
   coalBPct: number, 
@@ -130,6 +130,51 @@ return this.http.post<boolean>(this.apiUrl + 'addblend', null, { params });
 //   return this.http.post<boolean>(this.apiUrl + 'addblend', null, { params });
 // }
 
+// updateBlend(
+//   blendId: number,
+//   previousBlendId: number,
+//   cokePlantNo: number,
+//   coalAPct: number,
+//   coalBPct: number,
+//   coalCPct: number,
+//   coalDPct: number,
+//   coalAName: string,
+//   coalBName: string,
+//   coalCName: string,
+//   coalDName: string,
+//   comnt: string,
+//   changeEdt: string,
+//   changeUsrCd: string
+// ): Observable<boolean> {
+//   const paramsObj: { [key: string]: any } = {
+//     blend_id: blendId,
+//     previous_blend_id: previousBlendId,
+//     coke_plant_no: cokePlantNo,
+//     coal_a_pct: coalAPct,
+//     coal_b_pct: coalBPct,
+//     coal_c_pct: coalCPct,
+//     coal_d_pct: coalDPct,
+//     coal_a_name: coalAName,
+//     coal_b_name: coalBName,
+//     coal_c_name: coalCName,
+//     coal_d_name: coalDName,
+//     comnt: comnt,
+//     change_edt: changeEdt,
+//     change_usr_cd: changeUsrCd,
+//   };
+
+//   let params = new HttpParams();
+
+//   // Loop through paramsObj and set only defined values
+//   for (const key in paramsObj) {
+//     if (paramsObj[key] !== '') {
+//       params = params.set(key, paramsObj[key].toString());
+//     }
+//   }
+
+//   // Perform the HTTP PUT request
+//   return this.http.put<boolean>(this.apiUrl + 'updateblend', null, { params });
+// }
 
   updateBlend( blendId: number,
     previousBlendId: number, 

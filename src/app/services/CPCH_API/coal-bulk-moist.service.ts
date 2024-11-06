@@ -77,15 +77,15 @@ deleteData(plantNo: number, inputEdt: string): Observable<boolean> {
   }
 
   // Method to save data
-  saveData(plantNo: number, inputEdt: string, bulkDensity: number, moisture: number, emplName: string, oilFlw: number, h20Flg: string, comnt: string | null): Observable<boolean> {
+  saveData(plantNo: string, inputEdt: string, bulkDensity: string, moisture: string, emplName: string, oilFlw: string, h20Flg: string, comnt: string | null): Observable<boolean> {
     // console.log("comments value and type (saveData):", comments, typeof(comments));
 
     let params = new HttpParams()
     // .set('SHIFT_RPT_NO', shiftRptNo)
-      .set('COKE_PLANT_NO', plantNo.toString())
+      .set('COKE_PLANT_NO', plantNo)
       .set('InputEdt', inputEdt)
-      .set('BULK_DENS_PCT', bulkDensity.toString())
-      .set('MOIST_PCT', moisture.toString())
+      .set('BULK_DENS_PCT', bulkDensity)
+      .set('MOIST_PCT', moisture)
       .set('EMPL_NAME', emplName)
       .set('OIL_FLW', oilFlw)
       .set('H2O_FLG', h20Flg)

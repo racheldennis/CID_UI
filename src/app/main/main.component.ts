@@ -84,9 +84,9 @@ export class MainComponent implements OnInit {
   totalScraperLoads!: number;
   isView = false;
   operation_hide = true;
-  isAdmin = false;
-  isOp = false;
-  isUser = false;
+  adminAccess = false;
+  opAccess= false;
+  userAccess = false;
   opLogs: Operator[] = [];
   shiftRptNo : number | null = null;
   shiftRptDate!: string;
@@ -134,9 +134,6 @@ selectedCokePlantNo: number = 0;
     ) {}
 
   ngOnInit(): void {
-
-    this.getUser();
-
     // for (let i = 1; i < 3; i++) {
     //   this.opLogs[i] = {
     //     isOperator: false,
@@ -165,9 +162,10 @@ selectedCokePlantNo: number = 0;
       }
     });
     
-    this.isAdmin = this.authService.getAdminAccess();
-    this.isOp = this.authService.getOpAccess();
-    this.isUser = this.authService.getUserAccess();
+    this.adminAccess = this.authService.getAdminAccess();
+    this.opAccess= this.authService.getOpAccess();
+    this.userAccess = this.authService.getUserAccess();
+    this.operator = this.authService.username;
     // Subscribe to changes in isView$
     this.viewsubscription = this.stateService.isView$.subscribe(isView => {
       this.isView = isView;});
@@ -183,7 +181,7 @@ selectedCokePlantNo: number = 0;
           //   employee: {emplNo: '', emplName: this.operator},
           //   workHours: '10',
           //   operator: this.operator,
-          //   deliveredOn: (new Date).toISOString()
+          //   deliveredOn: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T')
           // };
           this.getEmployeeNames();
           this.getOperators();
@@ -373,18 +371,6 @@ selectedCokePlantNo: number = 0;
   }
   }
 
-  getUser(): void {
-    this.authService.getUserName().subscribe(
-      (userData) => {
-        this.operator = userData[0].OS_User_Name.toUpperCase();
-        console.log('user:', this.operator);
-      },
-      error => {
-        console.error('Error fetching current user:', error);
-      }
-    );
-  }
-
   getEmployeeNames(){
       this.coalShiftService.getEmployees().subscribe({
         next: (data: EmplModel[]) => {
@@ -412,7 +398,7 @@ selectedCokePlantNo: number = 0;
   }
   
   // operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'workHours', 'operator', 'deliveredOn'];
-  operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'operator', 'action'];
+  
 
   comments = {
     hAndS: '',
@@ -426,7 +412,6 @@ selectedCokePlantNo: number = 0;
     maintenanceCalls: ''
   };
 
-  coalUsageColumns: string[] = ['coal', 'blend2cp', 'blend3cp', 'scraperLoads', 'bin', 'coalFlowability', 'comment', 'action'];
 
   bins: any[] = [2, 3, 4, 5]; // Example bin list
 
@@ -448,7 +433,7 @@ selectedCokePlantNo: number = 0;
     this.totalBlend3cp = this.coalUsage.reduce((acc, row) => acc + row.blend3cp.blendPct, 0);
     this.totalScraperLoads = this.coalUsage.reduce((acc, row) => acc + row.scraperLoads, 0);
     if (!this.operation_hide && !this.isView){
-      this.checkIfButtonsDisabled();
+      // this.checkIfButtonsDisabled();
     }
   }
 
@@ -464,8 +449,8 @@ selectedCokePlantNo: number = 0;
         element.coal.coalName,
         element.blend2cp.blendId,
         element.blend3cp.blendId,
-        element.bin || undefined,
-        typeof element.coalFlw === 'object' ? undefined : element.coalFlw,
+        element.bin,
+        element.coalFlw,
         element.comment,
         element.blend2cp.blendPct,
         element.blend3cp.blendPct
@@ -836,29 +821,29 @@ console.log('Deleting log:', element);  }
       this.coalShiftService.getCoalShiftData(this.shiftRptNo).subscribe({
         next: (data: CoalShiftModel) => {
           this.comments = {
-            hAndS: this.processObjString(data.HEALTH_SAFETY_COMNT),
-            shift: this.processObjString(data.SHIFT_COMNT),
-            // coalHandling: this.processObjString(data.HAMMER_MILL_CHUTE_CLEAN_CMNTS), // Update field names if different
-            // hammerMill: this.processObjString(data.HAMMER_MILL_COMNTS),
-            // hammerMillChuteCleaning: this.processObjString(data.HAMMER_MILL_CHUTE_CLEAN_CMNTS),
-            // coalBuildUpCondition: this.processObjString(data.BUILD_UP_COND_COMNTS),
-            // hammerMillPantLegChuteCleaning: this.processObjString(data.PANT_LEG_CHUTE_CLEAN_COMNTS),
-            // conveyorBelts: this.processObjString(data.RUBBER_SIDE_ADJ_COMNT), // Replace if a different field
+            hAndS: typeof data.HEALTH_SAFETY_COMNT === 'object' ? '' : data.HEALTH_SAFETY_COMNT,
+            shift: typeof data.SHIFT_COMNT === 'object' ? '' : data.SHIFT_COMNT,
+            // coalHandling: typeof record.COMNT === 'object' ? '' : record.COMNT (data.HAMMER_MILL_CHUTE_CLEAN_CMNTS), // Update field names if different
+            // hammerMill: typeof record.COMNT === 'object' ? '' : record.COMNT (data.HAMMER_MILL_COMNTS),
+            // hammerMillChuteCleaning: typeof record.COMNT === 'object' ? '' : record.COMNT (data.HAMMER_MILL_CHUTE_CLEAN_CMNTS),
+            // coalBuildUpCondition: typeof record.COMNT === 'object' ? '' : record.COMNT (data.BUILD_UP_COND_COMNTS),
+            // hammerMillPantLegChuteCleaning: typeof record.COMNT === 'object' ? '' : record.COMNT (data.PANT_LEG_CHUTE_CLEAN_COMNTS),
+            // conveyorBelts: typeof record.COMNT === 'object' ? '' : record.COMNT (data.RUBBER_SIDE_ADJ_COMNT), // Replace if a different field
             maintenanceCalls: ''
             
           };
           this.hammerMill.chuteCleaning = data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'Y';
-          this.hammerMill.chuteCleaningCmnt = this.processObjString(data.HAMMER_MILL_CHUTE_CLEAN_CMNTS);
+          this.hammerMill.chuteCleaningCmnt = typeof data.HAMMER_MILL_CHUTE_CLEAN_CMNTS === 'object' ? '' : data.HAMMER_MILL_CHUTE_CLEAN_CMNTS;
           this.hammerMill.pantLegChuteCleaning = data.PANT_LEG_CHUTE_CLEAN_FLG === 'Y';
-          this.hammerMill.pantLegChuteCleaningCmnt = this.processObjString(data.PANT_LEG_CHUTE_CLEAN_COMNTS);
-          this.hammerMill.comment = this.processObjString(data.HAMMER_MILL_COMNTS);
+          this.hammerMill.pantLegChuteCleaningCmnt = typeof data.PANT_LEG_CHUTE_CLEAN_COMNTS === 'object' ? '' : data.PANT_LEG_CHUTE_CLEAN_COMNTS;
+          this.hammerMill.comment = typeof data.HAMMER_MILL_COMNTS === 'object' ? '' : data.HAMMER_MILL_COMNTS;
 
           this.coalBuildUp.vacTruckUsed = data.VAC_TRUCK_FLG === 'Y';
-          this.coalBuildUp.areasCleaned = this.processObjString(data.AREAS_COMNTS);
-          this.coalBuildUp.buildUpCondition = this.processObjString(data.BUILD_UP_COND_COMNTS);
+          this.coalBuildUp.areasCleaned = typeof data.AREAS_COMNTS === 'object' ? '' : data.AREAS_COMNTS;
+          this.coalBuildUp.buildUpCondition = typeof data.BUILD_UP_COND_COMNTS === 'object' ? '' : data.BUILD_UP_COND_COMNTS;
 
           this.conveyorBelts.sideRubberAdjustments = data.RUBBER_SIDE_ADJ_FLG === 'Y';
-          this.conveyorBelts.sideRubberAdjustmentsCmnt = this.processObjString(data.RUBBER_SIDE_ADJ_COMNT);
+          this.conveyorBelts.sideRubberAdjustmentsCmnt = typeof data.RUBBER_SIDE_ADJ_COMNT === 'object' ? '' : data.RUBBER_SIDE_ADJ_COMNT;
 
           if (data.BUILD_UP_COND_CD === 'M') {
             this.hammerMill.buildUpCondition = 'Minimal';
@@ -1038,19 +1023,19 @@ console.log('Deleting log:', element);  }
     
   
 
-    processObjString(comment: any): string {
-      // Check if comment is null, 'NULL', an object, or '[object Object]' and return an empty string
-      // console.log("comments value and type (processComment):", this.shiftLogs[comment], typeof(this.shiftLogs[comment]) );
-      // console.log("comment** value and type (processComment):", comment, typeof(comment) );
+    // processObjString(comment: any): string {
+    //   // Check if comment is null, 'NULL', an object, or '[object Object]' and return an empty string
+    //   // console.log("comments value and type (processComment):", this.shiftLogs[comment], typeof(this.shiftLogs[comment]) );
+    //   // console.log("comment** value and type (processComment):", comment, typeof(comment) );
   
   
-      if (typeof(comment) == 'object') {
-        // console.log("comment** value and type (processComment):", comment, typeof(comment) );
+    //   if (typeof(comment) == 'object') {
+    //     // console.log("comment** value and type (processComment):", comment, typeof(comment) );
   
-        return '';
-      }
-      return comment;
-    }
+    //     return '';
+    //   }
+    //   return comment;
+    // }
   
   
   // Fetch coal treatment data
@@ -1067,7 +1052,7 @@ console.log('Deleting log:', element);  }
           waterOn: item.H2O_FLG,
           bulkDensity: item.BULK_DENS_PCT,
           moisture: item.MOIST_PCT,
-          comment: item.COMNT
+          comment: typeof item.COMNT === 'object' ? '' : item.COMNT
         }));
       },
       error: error => {

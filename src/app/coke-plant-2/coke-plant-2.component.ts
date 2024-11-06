@@ -10,6 +10,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { AuthService } from '../services/CPCH_API/auth.service';
 import { SaveChangesService } from '../services/save-changes.service';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
+import moment from 'moment';
 
 
 interface CP2 {
@@ -48,32 +49,14 @@ export class CokePlant2Component implements OnInit, OnDestroy {
 
   newLog = {
     seqId: '',
-    // from: (new Date).toISOString(), // Set default values as needed
-    // to: new Date((new Date).getTime() + 1.5 * 60 * 60 * 1000).toISOString(), // 1.5 hours later\
-    
-    from: '',
+    from: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
     to: '',
-    
-    
-    // from: (() => {
-    //   const fromDate = new Date();
-    //   fromDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
-
-    //   return fromDate.toISOString();
-    // })(),
-    
-    // to: (() => {
-    //   const toDate = new Date(new Date().getTime() + 1.5 * 60 * 60 * 1000); // 1.5 hours later
-    //   toDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
-    //   return toDate.toISOString();
-    // })(),
-    
     eventMinutes: 0,
     tons: 0,
     comment: '',
     operator: {emplNo: '', emplName: ''},
 
-    deliveredOn: (new Date).toISOString(), // Set default values as needed
+    deliveredOn: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'), // Set default values as needed
   };
 
   running = {
@@ -177,7 +160,6 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     // const minutes = now.getMinutes().toString().padStart(2, '0');
     
     // this.newLog.from = `${hours}:${minutes}`; // Set current time in 'HH:mm' format
-    console.log(this.newLog.from);
       this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
         if (unsavedChanges) {  // If there are unsaved changes
           // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Add New Entry.`);
@@ -203,21 +185,13 @@ export class CokePlant2Component implements OnInit, OnDestroy {
    }
 
   getUser(): void {
-    let opName = '';
-    this.authService.getUserName().subscribe(
-      (userData) => {
-        opName = userData[0].OS_User_Name;
-        console.log('opName', opName);
+    let opName = this.authService.username;
+
         this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
           (userData) => {
             this.operator = {emplNo: userData.EMPL_NO, emplName: opName};
             console.log('operator', this.operator);
 
-          },
-          error => {
-            console.error('Error fetching current user:', error);
-          }
-        );
       },
       error => {
         console.error('Error fetching current user:', error);
@@ -336,10 +310,10 @@ export class CokePlant2Component implements OnInit, OnDestroy {
             this.cp2 = data.map(item => ({
             seqId: item.SEQ_ID,
             from: item.START_TIME_EDT,
-            to: item.END_TIME_EDT,
+            to: typeof item.END_TIME_EDT === 'object' ? '' : item.END_TIME_EDT,
             eventMinutes: +item.EVENT_MIN,
             tons: +item.TONS,
-            comment: item.COMNT,
+            comment: typeof item.COMNT === 'object' ? '' : item.COMNT,
             operator: { emplNo: item.EMPL_NO, emplName: '' },
             deliveredOn: item.UPD_EDT, // Keep deliveredOn as a string
             action: true,
@@ -818,14 +792,14 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   dialogInit(){
     this.newLog = {
       seqId: '',
-      from: '',
+      from: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
       to: '',
       eventMinutes: 0,
       tons: 0,
       comment: '',
       operator: {emplNo: '', emplName: ''},
   
-      deliveredOn: (new Date).toISOString(), // Set default values as needed
+      deliveredOn: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'), // Set default values as needed
     };
   }
       

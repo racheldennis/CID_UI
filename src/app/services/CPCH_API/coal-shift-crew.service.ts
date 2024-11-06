@@ -42,6 +42,16 @@ export class CoalShiftCrewService {
     return this.http.post<boolean>(this.apiUrl + 'add', null, { params });
   }
 
+  updateData(shiftRptNo: number, emplNo: number, hours: number): Observable<boolean> {
+    let params = new HttpParams()
+    .set('shift_rpt_no', shiftRptNo)
+    .set('empl_no', emplNo)
+    .set('HoursWorked', hours);
+
+    console.log('Calling addData API with params:', params.toString());
+    return this.http.put<boolean>(this.apiUrl + 'updatedata', null, { params });
+  }
+
   getData(shiftRptNo: number): Observable<CoalShiftCrewModel[]> {
     const params = new HttpParams()
     .set('shift_rpt_no', shiftRptNo);

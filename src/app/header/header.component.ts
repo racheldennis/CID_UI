@@ -40,8 +40,8 @@ export class HeaderComponent implements OnInit {
   highlightedAction = false; // Boolean to track whether tabs should be enabled
   retrievedAllData = false;
   currentTab: string; // Holds the currently selected tab
-  isAdmin: boolean = false;
-  isOp: boolean = false;
+  adminAccess: boolean = false;
+  opAccess: boolean = false;
   isUser: boolean = false;
 
   mainNavLinks: any[];  // Main Navigation Links
@@ -121,9 +121,10 @@ export class HeaderComponent implements OnInit {
         console.log("ADCalled, value is " + JSON.stringify(value) + "--And the authService.ActiveDirectorySecurity is set ");
         this.authService.ActiveDirectorySecurity = value;
      // this.getAdministratorAccess(); // Check if the user has admin access
-        this.isAdmin = this.authService.getAdminAccess();
-        this.isOp = this.authService.getOpAccess();
-        this.authService.setOperationHide(!(this.isAdmin || this.isOp));
+        this.adminAccess = this.authService.getAdminAccess();
+        this.opAccess = this.authService.getOpAccess();
+        this.authService.setOperationHide(!(this.adminAccess || this.opAccess));
+        // this.authService.setOperationHide(true);
         this.retrievedAllData = true; // Data retrieval flag
       },
       (error) => { console.log('Cant get getUserADGroups()', error); }
@@ -327,11 +328,11 @@ export class HeaderComponent implements OnInit {
 
   // Fetch administrator access from authService and hide operations based on admin status
   getAdministratorAccess() {
-    const isAdmin = this.authService.getAdminAccess();
-    this.authService.setOperationHide(!isAdmin); // Hide operations if the user is not an admin
+    const adminAccess = this.authService.getAdminAccess();
+    this.authService.setOperationHide(!adminAccess); // Hide operations if the user is not an admin
     this.operation_hide = this.authService.getOperationHide();
-    console.log("admin: " + isAdmin);
-    return isAdmin;
+    console.log("admin: " + adminAccess);
+    return adminAccess;
   }
 
   // Fetch the username from the authentication service

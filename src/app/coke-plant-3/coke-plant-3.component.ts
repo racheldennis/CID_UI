@@ -4,12 +4,13 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { CoalRunSupplyService } from '../services/CPCH_API/coal-run-supply.service';
 import { CoalRunSupplyModel, EmplModel } from '../models/CPCH_API.model';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
 import { StateService } from '../services/state.service';
 import { MatDialog } from '@angular/material/dialog';
 import { AuthService } from '../services/CPCH_API/auth.service';
 import { SaveChangesService } from '../services/save-changes.service';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
+import moment from 'moment';
 
 
 interface CP3 {
@@ -35,7 +36,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   operator! : {emplNo: string, emplName: string};
   operation_hide = true;
   showTemplate1 = true; // Flag to toggle between templates
-  lastDelivered = new Date().toISOString();
+  lastDelivered = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
   addCoal: boolean = false;
     isView = false;
       private viewsubscription!: Subscription;
@@ -48,32 +49,14 @@ export class CokePlant3Component implements OnInit, OnDestroy {
 
   newLog = {
     seqId: '',
-    // from: (new Date).toISOString(), // Set default values as needed
-    // to: new Date((new Date).getTime() + 1.5 * 60 * 60 * 1000).toISOString(), // 1.5 hours later\
-    
-    from: '',
+    from: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
     to: '',
-    
-    
-    // from: (() => {
-    //   const fromDate = new Date();
-    //   fromDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
-
-    //   return fromDate.toISOString();
-    // })(),
-    
-    // to: (() => {
-    //   const toDate = new Date(new Date().getTime() + 1.5 * 60 * 60 * 1000); // 1.5 hours later
-    //   toDate.setSeconds(0, 0); // Set seconds and milliseconds to 0
-    //   return toDate.toISOString();
-    // })(),
-    
     eventMinutes: 0,
     tons: 0,
     comment: '',
     operator: {emplNo: '', emplName: ''},
 
-    deliveredOn: (new Date).toISOString(), // Set default values as needed
+    deliveredOn: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'), // Set default values as needed
   };
 
   running = {
@@ -146,6 +129,8 @@ export class CokePlant3Component implements OnInit, OnDestroy {
 
 
 
+
+
     // Fetch initial data
   }
 
@@ -153,6 +138,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
+  
   }
 
   onInputChange(unsavedData?: string): void {
@@ -169,6 +155,11 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   // }
 
   openAddCP3Dialog(dialogTemplate: TemplateRef<any>): void {
+    // const now = new Date();
+    // const hours = now.getHours().toString().padStart(2, '0');
+    // const minutes = now.getMinutes().toString().padStart(2, '0');
+    
+    // this.newLog.from = `${hours}:${minutes}`; // Set current time in 'HH:mm' format
     this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
       if (unsavedChanges) {  // If there are unsaved changes
         // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Add New Entry.`);
@@ -194,21 +185,13 @@ export class CokePlant3Component implements OnInit, OnDestroy {
  }
 
   getUser(): void {
-    let opName = '';
-    this.authService.getUserName().subscribe(
-      (userData) => {
-        opName = userData[0].OS_User_Name;
-        console.log('opName', opName);
+    let opName = this.authService.username;
+
         this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
           (userData) => {
             this.operator = {emplNo: userData.EMPL_NO, emplName: opName};
             console.log('operator', this.operator);
 
-          },
-          error => {
-            console.error('Error fetching current user:', error);
-          }
-        );
       },
       error => {
         console.error('Error fetching current user:', error);
@@ -320,19 +303,17 @@ export class CokePlant3Component implements OnInit, OnDestroy {
 
 
   loadCoalRuns(): void {
-    if (this.shiftRptNo !== null) {
+    if (this.shiftRptNo !== null){
       this.coalRunSupplyService.getRuns(this.shiftRptNo, this.plantNo).subscribe({
         next: (data: CoalRunSupplyModel[]) => {
-          console.log('CP2 data:', data);
-  
-          // Map the API response to cp2 array
+          console.log('CP3 data:', data);
           this.cp3 = data.map(item => ({
             seqId: item.SEQ_ID,
             from: item.START_TIME_EDT,
-            to: item.END_TIME_EDT,
+            to: typeof item.END_TIME_EDT === 'object' ? '' : item.END_TIME_EDT,
             eventMinutes: +item.EVENT_MIN,
             tons: +item.TONS,
-            comment: item.COMNT,
+            comment: typeof item.COMNT === 'object' ? '' : item.COMNT,
             operator: { emplNo: item.EMPL_NO, emplName: '' },
             deliveredOn: item.UPD_EDT, // Keep deliveredOn as a string
             action: true,
@@ -811,14 +792,14 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   dialogInit(){
     this.newLog = {
       seqId: '',
-      from: '',
+      from: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
       to: '',
       eventMinutes: 0,
       tons: 0,
       comment: '',
       operator: {emplNo: '', emplName: ''},
   
-      deliveredOn: (new Date).toISOString(), // Set default values as needed
+      deliveredOn: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'), // Set default values as needed
     };
   }
 
@@ -841,8 +822,8 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   }    
       
       async deleteLog(element: CP3) {
-        const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Coke Plant 3');
-        // const confirmation = confirm('Do you want to proceed with deleting this Coke Plant 3 Log?');
+        const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Coke Plant 2');
+        // const confirmation = confirm('Do you want to proceed with deleting this Coke Plant 2 Log?');
 
         if (confirmation && this.shiftRptNo !== null) {
 

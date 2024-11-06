@@ -24,8 +24,8 @@ export class FooterComponent implements OnInit, OnDestroy {
   employeeData!: any; // To hold the fetched employee data
   userRole: string = ''; // To store the role (ADMIN, OPERATOR, USER)
   authenticatedUser: string | null = null;
-  isAdmin!: boolean;
-  isOp!: boolean;
+  adminAccess!: boolean;
+  opAccess!: boolean;
 
   
   constructor(private router: Router, private authService: AuthService, private dialog: MatDialog, private coalShiftService: CoalShiftService) { }
@@ -92,8 +92,8 @@ export class FooterComponent implements OnInit, OnDestroy {
     this.authService.getUserADGroups().subscribe(
       (value) => {
         this.authService.ActiveDirectorySecurity = value;
-        this.isAdmin = this.authService.getAdminAccess();
-        this.isOp = this.authService.getOpAccess();
+        this.adminAccess = this.authService.getAdminAccess();
+        this.opAccess = this.authService.getOpAccess();
         if (this.authService.getAdminAccess()) {
           this.userRole = 'ADMIN';
         } else if (this.authService.getOpAccess()) {

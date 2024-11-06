@@ -42,6 +42,9 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   shiftDialogHtml: string = '';
   dialogData!: ShiftLog;
   operation_hide = true;
+  adminAccess = false;
+  opAccess = false;
+  userAccess = false;
   displayedColumns: string[] = ['action', 'shiftDate', 'shift', 'comment', 'operator'];
   // , 'delete'];
   // shiftLogs = ELEMENT_DATA;
@@ -121,6 +124,10 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         console.error('Error occurred while subscribing to operationHide$: ', err);
       }
     });
+
+    this.adminAccess = this.authService.getAdminAccess();
+    this.opAccess= this.authService.getOpAccess();
+    this.userAccess = this.authService.getUserAccess();
 
     // Subscribe to changes in isView$
     this.viewsubscription = this.stateService.isView$.subscribe(isView => {
@@ -222,6 +229,9 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         if (this.rowCount == 1){
           this.usedShiftCd = this.simplifiedCoalShiftData[0].SHIFT_CD;
           console.log('usedShiftCd', this.usedShiftCd);
+        }
+        else {
+          this.usedShiftCd = '';
         }
         // if (this.rowCount == 0){
         //   this.snackBar.open('Exceeded number of shift reports for today', 'Close', {
@@ -456,7 +466,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           action: +item.SHIFT_RPT_NO, // Assuming 'View' action for fetched data
           shiftDate: item.RPT_DATE_EDT, // Format date as per requirement
           shift: item.SHIFT_CD,
-          comment: this.processComment(item.SHIFT_COMNT),
+          comment: typeof item.SHIFT_COMNT === 'object' ? '' : item.SHIFT_COMNT,
           // deliveredOn: item.GEN_EST.toLocaleString(), // Format date and time as per requirement
           operator: item.OP_EMPL_NO
         }));
@@ -493,6 +503,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           this.getShiftComments();
           this.coalShiftService.setSelectedShiftRptNo(0);
           this.selectedShift();
+          this.getCoalShiftDataForToday();
 
         } else {
           this.snackBar.open('Failed to delete data', 'Close', {
@@ -516,19 +527,19 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     }
 }
 
-  processComment(comment: any): string {
-    // Check if comment is null, 'NULL', an object, or '[object Object]' and return an empty string
-    // console.log("comments value and type (processComment):", this.shiftLogs[comment], typeof(this.shiftLogs[comment]) );
-    // console.log("comment** value and type (processComment):", comment, typeof(comment) );
+  // processComment(comment: any): string {
+  //   // Check if comment is null, 'NULL', an object, or '[object Object]' and return an empty string
+  //   // console.log("comments value and type (processComment):", this.shiftLogs[comment], typeof(this.shiftLogs[comment]) );
+  //   // console.log("comment** value and type (processComment):", comment, typeof(comment) );
 
 
-    if (typeof(comment) == 'object') {
-      // console.log("comment** value and type (processComment):", comment, typeof(comment) );
+  //   if (typeof(comment) == 'object') {
+  //     // console.log("comment** value and type (processComment):", comment, typeof(comment) );
 
-      return '';
-    }
-    return comment;
-  }
+  //     return '';
+  //   }
+  //   return comment;
+  // }
 
   onPageChange(event: PageEvent) {
     this.pageSize = event.pageSize;
