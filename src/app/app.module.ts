@@ -1,8 +1,8 @@
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { RouterModule, Routes, CanActivateFn} from '@angular/router';
+import { RouterModule, Routes, CanActivateFn, Router} from '@angular/router';
 import { MaterialModule } from './material-module';
 
 import { AppComponent } from './app.component';
@@ -48,6 +48,7 @@ import { CommonModule } from '@angular/common';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from './services/CPCH_API/auth.service';
 import { ConfirmationDialogComponent } from './confirmation-dialog/confirmation-dialog.component';
+import { redirectOnRefresh } from '../app-initializer';
 
 
 @NgModule({ declarations: [
@@ -106,6 +107,12 @@ import { ConfirmationDialogComponent } from './confirmation-dialog/confirmation-
         ContentFetchService,
         ShiftsComponent,
         { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptorService, multi: true },
+        {
+            provide: APP_INITIALIZER,
+            useFactory: redirectOnRefresh,
+            deps: [Router],
+            multi: true
+          },
         provideHttpClient(withInterceptorsFromDi())
     ] })
 export class AppModule { }
