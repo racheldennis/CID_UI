@@ -36,8 +36,7 @@
 .logo{
     float:left;
     margin-left: 1%;
-    cursor: pointer;
-    pointer-events:visibleStroke;
+
     
        
 }
@@ -58,10 +57,12 @@
     /* width:450px; */
     /* font-size: 0.8vw; */
     font-size: 12pt;
-    /* margin-right:125px; */
-    margin-right:255px;
-    /* margin-top: 20px; */
-    margin-top: 30px;
+    /* margin-right:255px;
+    margin-top: 30px; */
+    margin-right:285px;
+    margin-top: 22px;
+    cursor: pointer;
+    pointer-events:visibleStroke;
 
 
 
@@ -143,6 +144,11 @@ mat-toolbar, mat-menu {
   a.mat-tab-link.mat-tab-label-active {
     color: #ffcc00; /* Example: active tab in yellow */
   }
+}
+
+.red-tab {
+  background-color: mistyrose;
+  color: white;  /* Optional: Set text color to white for better contrast */
 }
 
 

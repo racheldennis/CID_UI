@@ -441,7 +441,7 @@ ngOnInit(): void {
         this.blendLogs.forEach(blendLog => {
           this.previousBlendIds.push(blendLog.previousBlend.blendId);
         });
-  
+
         this.dataSource.data = this.blendLogs;
         this.dataSource.paginator = this.paginator;
   
@@ -479,12 +479,12 @@ ngOnInit(): void {
   //   const endIndex = startIndex + this.pageSize;
   //   this.pagedBlendLogs = this.blendLogs.slice(startIndex, endIndex);
   //   this.totalItems = this.blendLogs.length;
-
+  
   //   // Set base pageSizeOptions and calculate the largest 100s-based option
   //   const numberOfOptions = Math.ceil(this.totalItems / 100);
   //   const baseOptions = [5, 10];
   //   const calculatedOptions = Array.from({ length: numberOfOptions }, (_, i) => (i + 1) * 100);
-
+  
   //   // Add an additional option that is greater than totalItems if needed
   //   const maxCalculatedOption = calculatedOptions[calculatedOptions.length - 1];
   //   if (maxCalculatedOption <= this.totalItems) {
@@ -788,7 +788,7 @@ ngOnInit(): void {
   
       return `${row.changedOn},${row.cokePlant},"${previousBlendString}","${newBlendString}",${row.comment},${row.operator},${coalPercentages}`;
     }).join('\n');
-    
+  
     return header + rows;
   }
   
@@ -818,7 +818,7 @@ ngOnInit(): void {
   exportData(): void {
     try {
       const csv = this.convertToCSV(this.dataSource.data);
-    this.downloadCSV(csv, 'exportedData(coalBlend).csv');
+      this.downloadCSV(csv, 'exportedData(coalBlend).csv');
   
       // Show success notification
       this.snackBar.open('Data exported successfully!', 'Close', {
@@ -834,7 +834,7 @@ ngOnInit(): void {
       this.snackBar.open(errorMessage, 'Close', {
         duration: 3000, // Duration in milliseconds
       });
-  }
+    }
   }
   
 

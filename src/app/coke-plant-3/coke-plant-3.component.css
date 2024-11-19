@@ -65,11 +65,11 @@ th, td {
 
 }
 
-.error-message {
+/* .error-message {
   color: red;
   font-weight: 500;
 
-}
+} */
 
 .error-input {
   border: 1px solid red;
@@ -79,4 +79,19 @@ th, td {
 .snack-bar-error {
 background-color: red;
 color: white;
+}
+
+/* Add a fixed size for the error message container to avoid layout shifting */
+.error-message {
+display: block;
+overflow-y: auto;  /* Allows scroll if the error message is longer than the container */
+color: red; /* Customize color as needed */
+font-size: 14px; /* Optional, adjust to ensure the error text fits properly */
+font-weight: 500;
+}
+
+/* Optionally, you can apply padding or margin adjustments to prevent layout issues */
+mat-error {
+margin-top: 4px;
+margin-bottom: 0;
 }

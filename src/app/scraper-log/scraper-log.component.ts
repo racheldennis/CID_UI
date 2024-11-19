@@ -1,7 +1,6 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { Subscription, catchError, of } from 'rxjs';
-import { ScrapperLogModel } from '../models/CID_API.model';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { CoalScraprLogService } from '../services/CPCH_API/coal-scrapr-log.service';
 import { CoalScraprLogModel, CoalEquipNamesModel, CoalNamesModel, EmplModel } from '../models/CPCH_API.model';
@@ -13,6 +12,7 @@ import { AuthService } from '../services/CPCH_API/auth.service';
 import { SaveChangesService } from '../services/save-changes.service';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 import moment from 'moment';
+import { MatSort } from '@angular/material/sort';
 
 
 export interface ScraperLog {
@@ -50,8 +50,8 @@ export class ScraperLogComponent implements OnInit {
   displayedColumns: string[] = ['coalType', 'loadTime', 'equipment',  'operator'];
   // displayedColumns: string[] = ['coalType', 'loadTime', 'equipment', 'deliveredOn', 'operator'];
 
-  // scraprLog = new MatTableDataSource(SCRAPER_LOG_DATA);
-  scraprLog: ScraperLog[] = []
+  dataSource = new MatTableDataSource<ScraperLog>();
+  scraprLog : ScraperLog[] = []
   shiftRptNo : number | null = null;
   coalTypes : CoalNamesModel[] = [];
   equipments : CoalEquipNamesModel[] = [];
@@ -116,9 +116,8 @@ export class ScraperLogComponent implements OnInit {
     operator: ''
   };
 
-
-  
   selectedCoalType: string | null = null; // Variable to hold the selected coal type
+  @ViewChild(MatSort) sort!: MatSort;
 
   constructor(private authService: AuthService,
     private coalShiftService: CoalShiftService,
@@ -134,11 +133,6 @@ export class ScraperLogComponent implements OnInit {
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
-        if (!this.operation_hide) {
-          this.displayedColumns.push('action');
-        } else {
-          this.displayedColumns = this.displayedColumns.filter(column => column !== 'action');
-        }
       },
       error: err => {
         console.error('Error occurred while subscribing to operationHide$: ', err);
@@ -151,6 +145,13 @@ export class ScraperLogComponent implements OnInit {
 
     this.viewsubscription = this.stateService.isView$.subscribe(isView => {
       this.isView = isView;});
+
+    // if (!this.operation_hide && !this.isView) {
+      if (!this.operation_hide) {
+            this.displayedColumns.push('action');
+    } else {
+      this.displayedColumns = this.displayedColumns.filter(column => column !== 'action');
+    }
 
     this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
       this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
@@ -169,8 +170,17 @@ export class ScraperLogComponent implements OnInit {
     ngOnDestroy(): void {
     if (this.subscription) {
       this.subscription.unsubscribe();
-      
     }
+    this.snackBar.dismiss();
+  }
+
+  ngAfterViewInit() {
+    this.dataSource.sort = this.sort;
+
+    // // Set the default sort to 'changedOn' in descending order
+    // this.sort.active = 'loadTime';   // Set your desired column here
+    // this.sort.direction = 'desc';
+    // this.sort.sortChange.emit();      // Trigger the sorting change
   }
 
   onInputChange(unsavedData?: string): void {
@@ -312,7 +322,7 @@ onEquipChange(element: any, unsavedData?: string) {
 
 updateOpName(emplNo: string, scraprLog: ScraperLog): void {
   console.log(emplNo, scraprLog);
-  this.coalShiftService.getEmployeeData(+emplNo).subscribe({
+  this.coalShiftService.getEmployeeData(emplNo).subscribe({
     next: (employee: EmplModel) => {
       // if (employee.NOVL_IDENT_NAME && employee.NOVL_IDENT_NAME != " "){
         console.log(employee.NOVL_IDENT_NAME);
@@ -358,6 +368,8 @@ private getScrapper(): void {
           this.updateEquipName(scrapLog.equip.COAL_EQUIP_CD, scrapLog);
           this.updateOpName(scrapLog.operator, scrapLog);
         });
+
+        this.dataSource.data = this.scraprLog;
 
         console.log('Mapped Scraper data:', this.scraprLog);
 

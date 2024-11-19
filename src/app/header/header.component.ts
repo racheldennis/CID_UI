@@ -91,7 +91,7 @@ export class HeaderComponent implements OnInit {
       { label: 'Shifts', link: '/shifts' },
       { label: 'Coal KPI\'s', link: '/coal-kpis' },
       { label: 'Blend Change', link: '/blend-change' },
-      { label: 'Links'},
+      // { label: 'Links'},
     ];
 
     // Initialize Sub Tab Links for Shifts

@@ -7,7 +7,7 @@ import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CoalUsageService } from '../services/CPCH_API/coal-usage.service';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
-import { EmplModel, CoalShiftModel, CoalUsageModel, CoalScraprLogModel, CoalRunSupplyModel, CoalBulkMoistModel, MaintDataModel, CoalRunSummaryModel, CoalShiftCrewModel } from '../models/CPCH_API.model';
+import { EmplModel, CoalShiftModel, CoalUsageModel, CoalScraprLogModel, CoalRunSupplyModel, CoalBulkMoistModel, MaintDataModel, CoalRunSummaryModel, CoalShiftCrewModel, CoalShiftComplModel } from '../models/CPCH_API.model';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CoalScraprLogService } from '../services/CPCH_API/coal-scrapr-log.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -21,6 +21,7 @@ import { AuthService } from '../services/CPCH_API/auth.service';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { CoalShiftCrewService } from '../services/CPCH_API/coal-shift-crew.service';
+import { TabService } from '../services/tab.service';
 
 interface Operator {
   isOperator: boolean;
@@ -53,7 +54,7 @@ interface CoalUsage {
   blend2cp: {blendId: number, blendPct: number},
   blend3cp: {blendId: number, blendPct: number},
   scraperLoads: number,
-  bin: number | undefined,
+  bin: string,
   coalFlw: string,
   comment: string
 }
@@ -71,7 +72,6 @@ interface CoalRun {
 export class MainComponent implements OnInit {
   addEmployee = {
     employee: {emplNo: null, emplName: null},
-    workHours: 0
     }
 
   @ViewChild('addEmployeeDialogTemplate') dialogTemplate!: TemplateRef<any>;
@@ -107,6 +107,7 @@ selectedCokePlantNo: number = 0;
   maintenanceCP3Calls: MaintenanceCall[] = [];
   maintenanceCalls: MaintenanceCall[] = [];
   dataSource: MatTableDataSource<MaintenanceCall> = new MatTableDataSource<MaintenanceCall>([]);
+  binSaved!: boolean;
 
   operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'operator'];
   coalUsageColumns: string[] = ['coal', 'blend2cp', 'blend3cp', 'scraperLoads', 'bin', 'coalFlowability', 'comment'];
@@ -131,7 +132,8 @@ selectedCokePlantNo: number = 0;
     private snackBar: MatSnackBar,
     private maintService: MaintService,
     private dialog: MatDialog,
-    private coalShiftCrewService: CoalShiftCrewService
+    private coalShiftCrewService: CoalShiftCrewService,
+    private tabService: TabService
 
     // private route: ActivatedRoute
     ) {}
@@ -159,13 +161,6 @@ selectedCokePlantNo: number = 0;
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
-        if (!this.operation_hide) {
-          this.operatorColumns.push('action');
-          this.coalUsageColumns.push('action');
-        } else {
-          this.operatorColumns = this.operatorColumns.filter(column => column !== 'action');
-          this.coalUsageColumns = this.coalUsageColumns.filter(column => column !== 'action');
-        }
       },
       error: err => {
         console.error('Error occurred while subscribing to operationHide$: ', err);
@@ -178,7 +173,18 @@ selectedCokePlantNo: number = 0;
     this.operator = this.authService.username;
     // Subscribe to changes in isView$
     this.viewsubscription = this.stateService.isView$.subscribe(isView => {
-      this.isView = isView;});
+      this.isView = isView;
+    });
+
+    console.log('operation_hide', this.operation_hide, 'isView', this.isView);
+    // if (!this.operation_hide && !this.isView) {
+      if (!this.operation_hide) {
+            this.operatorColumns.push('action');
+      this.coalUsageColumns.push('action');
+    } else {
+      this.operatorColumns = this.operatorColumns.filter(column => column !== 'action');
+      this.coalUsageColumns = this.coalUsageColumns.filter(column => column !== 'action');
+    }
       // Optionally, you can update local variables or perform other actions based on isView
     
       this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
@@ -246,6 +252,7 @@ selectedCokePlantNo: number = 0;
       this.subscription.unsubscribe();
       
     }
+    this.snackBar.dismiss();
   }
 
   openDialog(): void {
@@ -264,21 +271,23 @@ selectedCokePlantNo: number = 0;
     // Call the service method with the inputted data
     console.log('addEmployee', this.addEmployee);
     if (this.shiftRptNo && this.addEmployee.employee.emplNo != null){
-      this.coalShiftCrewService.addData(this.shiftRptNo, this.addEmployee.employee.emplNo, this.addEmployee.workHours).subscribe(
+      this.coalShiftCrewService.addData(this.shiftRptNo, this.addEmployee.employee.emplNo).subscribe(
         (result: boolean) => {
           if (result) {
             console.log('AddEmployees Data added successfully');
+            this.snackBar.open(`Employee: ${this.addEmployee.employee.emplName} added!`, 'Close', { duration: 3000 });
             this.getOperators();
             this.addEmployee = {
               employee: {emplNo: null, emplName: null},
-              workHours: 0
               } 
           } else {
-            console.log('Failed to add data');
+            console.error('Failed to add data');
+            this.snackBar.open(`Failed to add data for ${this.addEmployee.employee.emplName}`, 'Close', { duration: 3000 });
           }
         },
         (error) => {
           console.error('Error adding data:', error);
+          this.snackBar.open(`Error adding data: ${this.addEmployee.employee.emplName}`, 'Close', { duration: 3000 });
         }
       );
   
@@ -292,121 +301,133 @@ selectedCokePlantNo: number = 0;
       this.coalShiftCrewService.deleteData(this.shiftRptNo, +element.employee.emplNo).subscribe(
         (result: boolean) => {
           if (result) {
-            console.log('AddEmployees Data added successfully');
+            console.log(`Data for ${element.employee.emplName}, ${element.employee.emplNo} deleted successfully`);
+            this.snackBar.open(`Employee: ${element.employee.emplName} deleted successfully!`, 'Close', { duration: 3000 });
             this.getOperators();
             // Additional success handling if needed
           } else {
-            console.log('Failed to add data');
+            console.error('Failed to delete data');
+            this.snackBar.open(`Failed to delete data for ${element.employee.emplName}`, 'Close', { duration: 3000 });
           }
         },
         (error) => {
-          console.error('Error adding data:', error);
+          console.error('Error deleting data:', error);
+          this.snackBar.open(`Error deleting data for ${element.employee.emplName}`, 'Close', { duration: 3000 });
         }
       );
       }
   }
 
-  saveOpEmployee(): void { 
-    if (this.shiftRptNo) { // Ensures shiftRptNo is not null
-      this.opLogs.forEach((operator) => {
-        this.coalShiftCrewService
-          .updateData(this.shiftRptNo!, +operator.employee.emplNo, +operator.workHours) // Use non-null assertion (!)
-          .subscribe(
-            (result: boolean) => {
-              if (result) {
-                console.log(`Data for ${operator.employee.emplNo} added successfully`);
-              } else {
-                console.log(`Failed to add data for ${operator.employee.emplNo}`);
-              }
-            },
-            (error) => {
-              console.error(`Error adding data for ${operator.employee.emplNo}:`, error);
-            }
-          );
-      });
-      // Optional: Refresh operator list after adding all data
-      this.getOperators();
-    }
-  }
+  // saveOpEmployee(): void { 
+  //   if (this.shiftRptNo) { // Ensures shiftRptNo is not null
+  //     this.opLogs.forEach((employee) => {
+  //       console.log('saveOpEmployee employee', employee);
+  //       this.coalShiftCrewService
+  //         .updateData(this.shiftRptNo!, +employee.employee.emplNo) // Use non-null assertion (!)
+  //         .subscribe({
+  //           next: (result: boolean) => {
+  //             if (result) {
+  //               console.log(`Data for ${employee.employee.emplName}, ${employee.employee.emplNo} added successfully`);
+  //             } else {
+  //               console.error(`Failed to update data for ${employee.employee.emplName}, ${employee.employee.emplNo}`);
+  //               this.snackBar.open(`Failed to update data for ${employee.employee.emplName}`, 'Close', { duration: 3000 });
+  //               this.getOperators();
+  //               return;
+  //             }
+  //           },
+  //           error: (error) => {
+  //             console.error(`Error updating data for ${employee.employee.emplNo}:`, error);
+  //             this.snackBar.open(`Error updating data for ${employee.employee.emplName}`, 'Close', { duration: 3000 });
+  //           }
+  //         });
+  //     });
+  //     // Optional: Refresh operator list after updating all data
+  //     this.snackBar.open('Operators updated successfully!', 'Close', { duration: 3000 });
+  //     this.saveChangesService.setUnsavedChanges(false);
+  //     console.log('Unsavedchanges false')
+  //     this.getOperators();
   
-
-
-  checkIfButtonsDisabled() {
-    let disabledButtons: string[] = [];
-    let disabledUsageIndexes: number[] = []; // Array to store all row indexes
+  //   }
+  // }  
 
 
 
-    if (!this.isView){
+  // checkIfButtonsDisabled() {
+  //   let disabledButtons: string[] = [];
+  //   let disabledUsageIndexes: number[] = []; // Array to store all row indexes
 
 
-    // Check 'Save Ops' button
-    if (this.isOpWorkHoursInvalid()) {
-      disabledButtons.push('Save Ops');
-    }
+
+  //   if (!this.isView){
+
+
+  //   // Check 'Save Ops' button
+  //   if (this.isOpWorkHoursInvalid()) {
+  //     disabledButtons.push('Save Ops');
+  //   }
 
   //   // // Check 'Save Comment' button
   //   // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
   //   //   disabledButtons.push('Save Comment');
   //   // }
 
-    // // Check 'Save Hammer Mill' button
-    // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
-    //   disabledButtons.push('Save Hammer Mill');
-    // }
+  //   // // Check 'Save Hammer Mill' button
+  //   // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
+  //   //   disabledButtons.push('Save Hammer Mill');
+  //   // }
 
-    // // Check 'Save Coal Build Up' button
-    // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
-    //   disabledButtons.push('Save Coal Build Up');
-    // }
+  //   // // Check 'Save Coal Build Up' button
+  //   // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
+  //   //   disabledButtons.push('Save Coal Build Up');
+  //   // }
 
-    // // Check 'Save Conveyor Belts' button
-    // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
-    //   disabledButtons.push('Save Conveyor Belts');
-    // }
+  //   // // Check 'Save Conveyor Belts' button
+  //   // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
+  //   //   disabledButtons.push('Save Conveyor Belts');
+  //   // }
 
-    // Check 'Save' buttons in 'Action' column of 'Coal Usage' table
-    console.log('checkIfButtonsDisabled', this.coalUsage);
-    this.coalUsage.forEach((row, index) => {
-      console.log('Row:', row); // Log the entire row to see its structure
-      const isDisabled = !row.bin || !row.coalFlw || !row.comment;
+  //   // Check 'Save' buttons in 'Action' column of 'Coal Usage' table
+  //   console.log('checkIfButtonsDisabled', this.coalUsage);
+  //   this.coalUsage.forEach((row, index) => {
+  //     console.log('Row:', row); // Log the entire row to see its structure
+  //     const isDisabled = !row.bin || !row.coalFlw || !row.comment;
       
       
-      console.log('isDisabled:', isDisabled, 'bin:', row.bin, 'coalFlw:', row.coalFlw, 'comment:', row.comment);
+  //     console.log('isDisabled:', isDisabled, 'bin:', row.bin, 'coalFlw:', row.coalFlw, 'comment:', row.comment);
       
-      if (isDisabled) {
-        if (row.coal && row.coal.coalName) {
-          disabledUsageIndexes.push(index + 1);
-        }
+  //     if (isDisabled) {
+  //       if (row.coal && row.coal.coalName) {
+  //         disabledUsageIndexes.push(index + 1);
+  //       }
         
-      }
-    });
+  //     }
+  //   });
     
-    // disabledButtons.push(`Save Coal Usage for rows ${disabledUsageIndexes}`);
+  //   // disabledButtons.push(`Save Coal Usage for rows ${disabledUsageIndexes}`);
 
-    // If there are disabled indexes, format the message
-    if (disabledUsageIndexes.length > 0) {
-      disabledButtons.push(`Save Coal Usage ${disabledUsageIndexes.join(', ')}`);
-      this.saveChangesService.initializeState(true);
-    }
-    else{
-      this.saveChangesService.initializeState(false);
-    }
+  //   // If there are disabled indexes, format the message
+  //   if (disabledUsageIndexes.length > 0) {
+  //     disabledButtons.push(`Save Coal Usage ${disabledUsageIndexes.join(', ')}`);
+  //     this.saveChangesService.initializeState(true);
+  //   }
+  //   else{
+  //     this.saveChangesService.initializeState(false);
+  //   }
 
-    // If any buttons are disabled, show the snackbar with the list
-    if (disabledButtons.length > 0) {
-      this.snackBar.open(
-        `Fill in required values and save data for: ${disabledButtons.join(', ')}`,
-        'Close',
-        {
-          duration: 5000,
-          verticalPosition: 'bottom',
-          horizontalPosition: 'center',
-        }
-      );
-    }
-  }
-  }
+  //   // If any buttons are disabled, show the snackbar with the list
+  //   if (disabledButtons.length > 0) {
+  //     this.snackBar.open(
+  //       `Fill in required values and save data for: ${disabledButtons.join(', ')}`,
+  //       'Close',
+  //       {
+  //         duration: 5000,
+  //         verticalPosition: 'bottom',
+  //         horizontalPosition: 'center',
+  //       }
+  //     );
+  //   }
+  // }
+  // }
 
   getEmployeeNames(){
       this.coalShiftService.getEmployees().subscribe({
@@ -426,6 +447,19 @@ selectedCokePlantNo: number = 0;
           console.error('Error fetching Employee names:', err);
         }
       });
+  }
+
+  onEmployeeChange(element: any, unsavedData?: string) {
+    const selectedEmployee = this.employeeNames.find(employee => employee.emplName === element.employee.emplName);
+    console.log('selectedEmployee', selectedEmployee);
+    console.log('element.employee.emplNo', element.employee.emplNo);
+    if (selectedEmployee) {
+      element.employee.emplNo = selectedEmployee.emplNo;
+    }
+    
+      this.saveChangesService.setUnsavedChanges(true, unsavedData);
+      console.log('Unsavedchanges true' + unsavedData);
+  
   }
   
   onInputChange(unsavedData?: string): void {
@@ -474,6 +508,15 @@ selectedCokePlantNo: number = 0;
     }
   }
 
+  get isBinValid(): boolean {
+    if (this.binSaved){
+      return (this.coalUsage.every(row => row.coalFlw)) && (this.coalUsage.every(row => row.comment))
+    }
+    else {
+      return this.coalUsage.every(row => row.bin);
+    }
+  }
+    
   updateUsageLog(element: CoalUsage) {
     console.log('update element data', element);
     console.log('coalflw', element.coalFlw);
@@ -486,7 +529,7 @@ selectedCokePlantNo: number = 0;
         element.coal.coalName,
         element.blend2cp.blendId,
         element.blend3cp.blendId,
-        element.bin,
+        +element.bin,
         element.coalFlw,
         element.comment,
         element.blend2cp.blendPct,
@@ -585,6 +628,7 @@ selectedCokePlantNo: number = 0;
           verticalPosition: 'bottom'
         });
         this.coalUsage = this.coalUsage.filter(data => data !== element);
+        this.calculateCoalUsageTotals();
       } else {
         this.snackBar.open('Failed to delete data', 'Close', {
           duration: 2000,
@@ -687,7 +731,7 @@ console.log('Deleting log:', element);  }
     
   }
 
-    private updateName(opLog: Operator, emplNo?: number, ): void {
+    private updateName(opLog: Operator, emplNo?: string, ): void {
       if (emplNo){
       this.coalShiftService.getEmployeeData(emplNo).subscribe({
         next: (employee: EmplModel) => {
@@ -744,7 +788,7 @@ console.log('Deleting log:', element);  }
     
             // Update each employees's name
             this.opLogs.forEach(opLog => {
-              this.updateName(opLog, opLog.employee.emplNo as unknown as number);
+              this.updateName(opLog, opLog.employee.emplNo as unknown as string);
             });
 
             // Update each operator's name
@@ -910,6 +954,10 @@ console.log('Deleting log:', element);  }
       return (this.hammerMill.chuteCleaning || this.hammerMill.pantLegChuteCleaning) && !this.hammerMill.buildUpCondition;
     }
 
+    get isVacTruckConditionRequired(): boolean {
+      return (this.coalBuildUp.vacTruckUsed) && !this.coalBuildUp.areasCleaned;
+    }
+
     getComment(): void {
       if (this.shiftRptNo !== null) {
 
@@ -1005,7 +1053,7 @@ console.log('Deleting log:', element);  }
           this.hammerMill.chuteCleaningCmnt,
           pantLegChuteCleaningStatus,
           this.hammerMill.pantLegChuteCleaningCmnt,
-          this.hammerMill.buildUpCondition[0],
+          this.hammerMill.buildUpCondition[0] || '',
           this.hammerMill.comment
         ).subscribe(
           (response: boolean) => {
@@ -1143,10 +1191,10 @@ console.log('Deleting log:', element);  }
         this.treatLogs = data.map(item => ({
           cp: item.COKE_PLANT_NO,
           sampleTime: item.INPUT_EDT,
-          oilFlow: item.OIL_FLW,
-          waterOn: item.H2O_FLG,
-          bulkDensity: item.BULK_DENS_PCT,
-          moisture: item.MOIST_PCT,
+          oilFlow: typeof item.OIL_FLW == 'object' ? '' : item.OIL_FLW,
+          waterOn: typeof item.H2O_FLG == 'object' ? '' : item.H2O_FLG,
+          bulkDensity: typeof item.BULK_DENS_PCT === 'object' ? '' : item.BULK_DENS_PCT,
+          moisture: typeof item.MOIST_PCT === 'object' ? '' : item.MOIST_PCT,
           comment: typeof item.COMNT === 'object' ? '' : item.COMNT
         }));
       },
@@ -1219,9 +1267,9 @@ getCoalUsage(): void {
             blend2cp: {blendId: +item.CP2_BLEND_ID, blendPct: +item.CP2_BLEND_PCT},
             blend3cp: {blendId: +item.CP3_BLEND_ID, blendPct: +item.CP3_BLEND_PCT},
             scraperLoads: +item.SCRPR_LOAD_CNT,
-            bin: typeof item.BIN_ID === 'number' ? item.BIN_ID : undefined,
-            coalFlw: typeof item.COAL_FLW_DESC === 'string' ? item.COAL_FLW_DESC : '',
-            comment: typeof item.COMNT === 'string' ? item.COMNT : ''
+            bin: typeof item.BIN_ID === 'object' ? '' : item.BIN_ID,
+            coalFlw: typeof item.COAL_FLW_DESC=== 'object' ? '' : item.COAL_FLW_DESC,
+            comment: typeof item.COMNT=== 'object' ? '' : item.COMNT
           }));
           console.log('Mapped Coal Usage data:', this.coalUsage);
           this.calculateCoalUsageTotals();

@@ -1,11 +1,11 @@
-<!-- <button mat-raised-button type="button" class="button_field" color= "accent" style="float: right" [disabled]="isView || operation_hide" (click)="true"> 
+<!-- <button mat-raised-button *ngIf="!operation_hide" type="button" class="button_field" color= "accent" style="float: right" [disabled]="isView || operation_hide" (click)="true"> 
   Save Changes
 </button> -->
 
 <div class="main-container">
-  <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOpEmployee()"> Save Ops</button>
-  <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px; margin-right: 5px;" (click)="openDialog()"> Add Employee</button>
-  <!-- <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null || isOpWorkHoursInvalid()" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOps()"> Save Ops</button> -->
+  <!-- <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOpEmployee()"> Save Ops</button> -->
+  <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px; margin-right: 5px;" (click)="openDialog()"> Add Employee</button>
+  <!-- <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isOpWorkHoursInvalid()" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOps()"> Save Ops</button> -->
   <h3 #h3Element>Operators</h3>
   <table mat-table [dataSource]="opLogs" class="mat-elevation-z8">
     <!-- Operator Column -->
@@ -38,10 +38,13 @@
           </mat-select>
           </mat-form-field>
         </div> -->
-          <div *ngIf="!operation_hide && !isView; else opDisplay">
+        <!-- <div *ngIf="!operation_hide && !isView"> -->
+          {{ row.employee.emplName }}
+          <!-- </div> -->
+          <!-- <div *ngIf="!operation_hide && !isView; else opDisplay">
             <mat-form-field>
               <mat-label>Employee</mat-label>
-              <mat-select [(ngModel)]="row.employee.emplName" (selectionChange)="onInputChange('Operators ' + (i + 1) + ': Employee')"  [disabled]="isView || operation_hide || row == opLogs[0]" required>
+              <mat-select [(ngModel)]="row.employee.emplName" (selectionChange)="onEmployeeChange(row,'Operators ' + (i + 1) + ': Employee')" [disabled]="isView || operation_hide || row == opLogs[0]">
                 <div *ngIf="row === opLogs[0]; else selectEmployee">
                   <mat-option [value]="operator">{{ operator }}</mat-option>
                 </div>
@@ -53,7 +56,7 @@
           </div>
           <ng-template #opDisplay>
             {{ row.employee.emplName }}
-          </ng-template>
+          </ng-template> -->
       </td>
     </ng-container>
     <!-- Work Hours Column -->
@@ -85,7 +88,8 @@
       <td mat-cell *matCellDef="let row"> {{ row.deliveredOn | date: 'yyyy-MM-dd hh:mm:ss a' }} </td>
     </ng-container> -->
 
-    <ng-container *ngIf="!operation_hide" matColumnDef="action">
+          <!-- <ng-container *ngIf="!operation_hide && !isView" matColumnDef="action"> -->
+      <ng-container matColumnDef="action">
       <th mat-header-cell *matHeaderCellDef> Action </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div class="button-container">
@@ -134,7 +138,7 @@
     </div>
   </div>
 
-  <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="updateCoalUsage()"> Save Coal Usage</button>
+  <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || !isBinValid" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="updateCoalUsage()"> Save Coal Usage</button>
 
   <h3 #h3Element>Coal Usage</h3>
   <table mat-table [dataSource]="coalUsage" class="mat-elevation-z8">
@@ -169,7 +173,7 @@
         <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
         <mat-form-field>
           <mat-label>Bin</mat-label>
-          <mat-select [(ngModel)]="row.bin" (selectionChange)="onInputChange('Coal Usage ' + (i + 1) + ': Bin')"  [disabled]="isView || operation_hide">
+          <mat-select [(ngModel)]="row.bin" (selectionChange)="onInputChange('Coal Usage ' + (i + 1) + ': Bin')"  [disabled]="isView || operation_hide" required>
             <mat-option *ngFor="let bin of bins" [value]="bin">{{ bin }}</mat-option>
           </mat-select>
         </mat-form-field>
@@ -224,7 +228,8 @@
     </ng-container>
 
     <!-- Action Column -->
-    <ng-container *ngIf="!operation_hide" matColumnDef="action">
+        <!-- <ng-container *ngIf="!operation_hide && !isView" matColumnDef="action"> -->
+      <ng-container matColumnDef="action">
       <th mat-header-cell *matHeaderCellDef> Action </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div class="button-container">
@@ -240,7 +245,7 @@
     <tr mat-footer-row *matFooterRowDef="coalUsageColumns"></tr>
   </table>
 
-  <!-- <h3 #h3Element >Coal Treatment <button mat-raised-button color="accent" style="float: right; margin-top: 25px;" [disabled]="isView || operation_hide" (click)="addTreatmentRow()">Add Row</button></h3> -->
+  <!-- <h3 #h3Element >Coal Treatment <button mat-raised-button *ngIf="!operation_hide" color="accent" style="float: right; margin-top: 25px;" [disabled]="isView || operation_hide" (click)="addTreatmentRow()">Add Row</button></h3> -->
   <h3 #h3Element >Coal Treatment </h3>
 
   <table mat-table [dataSource]="treatLogs" class="mat-elevation-z8">
@@ -322,7 +327,7 @@
       <td mat-cell *matCellDef="let treatment">
         {{ treatment.comment }}
         <!-- <mat-form-field appearance="fill">
-          <textarea matInput [(ngModel)]="treatment.comment" placeholder="Comment" [disabled]="isView || operation_hide"></textarea>
+          <textarea matInput [(ngModel)]="treatment.comment" [placeholder]="operation_hide || isView ? 'No Comment' : 'Comment" [disabled]="isView || operation_hide"></textarea>
         </mat-form-field> -->
       </td>
     </ng-container>
@@ -354,14 +359,15 @@
     <mat-row *matRowDef="let row; columns: coalRunColumns;"></mat-row>
   </mat-table>
   
-      <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null || isBuildUpConditionRequired" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="saveHammerMill()"> Save Hammer Mill</button>
+      <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isBuildUpConditionRequired" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="saveHammerMill()"> Save Hammer Mill</button>
   <h3 #h3Element>Hammer Mill</h3>
     <div class="main-flex" >
 
       <div class="section">
       <mat-card-content class="mat-elevation-z8">
             Hammermill Chute Cleaning
-        <mat-checkbox [(ngModel)]="hammerMill.chuteCleaning" [disabled]="isView || operation_hide"></mat-checkbox>
+        <mat-checkbox [(ngModel)]="hammerMill.chuteCleaning" [disabled]="isView || operation_hide" (change)="onInputChange('Hammermill: Hammermill Chute Cleaning Flag')">
+          </mat-checkbox>
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
           <textarea matInput [(ngModel)]="hammerMill.chuteCleaningCmnt" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for Comment'" maxlength="4000" (input)="onInputChange('Hammermill: Hammermill Chute Cleaning Comment')" [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
@@ -370,7 +376,7 @@
     <div class="section">
 <mat-card-content class="mat-elevation-z8">
       Pant-Leg Chute Cleaning 
-        <mat-checkbox [(ngModel)]="hammerMill.pantLegChuteCleaning" [disabled]="isView || operation_hide"></mat-checkbox>
+        <mat-checkbox [(ngModel)]="hammerMill.pantLegChuteCleaning" [disabled]="isView || operation_hide" (change)="onInputChange('Hammermill: Pant-Leg Chute Cleaning Flag')"></mat-checkbox>
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
           <textarea matInput [(ngModel)]="hammerMill.pantLegChuteCleaningCmnt" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for Comment'" maxlength="4000" (input)="onInputChange('Hammermill: Pant-Leg Chute Cleaning Comment')"  [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
@@ -414,20 +420,22 @@
     <div class="section">
 
       <h3 #h3Element>Coal Build Up       
-      <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; " (click)="saveCoalBuildUp()"> Save </button>
+      <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isVacTruckConditionRequired" color="accent" class="add-button" style="float: right; " (click)="saveCoalBuildUp()"> Save </button>
       </h3>
 
       <mat-card-content class="mat-elevation-z8" [ngStyle]="{'padding-bottom': '5px'}">
         Vac truck Used
-        <mat-checkbox [(ngModel)]="coalBuildUp.vacTruckUsed" [disabled]="isView || operation_hide"></mat-checkbox>
+        <mat-checkbox [(ngModel)]="coalBuildUp.vacTruckUsed" [disabled]="isView || operation_hide" (change)="onInputChange('Coal Build Up: Vac Truck Used Flag')"></mat-checkbox>
       </mat-card-content>
 
-      <!-- <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '25px', 'padding-top': '10px', 'padding-bottom': '5px'}">
+      <div class="main-flex" style="display: inline-flex; flex-wrap: nowrap;" >
+
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '25px', 'padding-top': '10px', 'padding-bottom': '5px'}">
          Area(s) Cleaned
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
           <textarea matInput [(ngModel)]="coalBuildUp.areasCleaned" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for Comment'" maxlength="4000" (input)="onInputChange('Coal Build Up: Area(s) Cleaned Comment')"  [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
-      </mat-card-content> -->
+      </mat-card-content>
 
       <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '25px', 'padding-top': '10px', 'padding-bottom': '5px'}">
         Build-up Condition in different areas of Coal Handling
@@ -435,6 +443,8 @@
           <textarea matInput [(ngModel)]="coalBuildUp.buildUpCondition" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for Comment'" maxlength="4000" (input)="onInputChange('Coal Build Up: Build-up Condition in different areas of Coal Handling Comment')"  [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
       </mat-card-content>
+
+    </div>
     </div>
 
 
@@ -442,7 +452,7 @@
 
   <div class="section">
 
-    <h3 #h3Element>Conveyor Belts     <button mat-raised-button [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right;" (click)="saveConveyorBelts()"> Save </button>
+    <h3 #h3Element>Conveyor Belts     <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right;" (click)="saveConveyorBelts()"> Save </button>
     </h3>
 
   <mat-card class="row">
@@ -513,11 +523,11 @@
                 </mat-select>
       </mat-form-field>
     
-      <mat-form-field appearance="fill" class="full-width">
+      <!-- <mat-form-field appearance="fill" class="full-width">
         <mat-label>Work Hours</mat-label>
         <input matInput type="number" [(ngModel)]="addEmployee.workHours" min="0" max="12" required>
         <mat-error *ngIf="addEmployee.workHours < 0 || addEmployee.workHours > 12">Work hours must be between 0 and 12</mat-error>
-      </mat-form-field>
+      </mat-form-field> -->
 
     </mat-dialog-content>
     <mat-dialog-actions align="end">

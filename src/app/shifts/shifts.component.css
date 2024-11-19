@@ -30,6 +30,10 @@
 .highlighted-row {
   background-color: #e8eaf6  ; /* Light blue background color */
 }
+
+.highlighted-red-row {
+  background-color: mistyrose  ; /* Light blue background color */
+}
   
 /*   
   .button-container button {
