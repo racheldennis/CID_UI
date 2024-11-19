@@ -22,7 +22,7 @@ interface HistoricalData {
   bulkDensity: string;
   moisture: string;
   user: string;
-  comments: string | null;
+  comment: string | null;
   action: string;
 }
 
@@ -41,12 +41,12 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   waterOn: 'Off' | 'On' = 'Off'; // Set default or initial value
   bulkDensity!: string;
   moisture!: string;
-  comments!: string | null;
+  comment!: string | null;
   startDate!: string;
   endDate!: string;
   selectedFilterPlant!: string;
   dataSource = new MatTableDataSource<HistoricalData>();
-  displayedColumns: string[] = ['date', 'plant', 'oilFlow', 'waterOn', 'bulkDensity', 'moisture', 'user', 'comments'];
+  displayedColumns: string[] = ['date', 'plant', 'oilFlow', 'waterOn', 'bulkDensity', 'moisture', 'user', 'comment'];
   private subscription!: Subscription;
   operation_hide = true;
   dateError: boolean = false;
@@ -73,7 +73,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.comments = null;
+    this.comment = null;
     this.selectedFilterPlant = '0';
     this.getLastTenRecords();
     this.getUser();
@@ -166,7 +166,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
             moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
             user: record.EMPL_NAME,
-            comments: typeof record.COMNT === 'object' ? '' : record.COMNT,
+            comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
             action: ''
           }));
           this.dataSource.paginator = this.paginator; // Assign the paginator
@@ -191,13 +191,13 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       bulkDensity: this.bulkDensity,
       moisture: this.moisture,
       user: this.currentuser,
-      comments: this.comments,
+      comment: this.comment,
       action: ''
     };
 
     console.log('saveData', newData);
 
-    this.coalBulkMoistService.saveData(this.selectedPlant, date, this.bulkDensity, this.moisture, this.currentuser, this.oilFlow, waterOnValue, this.comments)
+    this.coalBulkMoistService.saveData(this.selectedPlant, date, this.bulkDensity || '', this.moisture || '', this.currentuser, this.oilFlow, waterOnValue, this.comment)
       .subscribe(
         response => {
           if (response) {
@@ -208,7 +208,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             this.waterOn = 'Off';
             this.bulkDensity = '';
             this.moisture = '';
-            this.comments = null;
+            this.comment = null;
             this.selectedFilterPlant = newData.plant;
             this.getLastTenRecords();
             this.saveChangesService.setUnsavedChanges(false);
@@ -245,7 +245,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
               bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
               moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
               user: record.EMPL_NAME,
-              comments: typeof record.COMNT === 'object' ? '' : record.COMNT,
+              comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
               action: ''
             }));
             this.dataSource.paginator = this.paginator; // Reassign paginator after data update
@@ -265,7 +265,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
               bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
               moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
               user: record.EMPL_NAME,
-              comments: typeof record.COMNT === 'object' ? '' : record.COMNT,
+              comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
               action: ''
             }));
             this.dataSource.paginator = this.paginator; // Reassign paginator after data update
@@ -362,14 +362,14 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     this.waterOn = 'Off';
     this.bulkDensity = '';
     this.moisture = '';
-    this.comments = null;
+    this.comment = null;
     this.selectedFilterPlant = '0'; // Reset to default
   }
 
   convertToCSV(data: HistoricalData[]): string {
-    const header = 'Date,Plant,Bulk Density,Moisture,User,Comments\n';
+    const header = 'Date,Plant #,Oil Flow,Bulk Density,Moisture,User,Comment\n';
     const rows = data.map(row => 
-      `${row.date},${row.plant},${row.bulkDensity},${row.moisture},${row.user},${row.comments}`
+      `${row.date},${row.plant},${row.oilFlow},${row.bulkDensity},${row.moisture},${row.user},${row.comment}`
     ).join('\n');
     return header + rows;
   }

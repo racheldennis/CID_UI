@@ -194,10 +194,10 @@ export class ScraperLogComponent implements OnInit {
   //         }));
   //       },
   //       error: error => {
-  //         console.error('Error fetching shift comments (coalTreatment):', error);
+  //         console.error('Error fetching shift comment (coalTreatment):', error);
   //       },
   //       complete: () => {
-  //         console.log('Fetch shift comments completed (coalTreatment)');
+  //         console.log('Fetch shift comment completed (coalTreatment)');
   //       }
   //     });
   //   } else {
@@ -371,10 +371,10 @@ private getScrapper(): void {
         }
       },
       error: error => {
-        console.error('Error fetching shift comments (scrapperLog):', error);
+        console.error('Error fetching shift comment (scrapperLog):', error);
       },
       complete: () => {
-        console.log('Fetch shift comments completed (scrapperLog)');
+        console.log('Fetch shift comment completed (scrapperLog)');
       }
     });
   } else {

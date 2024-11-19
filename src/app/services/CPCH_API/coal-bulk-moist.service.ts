@@ -78,7 +78,7 @@ deleteData(plantNo: number, inputEdt: string): Observable<boolean> {
 
   // Method to save data
   saveData(plantNo: string, inputEdt: string, bulkDensity: string, moisture: string, emplName: string, oilFlw: string, h20Flg: string, comnt: string | null): Observable<boolean> {
-    // console.log("comments value and type (saveData):", comments, typeof(comments));
+    // console.log("comment value and type (saveData):", comment, typeof(comment));
 
     let params = new HttpParams()
     // .set('SHIFT_RPT_NO', shiftRptNo)
@@ -95,9 +95,9 @@ deleteData(plantNo: number, inputEdt: string): Observable<boolean> {
         params = params.set('COMNT', comnt);
     }
 
-    // Conditionally add 'COMNT' only if comments is not null
-    // if (comments !== null) {
-    //     params = params.set('COMNT', comments);
+    // Conditionally add 'COMNT' only if comment is not null
+    // if (comment !== null) {
+    //     params = params.set('COMNT', comment);
     // }
 
     console.log('Calling saveData API with params:', params.toString());

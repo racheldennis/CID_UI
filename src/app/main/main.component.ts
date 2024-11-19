@@ -195,7 +195,7 @@ selectedCokePlantNo: number = 0;
           // };
           this.getEmployeeNames();
           this.getOperators();
-          this.getComments();
+          this.getComment();
           this.getCoalTreatment();
         this.getCoalRun();
         this.getCoalUsage();
@@ -345,10 +345,10 @@ selectedCokePlantNo: number = 0;
       disabledButtons.push('Save Ops');
     }
 
-    // // Check 'Save Comments' button
-    // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
-    //   disabledButtons.push('Save Comments');
-    // }
+  //   // // Check 'Save Comment' button
+  //   // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
+  //   //   disabledButtons.push('Save Comment');
+  //   // }
 
     // // Check 'Save Hammer Mill' button
     // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
@@ -437,7 +437,7 @@ selectedCokePlantNo: number = 0;
   // operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'workHours', 'operator', 'deliveredOn'];
   
 
-  comments = {
+  comment = {
     hAndS: '',
     shift: '',
     // coalHandling: '',
@@ -910,12 +910,12 @@ console.log('Deleting log:', element);  }
       return (this.hammerMill.chuteCleaning || this.hammerMill.pantLegChuteCleaning) && !this.hammerMill.buildUpCondition;
     }
 
-    getComments(): void {
+    getComment(): void {
       if (this.shiftRptNo !== null) {
 
       this.coalShiftService.getCoalShiftData(this.shiftRptNo).subscribe({
         next: (data: CoalShiftModel) => {
-          this.comments = {
+          this.comment = {
             hAndS: typeof data.HEALTH_SAFETY_COMNT === 'object' ? '' : data.HEALTH_SAFETY_COMNT,
             shift: typeof data.SHIFT_COMNT === 'object' ? '' : data.SHIFT_COMNT,
             // coalHandling: typeof record.COMNT === 'object' ? '' : record.COMNT (data.HAMMER_MILL_CHUTE_CLEAN_CMNTS), // Update field names if different
@@ -948,11 +948,11 @@ console.log('Deleting log:', element);  }
             this.hammerMill.buildUpCondition = 'Heavy';
           }
 
-          console.log('Comments:', this.comments);
+          console.log('Comment:', this.comment);
           console.log('Comment data: ', data);
         },
         error: (error) => {
-          console.error('Error fetching comments:', error);
+          console.error('Error fetching comment:', error);
         }
       });
     } else {
@@ -960,31 +960,31 @@ console.log('Deleting log:', element);  }
     }
     }
 
-    saveComments() {
+    saveComment() {
       if (this.shiftRptNo !== null) {
-        this.coalShiftService.updateComments(this.shiftRptNo, this.comments.hAndS, this.comments.shift)
+        this.coalShiftService.updateComments(this.shiftRptNo, this.comment.hAndS, this.comment.shift)
           .subscribe(
             (response: boolean) => {
               if (response) {
                 // Handle successful update
-                console.log('Comments updated successfully');
-                this.snackBar.open('Comments saved successfully!', 'Close', {
+                console.log('Comment updated successfully');
+                this.snackBar.open('Comment saved successfully!', 'Close', {
                   duration: 3000, // duration in milliseconds
                 });
                 this.saveChangesService.setUnsavedChanges(false);
                 console.log('Unsavedchanges false')
               } else {
                 // Handle failure scenario
-                console.error('Failed to update comments');
-                this.snackBar.open('Failed to save comments. Please try again.', 'Close', {
+                console.error('Failed to update comment');
+                this.snackBar.open('Failed to save comment. Please try again.', 'Close', {
                   duration: 3000,
                 });
               }
             },
             (error) => {
               // Handle error response
-              console.error('Error updating comments:', error);
-              this.snackBar.open('An error occurred while saving comments.', 'Close', {
+              console.error('Error updating comment:', error);
+              this.snackBar.open('An error occurred while saving comment.', 'Close', {
                 duration: 3000,
               });
             }
@@ -1011,24 +1011,24 @@ console.log('Deleting log:', element);  }
           (response: boolean) => {
             if (response) {
               // Handle successful update
-              console.log('Comments updated successfully');
-              this.snackBar.open('Comments saved successfully!', 'Close', {
+              console.log('Comment updated successfully');
+              this.snackBar.open('Comment saved successfully!', 'Close', {
                 duration: 3000, // duration in milliseconds
               });
               this.saveChangesService.setUnsavedChanges(false);
               console.log('Unsavedchanges false')
             } else {
               // Handle failure scenario
-              console.error('Failed to update comments');
-              this.snackBar.open('Failed to save comments. Please try again.', 'Close', {
+              console.error('Failed to update comment');
+              this.snackBar.open('Failed to save comment. Please try again.', 'Close', {
                 duration: 3000,
               });
             }
           },
           (error) => {
             // Handle error response
-            console.error('Error updating comments:', error);
-            this.snackBar.open('An error occurred while saving comments.', 'Close', {
+            console.error('Error updating comment:', error);
+            this.snackBar.open('An error occurred while saving comment.', 'Close', {
               duration: 3000,
             });
           }
@@ -1051,24 +1051,24 @@ console.log('Deleting log:', element);  }
           (response: boolean) => {
             if (response) {
               // Handle successful update
-              console.log('Comments updated successfully');
-              this.snackBar.open('Comments saved successfully!', 'Close', {
+              console.log('Comment updated successfully');
+              this.snackBar.open('Comment saved successfully!', 'Close', {
                 duration: 3000, // duration in milliseconds
               });
               this.saveChangesService.setUnsavedChanges(false);
               console.log('Unsavedchanges false')
             } else {
               // Handle failure scenario
-              console.error('Failed to update comments');
-              this.snackBar.open('Failed to save comments. Please try again.', 'Close', {
+              console.error('Failed to update comment');
+              this.snackBar.open('Failed to save comment. Please try again.', 'Close', {
                 duration: 3000,
               });
             }
           },
           (error) => {
             // Handle error response
-            console.error('Error updating comments:', error);
-            this.snackBar.open('An error occurred while saving comments.', 'Close', {
+            console.error('Error updating comment:', error);
+            this.snackBar.open('An error occurred while saving comment.', 'Close', {
               duration: 3000,
             });
           }
@@ -1091,24 +1091,24 @@ console.log('Deleting log:', element);  }
           (response: boolean) => {
             if (response) {
               // Handle successful update
-              console.log('Comments updated successfully');
-              this.snackBar.open('Comments saved successfully!', 'Close', {
+              console.log('Comment updated successfully');
+              this.snackBar.open('Comment saved successfully!', 'Close', {
                 duration: 3000, // duration in milliseconds
               });
               this.saveChangesService.setUnsavedChanges(false);
               console.log('Unsavedchanges false')
             } else {
               // Handle failure scenario
-              console.error('Failed to update comments');
-              this.snackBar.open('Failed to save comments. Please try again.', 'Close', {
+              console.error('Failed to update comment');
+              this.snackBar.open('Failed to save comment. Please try again.', 'Close', {
                 duration: 3000,
               });
             }
           },
           (error) => {
             // Handle error response
-            console.error('Error updating comments:', error);
-            this.snackBar.open('An error occurred while saving comments.', 'Close', {
+            console.error('Error updating comment:', error);
+            this.snackBar.open('An error occurred while saving comment.', 'Close', {
               duration: 3000,
             });
           }
@@ -1120,7 +1120,7 @@ console.log('Deleting log:', element);  }
 
     // processObjString(comment: any): string {
     //   // Check if comment is null, 'NULL', an object, or '[object Object]' and return an empty string
-    //   // console.log("comments value and type (processComment):", this.shiftLogs[comment], typeof(this.shiftLogs[comment]) );
+    //   // console.log("comment value and type (processComment):", this.shiftLogs[comment], typeof(this.shiftLogs[comment]) );
     //   // console.log("comment** value and type (processComment):", comment, typeof(comment) );
   
   

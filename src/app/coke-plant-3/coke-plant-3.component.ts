@@ -391,10 +391,10 @@ export class CokePlant3Component implements OnInit, OnDestroy {
 
   //       },
   //       error: error => {
-  //         console.error('Error fetching shift comments:', error);
+  //         console.error('Error fetching shift comment:', error);
   //       },
   //       complete: () => {
-  //       console.log('Fetch shift comments completed (coalCrew)');
+  //       console.log('Fetch shift comment completed (coalCrew)');
   //     }
   //   });
   // } else {
