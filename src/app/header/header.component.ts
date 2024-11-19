@@ -355,7 +355,9 @@ export class HeaderComponent implements OnInit {
   // Navigate to the home component when clicked
   homeClicked() {
     this.coalShiftService.setSelectedShiftRptNo(null);
-    this.router.navigate(['/home']);
+    window.location.href = '/cml2/CID/';
+    // this.router.navigate(['/shifts']);
+    // location.reload();
   }
 
   // Set the current tab based on navigation
