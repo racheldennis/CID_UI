@@ -3,7 +3,7 @@ import { Subscription } from 'rxjs';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { CoalRunSupplyService } from '../services/CPCH_API/coal-run-supply.service';
-import { CoalRunSupplyModel, EmplModel } from '../models/CPCH_API.model';
+import { CoalRunSupplyModel, EmplModel, CoalShiftComplModel } from '../models/CPCH_API.model';
 import { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
 import { StateService } from '../services/state.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -64,16 +64,18 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     tons: this.cp2.reduce((sum, cp2) => sum + cp2.tons, 0),
   };
 
-  delay = {
-    minutes: 0,
-    tons: 0,
-  };
+  // delay = {
+  //   minutes: 0,
+  //   tons: 0,
+  // };
 
-  totalMinutes = this.running.minutes + this.delay.minutes;
+  // totalMinutes = this.running.minutes + this.delay.minutes;
+  totalMinutes = this.running.minutes;
+
 
   footerRows = [
     { from: '', to: 'Running:', eventMinutes: this.running.minutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: ''},
-    { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: ''},
+    // { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: ''},
     { from: '', to: 'Total Minutes:', eventMinutes: this.totalMinutes, tons: 0, comment: '', deliveredOn: '', operator: ''}
   ];
 
@@ -105,11 +107,6 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
-        if (!this.operation_hide) {
-          this.displayedColumns.push('action');
-        } else {
-          this.displayedColumns = this.displayedColumns.filter(column => column !== 'action');
-        }
       },
       error: err => {
         console.error('Error occurred while subscribing to operationHide$: ', err);
@@ -119,6 +116,12 @@ export class CokePlant2Component implements OnInit, OnDestroy {
         this.viewsubscription = this.stateService.isView$.subscribe(isView => {
       this.isView = isView;});
 
+      // if (!this.operation_hide && !this.isView) {
+      if (!this.operation_hide) {
+              this.displayedColumns.push('action');
+      } else {
+        this.displayedColumns = this.displayedColumns.filter(column => column !== 'action');
+      }
 
     this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
       this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
@@ -143,7 +146,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
-  
+    this.snackBar.dismiss();
   }
 
   onInputChange(unsavedData?: string): void {
@@ -205,7 +208,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   }
 
    updateOpName(emplNo: string, cpLog: CP2): void {
-    this.coalShiftService.getEmployeeData(+emplNo).subscribe({
+    this.coalShiftService.getEmployeeData(emplNo).subscribe({
       next: (employee: EmplModel) => {
         cpLog.operator = {emplNo: emplNo, emplName: employee.NOVL_IDENT_NAME} // Assuming 'name' is the property in EmplModel that you want to use for operator
         console.log(`operator:${cpLog.operator}`);
@@ -324,8 +327,23 @@ export class CokePlant2Component implements OnInit, OnDestroy {
             action: true,
           }));
   
+          const hasEmptyTo = this.cp2.some(cp2Log => cp2Log.to === '');
+          if (!this.operation_hide && !this.isView){
+          if (hasEmptyTo) {
+            this.onDataChange(true);
+            this.snackBar.open(`Coke Plant 2 requires a time value for To.`, 'Close', {
+              verticalPosition: 'top',
+              horizontalPosition: 'center',
+              duration: 6000
+            });
+          }
+          else{
+            this.onDataChange(false);
+          }
+        }
+  
           // Sort cp2 by deliveredOn in descending order
-          this.cp2.sort((a, b) => b.deliveredOn.localeCompare(a.deliveredOn));
+          this.cp2.sort((a, b) => b.from.localeCompare(a.deliveredOn));
   
           // Update operator names
           this.cp2.forEach(cp2Log => {
@@ -347,9 +365,12 @@ export class CokePlant2Component implements OnInit, OnDestroy {
           this.running.minutes = this.cp2.reduce((sum, cp2) => sum + cp2.eventMinutes, 0);
           this.running.tons = this.cp2.reduce((sum, cp2) => sum + cp2.tons, 0);
   
-          this.totalMinutes = this.running.minutes + this.delay.minutes;
+          // this.totalMinutes = this.running.minutes + this.delay.minutes;
+          this.totalMinutes = this.running.minutes;
+
   
           this.updateFooterRows();
+
         },
         error: error => {
           console.error('Error fetching cp2 logs:', error);
@@ -510,7 +531,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     //   this.timeError = false;
     // }
   
-    this.timeError = element.from && element.to ? element.from > element.to : false;
+    this.timeError = element.from && element.to ? (element.from > element.to) || this.calculateDiffInTime(element.from, element.to) > 360: false;
 
     console.log('element.from', element.from);  // Full ISO string
     console.log('element.to', element.to);      // Full ISO string
@@ -542,7 +563,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     updateFooterRows() {
       this.footerRows = [
         { from: '', to: 'Running:', eventMinutes: this.running.minutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: '' },
-        { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: '' },
+        // { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: '' },
         { from: '', to: 'Total Minutes:', eventMinutes: this.totalMinutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: '' }
       ];
       this.combinedDataSource = [...this.cp2, ...this.footerRows];
@@ -559,8 +580,8 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     const startDate = new Date(startTime);
     const endDate = new Date(endTime);
 
-    console.log(startDate, endDate);
-    console.log(startDate.getTime(), endDate.getTime());
+    // console.log(startDate, endDate);
+    // console.log(startDate.getTime(), endDate.getTime());
 
   
     // Calculate the difference in milliseconds
@@ -570,7 +591,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     const diffInMinutes = diffInMs / (1000 * 60);
   
 
-    console.log(diffInMs);
+    // console.log(diffInMs);
     // Return rounded value or just return without rounding
     return Math.round(diffInMinutes);
   }
@@ -849,6 +870,10 @@ export class CokePlant2Component implements OnInit, OnDestroy {
                   verticalPosition: 'bottom'
                 });
                 this.cp2 = this.cp2.filter(data => data !== element);
+                // const hasEmptyTo = this.cp2.some(cp2Log => cp2Log.to === '');
+                // if (!hasEmptyTo) {
+                //   this.onDataChange(false);
+                // }
               } else {
                 this.snackBar.open('Failed to delete data', 'Close', {
                   duration: 2000,

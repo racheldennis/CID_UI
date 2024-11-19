@@ -85,7 +85,7 @@ export class CoalShiftService {
     );
   }
 
-  getEmployeeData(emplNo: number): Observable<EmplModel> {
+  getEmployeeData(emplNo: string): Observable<EmplModel> {
     const params = new HttpParams()
     .set('EMPL_NO', emplNo);
 

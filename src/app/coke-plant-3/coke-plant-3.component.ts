@@ -3,7 +3,7 @@ import { Subscription } from 'rxjs';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { CoalRunSupplyService } from '../services/CPCH_API/coal-run-supply.service';
-import { CoalRunSupplyModel, EmplModel } from '../models/CPCH_API.model';
+import { CoalRunSupplyModel, CoalShiftComplModel, EmplModel } from '../models/CPCH_API.model';
 import { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
 import { StateService } from '../services/state.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -64,16 +64,18 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     tons: this.cp3.reduce((sum, cp3) => sum + cp3.tons, 0),
   };
 
-  delay = {
-    minutes: 0,
-    tons: 0,
-  };
+  // delay = {
+  //   minutes: 0,
+  //   tons: 0,
+  // };
 
-  totalMinutes = this.running.minutes + this.delay.minutes;
+  // totalMinutes = this.running.minutes + this.delay.minutes;
+  totalMinutes = this.running.minutes;
+
 
   footerRows = [
     { from: '', to: 'Running:', eventMinutes: this.running.minutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: ''},
-    { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: ''},
+    // { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: ''},
     { from: '', to: 'Total Minutes:', eventMinutes: this.totalMinutes, tons: 0, comment: '', deliveredOn: '', operator: ''}
   ];
 
@@ -105,11 +107,6 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
-        if (!this.operation_hide) {
-          this.displayedColumns.push('action');
-        } else {
-          this.displayedColumns = this.displayedColumns.filter(column => column !== 'action');
-        }
       },
       error: err => {
         console.error('Error occurred while subscribing to operationHide$: ', err);
@@ -119,7 +116,13 @@ export class CokePlant3Component implements OnInit, OnDestroy {
         this.viewsubscription = this.stateService.isView$.subscribe(isView => {
       this.isView = isView;});
 
-
+      // if (!this.operation_hide && !this.isView) {
+      if (!this.operation_hide) {
+              this.displayedColumns.push('action');
+      } else {
+        this.displayedColumns = this.displayedColumns.filter(column => column !== 'action');
+      }
+      
     this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
       this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
       console.log("CP3 shiftRptNo: ", this.shiftRptNo);
@@ -143,7 +146,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
-  
+    this.snackBar.dismiss();
   }
 
   onInputChange(unsavedData?: string): void {
@@ -205,7 +208,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   }
 
   updateOpName(emplNo: string, cpLog: CP3): void {
-    this.coalShiftService.getEmployeeData(+emplNo).subscribe({
+    this.coalShiftService.getEmployeeData(emplNo).subscribe({
       next: (employee: EmplModel) => {
         cpLog.operator = {emplNo: emplNo, emplName: employee.NOVL_IDENT_NAME} // Assuming 'name' is the property in EmplModel that you want to use for operator
         console.log(`operator:${cpLog.operator}`);
@@ -312,7 +315,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
       this.coalRunSupplyService.getRuns(this.shiftRptNo, this.plantNo).subscribe({
         next: (data: CoalRunSupplyModel[]) => {
           console.log('CP3 data:', data);
-          this.cp3 = data.map(item => ({
+            this.cp3 = data.map(item => ({
             seqId: item.SEQ_ID,
             from: item.START_TIME_EDT,
             to: typeof item.END_TIME_EDT === 'object' ? '' : item.END_TIME_EDT,
@@ -323,9 +326,24 @@ export class CokePlant3Component implements OnInit, OnDestroy {
             deliveredOn: item.UPD_EDT, // Keep deliveredOn as a string
             action: true,
           }));
+
+          const hasEmptyTo = this.cp3.some(cp3Log => cp3Log.to === '');
+          if (!this.operation_hide && !this.isView){
+          if (hasEmptyTo) {
+            this.onDataChange(true);
+            this.snackBar.open(`Coke Plant 3 requires a time value for To.`, 'Close', {
+              verticalPosition: 'top',
+              horizontalPosition: 'center',
+              duration: 6000
+            });
+          }
+          else{
+            this.onDataChange(false);
+          }
+        }
   
           // Sort cp3 by deliveredOn in descending order
-          this.cp3.sort((a, b) => b.deliveredOn.localeCompare(a.deliveredOn));
+          this.cp3.sort((a, b) => b.from.localeCompare(a.deliveredOn));
   
           // Update operator names
           this.cp3.forEach(cp3Log => {
@@ -347,9 +365,12 @@ export class CokePlant3Component implements OnInit, OnDestroy {
           this.running.minutes = this.cp3.reduce((sum, cp3) => sum + cp3.eventMinutes, 0);
           this.running.tons = this.cp3.reduce((sum, cp3) => sum + cp3.tons, 0);
   
-          this.totalMinutes = this.running.minutes + this.delay.minutes;
+          // this.totalMinutes = this.running.minutes + this.delay.minutes;
+          this.totalMinutes = this.running.minutes;
+
   
           this.updateFooterRows();
+
         },
         error: error => {
           console.error('Error fetching cp3 logs:', error);
@@ -366,7 +387,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
 
   // getCokePlant3Data(): void {
   //   if (this.shiftRptNo !== null) {
-  //     this.shiftCommentsService.getCoalToCokePlant(this.shiftRptNo, this.plantNo).subscribe({
+  //     this.shiftCommentService.getCoalToCokePlant(this.shiftRptNo, this.plantNo).subscribe({
   //       next: (data: CoalToCokePlantModel[]) => {
   //         console.log('CP3 data:', data);
   //         this.cp3 = data.map(item => ({
@@ -496,11 +517,11 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     const formattedDateTime = `${dateString}T${newTime}:00`;  // 'YYYY-MM-DDTHH:mm:ss'
   
     // Update the element's 'from' or 'to' field with the ISO date-time string
-    if (timeType === 'from') {
+      if (timeType === 'from') {
         newTime != '' ? element.from = formattedDateTime : element.from = '';
-    } else if (timeType === 'to') {
+      } else if (timeType === 'to') {
         newTime != '' ? element.to = formattedDateTime : element.to = '';
-    }
+      }
   
     // Compare the ISO strings (they include both date and time)
     // if (element.from && element.to && element.from > element.to) {
@@ -509,8 +530,8 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     // else {
     //   this.timeError = false;
     // }
-  
-    this.timeError = element.from && element.to ? element.from > element.to : false;
+
+    this.timeError = element.from && element.to ? (element.from > element.to) || this.calculateDiffInTime(element.from, element.to) > 360: false;
 
     console.log('element.from', element.from);  // Full ISO string
     console.log('element.to', element.to);      // Full ISO string
@@ -521,12 +542,12 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     
   }
   
-  
 
+  
 
   // getTonsPerHour() {
   //   if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
-  //     this.shiftCommentsService.getCoalFlowRate(this.shiftRptNo).subscribe({
+  //     this.shiftCommentService.getCoalFlowRate(this.shiftRptNo).subscribe({
   //         next: value => {
   //           this.tonsPerHr = value;
   //           console.log('Tons per hour: ', this.tonsPerHr);          
@@ -542,7 +563,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     updateFooterRows() {
       this.footerRows = [
         { from: '', to: 'Running:', eventMinutes: this.running.minutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: '' },
-        { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: '' },
+        // { from: '', to: 'Delay:', eventMinutes: this.delay.minutes, tons: this.delay.tons, comment: '', deliveredOn: '', operator: '' },
         { from: '', to: 'Total Minutes:', eventMinutes: this.totalMinutes, tons: this.running.tons, comment: '', deliveredOn: '', operator: '' }
       ];
       this.combinedDataSource = [...this.cp3, ...this.footerRows];
@@ -835,8 +856,8 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   }    
       
       async deleteLog(element: CP3) {
-        const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Coke Plant 2');
-        // const confirmation = confirm('Do you want to proceed with deleting this Coke Plant 2 Log?');
+        const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Coke Plant 3');
+        // const confirmation = confirm('Do you want to proceed with deleting this Coke Plant 3 Log?');
 
         if (confirmation && this.shiftRptNo !== null) {
 
