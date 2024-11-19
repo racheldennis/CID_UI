@@ -17,6 +17,7 @@ import { TabService } from '../services/tab.service';
 import { AuthService } from '../services/CPCH_API/auth.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
+import { Subscription } from 'rxjs';
 
 
 
@@ -43,9 +44,11 @@ export class HeaderComponent implements OnInit {
   adminAccess: boolean = false;
   opAccess: boolean = false;
   isUser: boolean = false;
+  tabAsterick: boolean = false;
+  selectedShift: number | null = null;
   private adGroupsLoadedSubscription!: Subscription;
   private isAdGroupsLoaded: boolean = false; // Flag to track if AD groups are loaded
-
+  
   mainNavLinks: any[];  // Main Navigation Links
   subNavLinks: any[];   // Sub Navigation Links for the Shifts
   dropdownLinks: any[];   // Dropdown Link Tabs for the Links Tab
@@ -57,7 +60,7 @@ export class HeaderComponent implements OnInit {
     iconRegistry: MatIconRegistry,
     sanitizer: DomSanitizer,
     private saveChangesService: SaveChangesService,
-    private tabService: TabService,
+    public tabService: TabService,
     private snackBar: MatSnackBar,
     private coalShiftService: CoalShiftService
 
@@ -152,9 +155,9 @@ export class HeaderComponent implements OnInit {
     //   (error) => { console.log('Cant get getUserADGroups()', error); }
     // );
 
-        this.adminAccess = this.authService.getAdminAccess();
-        this.opAccess = this.authService.getOpAccess();
-        this.authService.setOperationHide(!(this.adminAccess || this.opAccess));
+    this.adminAccess = this.authService.getAdminAccess();
+    this.opAccess = this.authService.getOpAccess();
+    this.authService.setOperationHide(!(this.adminAccess || this.opAccess));
     // this.authService.setOperationHide(true); // test user access
 
     // Subscribe to tab enabling state from tabService
@@ -178,6 +181,8 @@ export class HeaderComponent implements OnInit {
 
     this.getUserName(); // Fetch the username from the authService
     this.currentTab = this.router.url; // Initialize the current tab based on the router's URL
+
+    this.updateSubNavLinkLabels();
 
     // this.highlightedAction = true;
 
@@ -226,11 +231,53 @@ export class HeaderComponent implements OnInit {
     const isShiftRoute = this.router.url === '/shifts' || this.subNavLinks.some(sub => this.router.url.startsWith(sub.link));
     return isShiftRoute && this.highlightedAction;
   }
-  
 
+  getSelectedShift(){
+    this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
+      this.selectedShift = shiftRptNo;  
+      // Check if selectedShift is 0 or null
+      if (!this.operation_hide && (this.selectedShift === null || this.selectedShift === 0)) {
+        this.highlightedAction = false;
+        // this.tabAsterick = false;
+        // this.tabService.setTabStatus(false);
+      } else {
+        this.highlightedAction = true;
+      }
+    });
+  }
+
+  updateSubNavLinkLabels() {
+    console.log('updateSubNav ophide', this.operation_hide);
+    // if (!this.operation_hide){
+    let anyTabStatusTrue = false;
+  
+    this.subNavLinks = this.subNavLinks.map(link => {
+      const tabStatus = this.tabService.getTabStatus(link.link);
+      if (tabStatus) {
+        anyTabStatusTrue = true;
+      }
+      return {
+        ...link,
+        label: tabStatus
+          ? `${link.label.replace(/\*$/, '')} *` // Add a space before the asterisk
+          : link.label.replace(/\s?\*$/, '')  // Remove any space and asterisk (if present)
+      };
+    });
+  
+    // Set tabAsterick based on whether any tabStatus is true
+    // if (!(this.selectedShift === null || this.selectedShift === 0)){
+      // if (!this.operation_hide){
+        this.tabAsterick = anyTabStatusTrue;
+      // }
+    // }
+  
+    console.log('Asterick', this.tabAsterick);
+  // }
+  }
   
 
   onTabChange(newTab: string): void {
+    this.updateSubNavLinkLabels();
     if (this.saveChangesService.requiredNeeded == true){
       this.snackBar.open(
         'You have required fields that are not saved or initialized. Please fill out the following fields and save before switching tabs.',

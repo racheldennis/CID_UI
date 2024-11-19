@@ -75,7 +75,9 @@
       <!-- Header and Row Definitions -->
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let log; columns: displayedColumns;"
-          [class.highlighted-row]="log.action === highlightedAction">
+          [class.highlighted-row]="log.action === highlightedAction"
+          [class.highlighted-red-row]="log.action === highlightedAction && !this.selectedFlg">
+          >
     </table>
     <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 50, 100, 250]"></mat-paginator>
     <!-- <mat-paginator [length]="totalItems"

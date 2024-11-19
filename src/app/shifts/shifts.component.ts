@@ -6,7 +6,7 @@ import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { matSelectAnimations } from '@angular/material/select';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
-import { CoalShiftModel, EmplModel } from '../models/CPCH_API.model';
+import { CoalShiftComplModel, CoalShiftModel, EmplModel } from '../models/CPCH_API.model';
 import { MatTableDataSource } from '@angular/material/table';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -88,8 +88,13 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   rowCount!: number;
   simplifiedCoalShiftData!: { SHIFT_CD: string,
     RPT_DATE_EDT: string,
-    SHIFT_RPT_NO: string}[];
+    SHIFT_RPT_NO: string,
+    COMPL_FLG: string,
+    COMPL_CMNT: string}[];
   usedShiftCd!: string;
+  selectedFlg: boolean = true;
+  selectedComplFlg!: boolean;
+  selectedComplComnt!: string;
   isView!: boolean;
   private snackBarRef: MatSnackBarRef<any> | null = null;
   private adGroupsLoadedSubscription!: Subscription;
@@ -206,7 +211,113 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
   }
+
+  // requiredValuesStatus(): void {
+  //   const subNavLinks = [
+  //     { label: 'Main', link: '/main' },
+  //     { label: 'Scraper Log', link: '/scraper-log' },
+  //     { label: 'Coke Plant 2', link: '/coke-plant-2' },
+  //     { label: 'Coke Plant 3', link: '/coke-plant-3' },
+  //   ];
+  
+  //   // Iterate through each link and check for restrictions
+  //   for (const link of subNavLinks) {
+  //     const isTabRestricted = this.tabService.getTabStatus(link.link);
+  
+  //     if (isTabRestricted) {
+  //       this.selectedFlg = true;
+  //       }
+  //     }
+  //   }
+    
+    // Function to prevent dialog opening if getTabStatus returns true
+    // addShiftDialogAccess(): boolean {
+    //   // Define the sub-navigation links
+    //   const subNavLinks = [
+    //     { label: 'Main', link: '/main' },
+    //     { label: 'Scraper Log', link: '/scraper-log' },
+    //     { label: 'Coke Plant 2', link: '/coke-plant-2' },
+    //     { label: 'Coke Plant 3', link: '/coke-plant-3' },
+    //   ];
+    
+    //   // Initialize an array to collect labels of restricted tabs
+    //   let restrictedTabs: string[] = [];
+    
+    //   // Iterate through each link and check for restrictions
+    //   for (const link of subNavLinks) {
+    //     const isTabRestricted = this.tabService.getTabStatus(link.link);
+    
+    //     if (isTabRestricted) {
+    //       if (link.link == '/main'){
+    //         link.label += ' (Coal Usage)';
+    //       }
+    //       restrictedTabs.push(link.label); // Add label to the list if tab is restricted
+    //     }
+    //   }
+    
+    //   // Show snackbar with the list of restricted tabs if any
+    //   if (restrictedTabs.length > 0) {
+    //     const restrictedTabsString = restrictedTabs.join(', ');
+    //     this.snackBar.open(`Cannot Add New Shift: The following tab(s) have required values that are not saved: ${restrictedTabsString}.`, 'Close', {
+    //       verticalPosition: 'top',
+    //       horizontalPosition: 'center',
+    //       duration: 6000
+    //     });
+    //     console.log('addShiftDialogAccess', false)
+    //     return false; // Exit the function if any tab is restricted
+    //   }
+    //   console.log('addShiftDialogAccess', true)
+
+    //   return true;
+    // }
+
+    // Function to prevent dialog opening if getTabStatus returns true
+    addShiftDialogAccess(): boolean {
+      if (this.highlightedAction) {
+        this.coalShiftService.getShiftCompletedFlag(this.highlightedAction).subscribe({
+          next: (shiftFlag: CoalShiftComplModel) => {
+            console.log('data getshiftcompletedflag', shiftFlag);
+            // Check if COMPL_FLG and COMPL_CMNT are non-object values
+            let complFlag = shiftFlag.COMPL_FLG === 'Y';
+            console.log('complFlag', complFlag);
+            let complComnt = typeof shiftFlag.COMPL_CMNT === 'object' ? '' : shiftFlag.COMPL_CMNT;
+            // this.selectedComplFlg = shiftFlag.COMPL_FLG == 'Y'? true : false;
+            this.selectedComplComnt = complComnt;
+
+            // Show snackbar with the list of restricted tabs if any
+            if (complFlag) {
+              // this.tabService.getTabsEnabled().subscribe({
+              //   next: (value) => {
+              //     if (value){
+              //       this.noAccessSnackBar();
+              //     }
+              //   }});
+              console.log('snackBarRef', this.snackBarRef !== null);
+              if (this.snackBarRef === null){
+                this.noAccessSnackBar();
+              }
+              // this.noAccessSnackBar();
+                console.log('addShiftDialogAccess', false);
+                  this.selectedFlg = false;
+                  return false; // Exit the function if any tab is restricted
+            }
+            this.selectedFlg = true;
+            console.log('addShiftDialogAccess', true);
+            return true;
+          },
+          error: (error) => {
+            console.error('Error fetching shift flag:', error);
+            this.selectedFlg = false;
+            return false; // Exit if there's an error
+          }
+        });
+      }
+      return true;
+    }
+
+
   openShiftDialog(log?: any): void {
+    if (this.selectedFlg){
     this.dialogData = log ? { ...log } : { action: 0, shiftDate: '', comment: '', operator: '' };
     const dialogRef = this.dialog.open(this.shiftDialogTemplate, {
       width: '300px',  // Customize dialog size as needed
@@ -217,6 +328,10 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       console.log('The dialog was closed', result);
       // Handle any logic after closing the dialog
     });
+  }
+  else{
+    this.noAccessSnackBar();
+  }
   }
   
 
@@ -275,7 +390,9 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         this.simplifiedCoalShiftData = data.map((shift: CoalShiftModel) => ({
           SHIFT_CD: shift.SHIFT_CD,
           RPT_DATE_EDT: shift.RPT_DATE_EDT,
-          SHIFT_RPT_NO: shift.SHIFT_RPT_NO
+          SHIFT_RPT_NO: shift.SHIFT_RPT_NO,
+          COMPL_FLG: shift.COMPL_FLG,
+          COMPL_CMNT: shift.COMPL_CMNT
         }));
         this.rowCount = data.length;  // Count the number of rows
         console.log(`Number of rows returned: ${this.rowCount}`);
@@ -286,6 +403,44 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         else {
           this.usedShiftCd = '';
         }
+
+        if(this.simplifiedCoalShiftData.find(log => +log.SHIFT_RPT_NO === this.highlightedAction)?.RPT_DATE_EDT || ''){
+          this.addShiftDialogAccess();
+        }
+
+        console.log('simplifiedshiftdata', this.simplifiedCoalShiftData);
+        const completedLog = this.simplifiedCoalShiftData.find(log => log.COMPL_FLG == 'Y');
+        console.log('completedlog', completedLog);
+        if (completedLog) {
+          console.log('completedLog', completedLog);
+          // this.coalShiftService.setSelectedShiftRptNo(this.highlightedAction);
+          this.selectedComplComnt = completedLog.COMPL_CMNT;
+          this.selectedComplFlg = completedLog.COMPL_FLG === 'Y';
+          this.selectedFlg = !this.selectedComplFlg;
+          this.setTabStatus();
+          this.highlightedAction = +completedLog.SHIFT_RPT_NO || null;
+          // this.tabService.setTabStatus(true, completedLog.COMPL_CMNT);
+          // this.tabService.setTabsEnabled(false);
+          this.addShiftDialogAccess();
+          if (this.snackBarRef !== null) {
+            return; // Exit if a snackbar is currently open
+          }
+          this.snackBarRef = this.snackBar.open(
+            `Shift Log: ${this.highlightedAction} have required values that are not saved. Click 'Edit' to save required values in : ${completedLog.COMPL_CMNT} tab(s).`,
+            'Close',
+            {
+              verticalPosition: 'top',
+              horizontalPosition: 'center',
+              duration: 24000
+            }
+          );
+          this.snackBarRef.afterDismissed().subscribe(() => {
+            this.snackBarRef = null;
+          });
+          
+          console.log('displayedcolumns',this.displayedColumns);
+        }
+        
         // if (this.rowCount == 0){
         //   this.snackBar.open('Exceeded number of shift reports for today', 'Close', {
         //     duration: 3000,
@@ -421,25 +576,53 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     this.router.navigate(['/main']);
   }
 
+  noAccessSnackBar(){
+    this.snackBar.open(
+      `Cannot Add New Shift: The following tab(s) have required values that are not saved: ${this.selectedComplComnt}.`,
+      'Close',
+      {
+        verticalPosition: 'top',
+        horizontalPosition: 'center',
+        duration: 6000
+      }
+    );
+  }
+
   onEditModeClick(log: ShiftLog) {
+    if (this.selectedFlg || this.operation_hide || (!this.selectedFlg && log.action == this.highlightedAction)){
     this.stateService.setIsView(false); // Set isView to false when "Edit" button is clicked
+      this.isView = false;
     this.coalShiftService.setSelectedShiftRptNo(log.action);
     this.selectedShift();
-    this.router.navigate(['/main']);
+      console.log('onedit', this.selectedFlg, this.selectedComplComnt);
+      if (!this.selectedFlg && this.selectedComplComnt.includes('Main') || this.selectedFlg)
+      {this.router.navigate(['/main']);}
+      else if (!this.selectedFlg && this.selectedComplComnt.includes('Coke Plant 2'))
+      {this.router.navigate(['/coke-plant-2']);}
+      else if (!this.selectedFlg && this.selectedComplComnt.includes('Coke Plant 3'))
+      {this.router.navigate(['/coke-plant-3']);}
+    }
+    else {
+      this.noAccessSnackBar();
+    }
   }
 
   onViewModeClick(log: ShiftLog) {
+    if (this.selectedFlg|| this.operation_hide){
     this.stateService.setIsView(true); // Update the state to true when "View" button is clicked
+      this.isView = true;
     this.coalShiftService.setSelectedShiftRptNo(log.action);
     this.selectedShift();
     this.router.navigate(['/main']);
+    }
+    else{
+      this.noAccessSnackBar();
+    }
   }
 
   selectedShift(): void {
     this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
       this.highlightedAction = shiftRptNo;
-      console.log("highlightedAction: ", this.highlightedAction);
-  
       // Check if highlightedAction is 0 or null
       if (this.highlightedAction === null || this.highlightedAction === 0) {
         // Show MatSnackBar prompt
@@ -453,9 +636,40 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         );
       } else {
         // Enable tabs if highlightedAction is valid (not null and not 0)
-        this.tabService.setTabsEnabled(true);
+        const matchingShiftLog = this.shiftLogs.find(log => log.action === shiftRptNo);
+        this.snackBar.open(
+          `Shift selected: ${shiftRptNo}`, 
+          'Close', 
+          { duration: 5000,
+            verticalPosition: 'bottom',  // Position the snackbar at the top
+            horizontalPosition: 'center'  // Center it horizontally (optional)}
+          } 
+        );
       }
     });
+  }
+
+  setTabStatus(): void {
+      // Define the sub-navigation links
+      const subNavLinks = [
+        { label: 'Main', link: '/main' },
+        { label: 'Scraper Log', link: '/scraper-log' },
+        { label: 'Coke Plant 2', link: '/coke-plant-2' },
+        { label: 'Coke Plant 3', link: '/coke-plant-3' },
+      ];
+
+      console.log('selectedComplFlg and ComplComnt', this.selectedComplFlg, this.selectedComplComnt);
+
+      if (this.selectedComplFlg){
+        // Loop through each link and check if it exists in selectedComplComnt
+        subNavLinks.forEach(subNavLink => {
+          if (this.selectedComplComnt.includes(subNavLink.label)) {
+            // Run setTabStatus if the label exists in the comment
+            this.tabService.setTabStatus(this.selectedComplFlg, subNavLink.link);
+            console.log(`${subNavLink.label} setTabStatus is ${this.selectedComplFlg}`);
+      }
+    });
+      }
   }
 
   disableAddShift(): void {

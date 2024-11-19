@@ -11,6 +11,7 @@ import { AuthService } from '../services/CPCH_API/auth.service';
 import { SaveChangesService } from '../services/save-changes.service';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 import moment from 'moment';
+import { TabService } from '../services/tab.service';
 
 
 interface CP3 {
@@ -94,7 +95,8 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     private stateService: StateService,
     private dialog: MatDialog,
-    private saveChangesService: SaveChangesService
+    private saveChangesService: SaveChangesService,
+    private tabService: TabService
 
     // private cokePlant3Resolver: CokePlant3Resolver,
     //  private route: ActivatedRoute
@@ -542,7 +544,72 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     
   }
   
+  onDataChange(isDataIncomplete: boolean) {
+    // Update the tab status based on the isDataIncomplete value
+    this.tabService.setTabStatus(isDataIncomplete, '/coke-plant-3');
+  
+    if (this.shiftRptNo !== null) {
+      let flag = isDataIncomplete ? 'Y' : 'N';
+      console.log('setshiftcompletedflag', flag);
+  
+      // Subscribe to the Observable to get the shift data
+      this.coalShiftService.getShiftCompletedFlag(this.shiftRptNo).subscribe(
+        {
+          next: (shiftFlag: CoalShiftComplModel) => {
+            let complComnt = typeof shiftFlag.COMPL_CMNT === 'object' ? '': shiftFlag.COMPL_CMNT;
+  
+        // If the flag is 'N', remove 'Coke Plant 3' based on the current format
+        if (flag === 'N') {
+          if (complComnt === 'Coke Plant 3') {
+            // Remove if it's exactly 'Coke Plant 3'
+            complComnt = '';
+          }
+          // } else if (complComnt.endsWith(', Coke Plant 3')) {
+          //   // Remove ', Coke Plant 3' if it appears at the end
+          //   complComnt = complComnt.replace(', Coke Plant 3', '').trim();
+          else if (complComnt.includes(', Coke Plant 3')) {
+            // Remove ', Coke Plant 3' if it has a preceding comma
+            complComnt = complComnt.replace(', Coke Plant 3', '').trim();
+            flag = shiftFlag.COMPL_FLG;
+          } else if (complComnt.startsWith('Coke Plant 3, ')) {
+            // Remove 'Coke Plant 3, ' if it appears at the beginning
+            complComnt = complComnt.replace('Coke Plant 3, ', '').trim();
+            flag = shiftFlag.COMPL_FLG;
+          }
+          else{
+            flag = shiftFlag.COMPL_FLG;
+          }
+        }
+  
+        // If the flag is 'Y' and 'Coke Plant 3' is not in COMPL_CMNT, add it
+        else if (flag === 'Y' && !complComnt.includes('Coke Plant 3')) {
+          complComnt = complComnt !== '' ? `${complComnt}, Coke Plant 3` : 'Coke Plant 3';
+        }
 
+        // Call setShiftCompletedFlag and handle the response
+        if (this.shiftRptNo !== null) {
+          this.coalShiftService.setShiftCompletedFlag(this.shiftRptNo, flag, complComnt).subscribe(
+            (response) => {
+              // Log success
+              console.log('setShiftCompletedFlag was successful. Response:', response);
+            },
+            (error) => {
+              // Log error if the request fails
+              console.error('Error setting shift completed flag:', error);
+            }
+          );
+        }
+  
+            console.log('Updated complComnt:', complComnt);
+            console.log('tabStatus for cokeplant3', isDataIncomplete);
+          },
+          error: (error) => {
+            console.error('Error fetching shift flag:', error);
+          }
+        }
+      );
+    }
+  }
   
 
   // getTonsPerHour() {

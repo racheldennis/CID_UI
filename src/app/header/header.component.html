@@ -116,9 +116,12 @@
                [routerLink]="link.link" 
                routerLinkActive #rla="routerLinkActive" 
                [active]="rla.isActive || (isShiftTabActive() && highlightedAction)" 
-               (click)="onTabChange(link.link)">
+               (click)="onTabChange(link.link)"
+               [ngClass]="{'red-tab': tabAsterick && !(isShiftTabActive() && highlightedAction) && link.link === '/shifts'}">
               <span [class.active-tab]="link.link === '/shifts' && (rla.isActive || (isShiftTabActive() && highlightedAction))">
-                {{ link.label }}
+                {{ link.label}}
+                <ng-container *ngIf="tabAsterick && link.link === '/shifts'">*
+                </ng-container>
               </span>
             </a>
           </ng-container>
@@ -144,8 +147,9 @@
     <ng-container *ngIf="isShiftTabActive() && highlightedAction" class="sub-nav">
       <mat-toolbar>
         <nav mat-tab-nav-bar>
-          <ng-container *ngFor="let subLink of subNavLinks">
-            <a mat-tab-link [routerLink]="subLink.link" routerLinkActive #rlaSub="routerLinkActive" [active]="rlaSub.isActive" (click)="onTabChange(subLink.link)">
+          <ng-container *ngFor="let subLink of subNavLinks" >
+            <a mat-tab-link [routerLink]="subLink.link" routerLinkActive #rlaSub="routerLinkActive" [active]="rlaSub.isActive" (click)="onTabChange(subLink.link)"
+            [ngClass]="{'red-tab': tabService.getTabStatus(subLink.link) || !operation_hide}">
               <span [class.active-tab]="isActiveMainTab(subLink.link)">{{ subLink.label }}</span>
             </a>
           </ng-container>

@@ -1274,6 +1274,44 @@ getCoalUsage(): void {
           console.log('Mapped Coal Usage data:', this.coalUsage);
           this.calculateCoalUsageTotals();
 
+          // Check if any coalFlw or comment is an empty string
+          const hasEmpty = this.coalUsage.some(item => (item.coalFlw === '' || item.comment === '' || item.bin === ''));
+
+          if (!this.operation_hide && !this.isView){
+          // Pass the result to setTabStatus
+          this.tabService.setTabStatus(hasEmpty, '/main');
+
+          this.binSaved =  this.coalUsage.every(row => row.bin);
+
+          if (this.coalUsage.some(item => item.bin === '')){
+            this.onDataChange(true);
+            this.snackBar.open(`Coal Usage requires values for Bin and at the end of the shift Coal Flowability and Comment are required.`, 'Close', {
+              verticalPosition: 'top',
+              horizontalPosition: 'center',
+              duration: 6000
+            });
+          }
+          else{
+            if (hasEmpty){
+              this.onDataChange(true);
+              this.snackBar.open(`Coal Usage requires values for Coal Flowability and Comment.`, 'Close', {
+                verticalPosition: 'top',
+                horizontalPosition: 'center',
+                duration: 6000
+              });
+            }
+            else{
+              this.onDataChange(false);
+            }
+          }
+        }
+
+
+
+
+          this.calculateCoalUsageTotals();
+
+
         } else {
           console.warn('Received null or undefined data from the API');
           this.coalUsage = []; // Set an empty array or handle it as required
@@ -1291,6 +1329,74 @@ getCoalUsage(): void {
     // Optionally handle the case where shiftRptNo is null
   }
 }
+
+onDataChange(isDataIncomplete: boolean) {
+  // Update the tab status based on the isDataIncomplete value
+  this.tabService.setTabStatus(isDataIncomplete, '/main');
+
+  if (this.shiftRptNo !== null) {
+    let flag = isDataIncomplete ? 'Y' : 'N';
+    console.log('setshiftcompletedflag', flag);
+
+    // Subscribe to the Observable to get the shift data
+    this.coalShiftService.getShiftCompletedFlag(this.shiftRptNo).subscribe(
+      {
+        next: (shiftFlag: CoalShiftComplModel) => {
+          let complComnt = typeof shiftFlag.COMPL_CMNT === 'object' ? '': shiftFlag.COMPL_CMNT;
+
+      // If the flag is 'N', remove 'Main' based on the current format
+      if (flag === 'N') {
+        if (complComnt === 'Main') {
+          // Remove if it's exactly 'Main'
+          complComnt = '';
+        }
+        // } else if (complComnt.endsWith(', Main')) {
+        //   // Remove ', Main' if it appears at the end
+        //   complComnt = complComnt.replace(', Main', '').trim();
+        else if (complComnt.includes(', Main')) {
+          // Remove ', Main' if it has a preceding comma
+          complComnt = complComnt.replace(', Main', '').trim();
+          flag = shiftFlag.COMPL_FLG;
+        } else if (complComnt.startsWith('Main, ')) {
+          // Remove 'Main, ' if it appears at the beginning
+          complComnt = complComnt.replace('Main, ', '').trim();
+          flag = shiftFlag.COMPL_FLG;
+        }
+        else{
+          flag = shiftFlag.COMPL_FLG;
+        }
+      }
+
+      // If the flag is 'Y' and 'Main' is not in COMPL_CMNT, add it
+      else if (flag === 'Y' && !complComnt.includes('Main')) {
+        complComnt = complComnt !== '' ? `${complComnt}, Main` : 'Main';
+      }
+
+      // Call setShiftCompletedFlag and handle the response
+      if (this.shiftRptNo !== null) {
+        this.coalShiftService.setShiftCompletedFlag(this.shiftRptNo, flag, complComnt).subscribe(
+          (response) => {
+            // Log success
+            console.log('setShiftCompletedFlag was successful. Response:', response);
+          },
+          (error) => {
+            // Log error if the request fails
+            console.error('Error setting shift completed flag:', error);
+          }
+        );
+      }
+
+          console.log('Updated complComnt:', complComnt);
+          console.log('tabStatus for main', isDataIncomplete);
+        },
+        error: (error) => {
+          console.error('Error fetching shift flag:', error);
+        }
+      }
+    );
+  }
+}
+
 
 maintTabChange(event: MatTabChangeEvent) {
   // Switch the dataSource based on the selected tab
