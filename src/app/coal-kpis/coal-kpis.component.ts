@@ -161,11 +161,11 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
           this.dataSource.data = data.map(record => ({
             date: record.INPUT_EDT,
             plant: record.COKE_PLANT_NO,
-            oilFlow: record.OIL_FLW,
-            waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : record.H2O_FLG,
+            oilFlow: typeof record.OIL_FLW === 'object' ? '' : record.OIL_FLW,
+            waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
             bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
             moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
-            user: record.EMPL_NAME,
+            user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME,
             comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
             action: ''
           }));
@@ -201,6 +201,11 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       .subscribe(
         response => {
           if (response) {
+            this.snackBar.open('Entry saved successfully!', 'Close', {
+              duration: 2000,
+              verticalPosition: 'bottom',
+              horizontalPosition: 'center',
+            });
             this.dataSource.data = [newData, ...this.dataSource.data];
             this.selectedDate = '';
             this.selectedPlant = '';
@@ -214,6 +219,11 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             this.saveChangesService.setUnsavedChanges(false);
           } else {
             console.error('Failed to save data');
+            this.snackBar.open('Failed to save entry.', 'Close', {
+              duration: 2000,
+              verticalPosition: 'bottom',
+              horizontalPosition: 'center',
+            });
           }
         },
         error => {
@@ -240,11 +250,11 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             this.dataSource.data = data.map(record => ({
               date: record.INPUT_EDT,
               plant: record.COKE_PLANT_NO,
-              oilFlow: record.OIL_FLW,
-              waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : record.H2O_FLG,
+              oilFlow: typeof record.OIL_FLW === 'object' ? '' : record.OIL_FLW,
+              waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
               bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
               moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
-              user: record.EMPL_NAME,
+              user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME,
               comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
               action: ''
             }));
@@ -260,11 +270,11 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             this.dataSource.data = data.map(record => ({
               date: record.INPUT_EDT,
               plant: record.COKE_PLANT_NO,
-              oilFlow: record.OIL_FLW,
-              waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : record.H2O_FLG,
+              oilFlow: typeof record.OIL_FLW === 'object' ? '' : record.OIL_FLW,
+              waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
               bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
               moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
-              user: record.EMPL_NAME,
+              user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME,
               comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
               action: ''
             }));

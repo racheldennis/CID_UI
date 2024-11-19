@@ -5,7 +5,6 @@
   class="button_field" 
   color="primary"
   style="float: right;" 
-  [disabled]="operation_hide" 
   (click)="redirectToCPCoalHandling()">
   Display KPI's
 </button>
@@ -63,7 +62,7 @@
       <div>
         <mat-form-field appearance="fill">
           <mat-label>Oil Flow (l/m)</mat-label>
-          <input matInput type="number" [(ngModel)]="oilFlow" placeholder="0" 
+          <input matInput type="number" [(ngModel)]="oilFlow" placeholder="0.00" 
                  (input)="onInputChange('Oil Flow')" [disabled]="operation_hide" 
                  min="0" max="30" step="0.01" pattern="^(30(\.0{1,2})?|[0-2]?[0-9](\.[0-9]{1,2})?)$" 
                  #oilFlowInput="ngModel" required>
@@ -89,10 +88,10 @@
       <div>
         <mat-form-field appearance="fill">
           <mat-label>Bulk Density (lbs/ft³)</mat-label>
-          <input matInput type="number" [(ngModel)]="bulkDensity" placeholder="0.0" 
+          <input matInput type="number" [(ngModel)]="bulkDensity" placeholder="0.00" 
                  (input)="onInputChange('Bulk Density')" [disabled]="operation_hide" 
                  min="30" max="60" step="0.01" pattern="^(3[0-9](\.[0-9]{1,2})?|[4-5][0-9](\.[0-9]{1,2})?|60(\.0{1,2})?)$" 
-                 #bulkDensityInput="ngModel" required>
+                 #bulkDensityInput="ngModel">
           <mat-error *ngIf="bulkDensityInput.invalid || +bulkDensity <= 30 || +bulkDensity >= 60">
             Value must be between 30 and 60 with at most two decimal places.
           </mat-error>
@@ -106,7 +105,7 @@
                  (input)="onInputChange('Moisture')" [disabled]="operation_hide" 
                  min="0" max="25" step="0.1" 
                  pattern="^(25(\.0)?|2[0-4](\.[0-9])?|[01]?[0-9](\.[0-9])?)$" 
-                 #moistureInput="ngModel" required>
+                 #moistureInput="ngModel">
           <mat-error *ngIf="moistureInput.invalid || +moisture < 0 || +moisture >= 25">
             Value must be between 0 and 25 with at most one decimal place.
           </mat-error>
@@ -120,7 +119,7 @@
       </div>
       <div style="text-align: right;">
         <button mat-raised-button color="accent" (click)="saveData()" 
-        [disabled]="operation_hide || oilFlowInput.invalid || !selectedPlant || !waterOn || (!bulkDensity || !moisture)">
+        [disabled]="operation_hide || oilFlowInput.invalid || !selectedPlant || !waterOn || (!bulkDensity && !moisture)">
         Save
       </button>
     </div>
@@ -137,7 +136,7 @@
       justify-content: stretch;"
       [ngClass]="{'error-field': dateError}">
         <mat-label>Start Date</mat-label>
-        <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate" (ngModelChange)="validateDates('Start Date')" [disabled]="operation_hide" readonly required>
+        <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate" (ngModelChange)="validateDates('Start Date')" readonly required>
         <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
         <mat-datepicker #startPicker></mat-datepicker>
         <!-- <mat-error *ngIf="!startDate">
@@ -150,7 +149,7 @@
       justify-content: stretch;"
       [ngClass]="{'error-field': dateError}">
         <mat-label>End Date</mat-label>
-        <input matInput [matDatepicker]="endPicker" [(ngModel)]="endDate" (ngModelChange)="validateDates('End Date')" [disabled]="operation_hide" readonly>
+        <input matInput [matDatepicker]="endPicker" [(ngModel)]="endDate" (ngModelChange)="validateDates('End Date')" readonly>
         <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
         <mat-datepicker #endPicker></mat-datepicker>
       </mat-form-field>
@@ -160,7 +159,7 @@
       justify-content: stretch;"
       [ngClass]="{'error-field': dateError}">
         <mat-label>Coke Plant</mat-label>
-        <mat-select [(ngModel)]="selectedFilterPlant" (selectionChange)="onInputChange('Plant #')" [disabled]="operation_hide" >
+        <mat-select [(ngModel)]="selectedFilterPlant" >
           <mat-option value="ALL">ALL</mat-option>
           <mat-option *ngFor="let plant of plants" [value]="plant">{{plant}}</mat-option>
         </mat-select>
@@ -168,8 +167,8 @@
 
 
       
-      <button mat-raised-button (click)="requeryData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide || dateError || !startDate">ReQuery</button>
-      <button mat-raised-button (click)="exportData()" color="primary" style="float: right; margin-bottom: 15px;" [disabled]="operation_hide">Export</button>
+      <button mat-raised-button (click)="requeryData()" color="accent" style="float: right; margin-bottom: 15px;" [disabled]="dateError || (endDate && !startDate)">ReQuery</button>
+      <button mat-raised-button (click)="exportData()" color="primary" style="float: right; margin-bottom: 15px;">Export</button>
 
     
     </div>
