@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
-import { MatPaginator } from '@angular/material/paginator';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { CoalBulkMoistService } from '../services/CPCH_API/coal-bulk-moist.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CoalBulkMoistModel } from '../models/CPCH_API.model';
@@ -45,6 +45,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   startDate!: string;
   endDate!: string;
   selectedFilterPlant!: string;
+  pagedCoalKPILogs! : any [];
   dataSource = new MatTableDataSource<HistoricalData>();
   displayedColumns: string[] = ['date', 'plant', 'oilFlow', 'waterOn', 'bulkDensity', 'moisture', 'user', 'comment'];
   private subscription!: Subscription;
@@ -97,6 +98,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
+    this.snackBar.dismiss();
   }
 
   ngAfterViewInit() {
@@ -114,10 +116,10 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       this.dateError = this.startDate > this.endDate;
     }
     
-    if (unsavedData != undefined){
-      this.saveChangesService.setUnsavedChanges(true, unsavedData);
-      // console.log('Unsavedchanges true' + unsavedData);
-    }
+    // if (unsavedData != undefined){
+    //   this.saveChangesService.setUnsavedChanges(true, unsavedData);
+    //   // console.log('Unsavedchanges true' + unsavedData);
+    // }
 
   }
 
@@ -169,6 +171,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
             action: ''
           }));
+          // this.updatePagedData();
           this.dataSource.paginator = this.paginator; // Assign the paginator
         },
         error => {
@@ -364,6 +367,33 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     });
   }
 
+  // onPageChange(event: PageEvent) {
+  //   // this.pageSize = event.pageSize;
+  //   // this.pageIndex = event.pageIndex;
+  //   this.updatePagedData();
+  // }
+
+  // private updatePagedData() {
+  //   const startIndex = this.pageIndex * this.pageSize;
+  //   const endIndex = startIndex + this.pageSize;
+  //   let data = this.dataSource.data.slice(startIndex, endIndex);
+  //   this.totalItems = data.length;
+  
+  //   // Set base pageSizeOptions and calculate the largest 100s-based option
+  //   const numberOfOptions = Math.ceil(this.totalItems / 100);
+  //   const baseOptions = [5, 10, 25];
+  //   const calculatedOptions = Array.from({ length: numberOfOptions }, (_, i) => (i + 1) * 100);
+  
+  //   // Add an additional option that is greater than totalItems if needed
+  //   const maxCalculatedOption = calculatedOptions[calculatedOptions.length - 1];
+  //   if (maxCalculatedOption <= this.totalItems) {
+  //     calculatedOptions.push(maxCalculatedOption + 100);
+  //   }
+  
+  //   // Combine base and calculated options
+  //   this.pageSizeOptions = baseOptions.concat(calculatedOptions);
+  // }
+
   resetForm(): void {
     // Reset all the input fields to their default values
     this.selectedDate = '';
@@ -398,12 +428,36 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
   exportData(): void {
     if (!this.dateError) {
+      try {
     const csv = this.convertToCSV(this.dataSource.data);
     this.downloadCSV(csv, 'exportedData(coalKpis).csv');
-  }
   
-  else {
-    console.error('Start date cannot be later than the End Date ')
+        // Show success notification
+        this.snackBar.open('Data exported successfully!', 'Close', {
+          duration: 3000, // Duration in milliseconds
+        });
+      } catch (error) {
+        const errorMessage = 'Failed to export data. Please try again.';
+  
+        // Log the error
+        console.error('Error during data export:', error);
+  
+        // Show error notification
+        this.snackBar.open(errorMessage, 'Close', {
+          duration: 3000, // Duration in milliseconds
+        });
+  }
+    } else {
+      const errorMessage = 'Start date cannot be later than the End Date';
+  
+      // Log the error
+      console.error(errorMessage);
+  
+      // Show error notification
+      this.snackBar.open(errorMessage, 'Close', {
+        duration: 3000, // Duration in milliseconds
+      });
   }
 }
+  
 }

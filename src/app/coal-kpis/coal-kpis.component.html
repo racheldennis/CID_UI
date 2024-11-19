@@ -9,7 +9,7 @@
   Display KPI's
 </button>
 <div class="outerReport">
-  <div>
+  <div *ngIf="!operation_hide">
     <h2>Coal Bulk Density / Moisture Entry</h2>
     <div class="report" style="  display: flex; align-items: center;  gap: 10px; width: 100%;">
       <!-- <div>
@@ -210,7 +210,7 @@
         <th mat-header-cell *matHeaderCellDef> Comment </th>
         <td mat-cell *matCellDef="let element"> {{ element.comment }} </td>
       </ng-container>
-      <ng-container *ngIf="!operation_hide" matColumnDef="action">
+      <ng-container matColumnDef="action">
         <th mat-header-cell *matHeaderCellDef> Action </th>
         <td mat-cell *matCellDef="let element">
           <button mat-button color="warn" (click)="deleteRow(element)" [disabled]="operation_hide">Delete</button>
