@@ -32,25 +32,23 @@ export class CoalShiftCrewService {
   }
 
   // Method to add data
-  addData(shiftRptNo: number, emplNo: number, hours: number): Observable<boolean> {
+  addData(shiftRptNo: number, emplNo: number): Observable<boolean> {
     let params = new HttpParams()
     .set('shift_rpt_no', shiftRptNo)
     .set('empl_no', emplNo)
-    .set('hours', hours);
 
     console.log('Calling addData API with params:', params.toString());
     return this.http.post<boolean>(this.apiUrl + 'add', null, { params });
   }
 
-  updateData(shiftRptNo: number, emplNo: number, hours: number): Observable<boolean> {
-    let params = new HttpParams()
-    .set('shift_rpt_no', shiftRptNo)
-    .set('empl_no', emplNo)
-    .set('HoursWorked', hours);
+  // updateData(shiftRptNo: number, emplNo: number): Observable<boolean> {
+  //   let params = new HttpParams()
+  //   .set('shift_rpt_no', shiftRptNo)
+  //   .set('empl_no', emplNo)
 
-    console.log('Calling addData API with params:', params.toString());
-    return this.http.put<boolean>(this.apiUrl + 'updatedata', null, { params });
-  }
+  //   console.log('Calling addData API with params:', params.toString());
+  //   return this.http.put<boolean>(this.apiUrl + 'updatedata', null, { params });
+  // }
 
   getData(shiftRptNo: number): Observable<CoalShiftCrewModel[]> {
     const params = new HttpParams()

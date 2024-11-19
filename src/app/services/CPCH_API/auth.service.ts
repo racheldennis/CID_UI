@@ -29,6 +29,9 @@ export class AuthService {
     groups: []
   };
 
+  private adGroupsLoadedSource = new BehaviorSubject<boolean>(false);  // BehaviorSubject to track if AD groups are loaded
+  adGroupsLoaded$ = this.adGroupsLoadedSource.asObservable();  // Observable to be subscribed by components
+
   constructor(private http: HttpClient, private _baseApiUrl: BaseApiUrl) {
     const storedUser = localStorage.getItem('currentUser');
     this.currentUserSubject = new BehaviorSubject<User>(storedUser ? JSON.parse(storedUser) : null);
@@ -42,9 +45,11 @@ export class AuthService {
     this.getUserADGroups().subscribe(
       (value) => {
         this.ActiveDirectorySecurity = value;
+        this.adGroupsLoadedSource.next(true);  // Mark that AD groups are loaded
       },
       (error) => {
         console.error('Error loading AD groups:', error);
+        this.adGroupsLoadedSource.next(false);  // If there's an error, indicate that data couldn't be loaded
       }
     );
   }

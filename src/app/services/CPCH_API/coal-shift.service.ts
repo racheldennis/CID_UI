@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, Observable, catchError, map, of } from 'rxjs';
-import { CoalShiftModel, EmplModel } from '../../models/CPCH_API.model';
+import { CoalShiftComplModel, CoalShiftModel, EmplModel } from '../../models/CPCH_API.model';
 import { BaseApiUrl } from '../../base-api-url';
 
 
@@ -157,6 +157,7 @@ export class CoalShiftService {
       .set('VAC_TRUCK_FLG', vacTruckFlg)
       .set('AREAS_COMNTS', areasCmnts)
       .set('BUILD_UP_COND_COMNTS', buildUpCondCmnts);
+      console.log('Calling updatevacTruck API with params:', params.toString());
     return this.http.put<boolean>(this.apiUrl + 'updatevacTruck', null, { params });
   }
 
@@ -165,8 +166,30 @@ export class CoalShiftService {
       .set('SHIFT_RPT_NO', shiftRptNo.toString())
       .set('RUBBER_SIDE_ADJ_FLG', rubberSideAdjFlg)
       .set('RUBBER_SIDE_ADJ_COMNT', rubberSideAdjCmnt);
+      console.log('Calling updaterubberside API with params:', params.toString());
     return this.http.put<boolean>(this.apiUrl + 'updaterubberside', null, { params });
   }
+
+  getShiftCompletedFlag(shiftRptNo: number): Observable<CoalShiftComplModel> {
+    const params = new HttpParams()
+    .set('shift_rpt_no', shiftRptNo);
+
+  console.log('Making GET request to:', this.apiUrl + 'GetShiftCompletedFlag');
+  console.log('With parameters:', params.toString());
+
+  return this.http.get<CoalShiftComplModel>(this.apiUrl + 'GetShiftCompletedFlag', { params });
+    
+  }
+
+  setShiftCompletedFlag(shiftRptNo: number, complFlg: string, complComnt: string): Observable<boolean> {
+    const params = new HttpParams()
+    .set('shift_rpt_no', shiftRptNo)
+    .set('ComplFlg', complFlg)
+    .set('ComplComnt', complComnt);
+  return this.http.put<boolean>(this.apiUrl + 'SetShiftCompletedFlag', null, { params });
+    
+  }
+
 
   // updateEmployees(shiftRptNo: number, opEmplNo: string, empl2No: string, empl3No: string, empl1NoHrs: string, empl2NoHrs: string, empl3NoHrs: string, empl1PosFlg: string, empl2PosFlg: string, empl3PosFlg: string): Observable<boolean> {
   //   const params = new HttpParams()

@@ -10,6 +10,7 @@ import { MatDialog } from '@angular/material/dialog';
 })
 export class TabService {
   private tabsEnabledSubject = new BehaviorSubject<boolean>(false);
+  private tabStatus: { [key: string]: boolean } = {};
 
   // Expose the observable
   tabsEnabled$: Observable<boolean> = this.tabsEnabledSubject.asObservable();
@@ -19,6 +20,21 @@ export class TabService {
     private router: Router,
     private dialog: MatDialog
   ) {}
+
+  // Set the status for a specific tab
+  setTabStatus(status: boolean, tabName?: string): void {
+    if (tabName){
+      this.tabStatus[tabName] = status;
+    }
+    else if (!status){
+      this.tabStatus = {};
+    }
+  }
+
+  // Get the status for a specific tab
+  getTabStatus(tabName: string): boolean {
+    return this.tabStatus[tabName] || false;
+  }
 
   // Getter for tabsEnabled$ observable
   getTabsEnabled(): Observable<boolean> {

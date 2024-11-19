@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, BehaviorSubject, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { ScrapperLogModel } from '../../models/CID_API.model';
 import { CoalScraprLogModel, CoalRunSupplyModel, CoalRunSummaryModel } from '../../models/CPCH_API.model';
 import { CoalScraprLogService } from './coal-scrapr-log.service';
 import { selectedGuard } from '../../../guards/selected.guard';
