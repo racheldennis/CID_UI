@@ -15,6 +15,7 @@ import { NgModel } from '@angular/forms';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import moment from 'moment';
+import { MatSort } from '@angular/material/sort';
 
 export interface BlendChange {
   changedOn: string;
@@ -83,9 +84,9 @@ export class BlendChangeComponent implements OnInit {
   displayedColumns: string[] = ['changedOn', 'cokePlant', 'previousBlend', 'newBlend', 'comment', 'operator'];
   // dataSource = new MatTableDataSource<BlendChange>(BLEND_CHANGE_DATA);
   // dataSource: BlendChange[] = []
-  // dataSource = new MatTableDataSource<BlendChange>([]);
+  dataSource = new MatTableDataSource<BlendChange>();
   blendLogs: BlendChange[] = [];
-  pagedBlendLogs: BlendChange[] = [];
+  // pagedBlendLogs: BlendChange[] = [];
 
   shiftRptNo : number | null = null;
   private subscription!: Subscription;
@@ -141,6 +142,7 @@ export class BlendChangeComponent implements OnInit {
   // ]
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
+  @ViewChild(MatSort) sort!: MatSort;
   pageSizeOptions: number[] = [];
   pageSize: number = 5;
   pageIndex: number = 0;
@@ -189,6 +191,16 @@ ngOnInit(): void {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
+    this.snackBar.dismiss();
+  }
+
+  ngAfterViewInit() {
+    this.dataSource.sort = this.sort;
+
+    // // Set the default sort to 'changedOn' in descending order
+    // this.sort.active = 'changedOn';   // Set your desired column here
+    // this.sort.direction = 'desc';
+    // this.sort.sortChange.emit();      // Trigger the sorting change
   }
 
   onInputChange(unsavedData?: string): void {
@@ -430,7 +442,10 @@ ngOnInit(): void {
           this.previousBlendIds.push(blendLog.previousBlend.blendId);
         });
   
-        this.updatePagedData();
+        this.dataSource.data = this.blendLogs;
+        this.dataSource.paginator = this.paginator;
+  
+        // this.updatePagedData();
         console.log('previousBlendIds', this.previousBlendIds);
       },
       error: error => {
@@ -442,11 +457,22 @@ ngOnInit(): void {
     });
   }
   
-  onPageChange(event: PageEvent) {
-    this.pageSize = event.pageSize;
-    this.pageIndex = event.pageIndex;
-    this.updatePagedData();
-  }
+  // onPageChange(event: PageEvent) {
+  //   this.pageSize = event.pageSize;
+  //   this.pageIndex = event.pageIndex;
+  //   this.updatePagedData();
+  // }
+
+  // // private updatePagedData() {
+  // //   const startIndex = this.pageIndex * this.pageSize;
+  // //   const endIndex = startIndex + this.pageSize;
+  // //   this.pagedBlendLogs = this.blendLogs.slice(startIndex, endIndex);
+  // //   this.totalItems = this.blendLogs.length;
+
+  // //   // Update pageSizeOptions based on totalItems
+  // //   const numberOfOptions = Math.ceil(this.totalItems / 100); // Example: Change 100 to your desired increment
+  // //   this.pageSizeOptions = [5, 10].concat(Array.from({ length: numberOfOptions }, (_, i) => (i + 1) * 100));
+  // // }
 
   // private updatePagedData() {
   //   const startIndex = this.pageIndex * this.pageSize;
@@ -454,23 +480,21 @@ ngOnInit(): void {
   //   this.pagedBlendLogs = this.blendLogs.slice(startIndex, endIndex);
   //   this.totalItems = this.blendLogs.length;
 
-  //   // Update pageSizeOptions based on totalItems
-  //   const numberOfOptions = Math.ceil(this.totalItems / 100); // Example: Change 100 to your desired increment
-  //   this.pageSizeOptions = [5, 10].concat(Array.from({ length: numberOfOptions }, (_, i) => (i + 1) * 100));
-  // }
+  //   // Set base pageSizeOptions and calculate the largest 100s-based option
+  //   const numberOfOptions = Math.ceil(this.totalItems / 100);
+  //   const baseOptions = [5, 10];
+  //   const calculatedOptions = Array.from({ length: numberOfOptions }, (_, i) => (i + 1) * 100);
 
-  private updatePagedData() {
-    const startIndex = this.pageIndex * this.pageSize;
-    const endIndex = startIndex + this.pageSize;
-    this.pagedBlendLogs = this.blendLogs.slice(startIndex, endIndex);
-    this.totalItems = this.blendLogs.length;
+  //   // Add an additional option that is greater than totalItems if needed
+  //   const maxCalculatedOption = calculatedOptions[calculatedOptions.length - 1];
+  //   if (maxCalculatedOption <= this.totalItems) {
+  //     calculatedOptions.push(maxCalculatedOption + 100);
+  //   }
   
-    // Start with 5 as a fixed option and add increments of 10 up to total items
-    const maxOption = Math.min(100, this.totalItems); // Limits to a maximum of 100 per page for practical UI handling
-    this.pageSizeOptions = [5, ...Array.from({ length: Math.ceil(maxOption / 10) }, (_, i) => (i + 1) * 10)];
+  //   // Combine base and calculated options
+  //   this.pageSizeOptions = baseOptions.concat(calculatedOptions);
+  // }
   
-    console.log('pageSizeOptions:', this.pageSizeOptions);
-  }
   
   
   // getBlendChanges(): void {
@@ -728,13 +752,41 @@ ngOnInit(): void {
     }
   }
 
+    // Helper method to get the percentage for a specific coal type from the blend data
+  getCoalPercentage(blend: BlendData, coalType: string): string {
+    // Check if the coal type is present in the newBlend (this can be extended for more coal types)
+    if (blend.coalAName === coalType) {
+      return `${blend.coalAPct}%`;
+    } else if (blend.coalBName === coalType) {
+      return `${blend.coalBPct}%`;
+    } else if (blend.coalCName === coalType) {
+      return `${blend.coalCPct}%`;
+    } else if (blend.coalDName === coalType) {
+      return `${blend.coalDPct}%`;
+    } else {
+      // If the coal type is not found, return 0%
+      return '0%';
+    }
+  }
+
   convertToCSV(data: BlendChange[]): string {
-    const header = 'Date,Plant,Previous Blend,New Blend,Comment,Operator\n';
+    // Create the header: Date, Plant, Previous Blend, New Blend, Comment, Operator, followed by each coal type
+    const coalHeaders = this.coalTypes.map(coalType => coalType).join(',');
+  
+    // Build the header row with coal names as columns and other columns like Date, Plant, etc.
+    const header = `Date,Plant,Previous Blend,New Blend,Comment,Operator,${coalHeaders}\n`;
+  
+    // Map the rows to include the coal percentages for each blend
     const rows = data.map(row => {
       const previousBlendString = this.formatBlendData(row.previousBlend);
       const newBlendString = this.formatBlendData(row.newBlend);
   
-      return `${row.deliveredOn},${row.cokePlant},"${previousBlendString}","${newBlendString}",${row.comment},${row.operator}`;
+      // Collect the coal percentages for each coal type in newBlend
+      const coalPercentages = this.coalTypes.map(coalType => {
+        return this.getCoalPercentage(row.newBlend, coalType);
+      }).join(',');
+  
+      return `${row.changedOn},${row.cokePlant},"${previousBlendString}","${newBlendString}",${row.comment},${row.operator},${coalPercentages}`;
     }).join('\n');
     
     return header + rows;
@@ -764,9 +816,27 @@ ngOnInit(): void {
   }
   
   exportData(): void {
-    const csv = this.convertToCSV(this.blendLogs);
+    try {
+      const csv = this.convertToCSV(this.dataSource.data);
     this.downloadCSV(csv, 'exportedData(coalBlend).csv');
+  
+      // Show success notification
+      this.snackBar.open('Data exported successfully!', 'Close', {
+        duration: 3000, // Duration in milliseconds
+      });
+    } catch (error) {
+      const errorMessage = 'Failed to export data. Please try again.';
+  
+      // Log the error
+      console.error('Error during data export:', error);
+  
+      // Show error notification
+      this.snackBar.open(errorMessage, 'Close', {
+        duration: 3000, // Duration in milliseconds
+      });
   }
+  }
+  
 
   // addNewLog(): void {
   //   console.log(this.newLog);

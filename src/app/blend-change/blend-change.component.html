@@ -6,14 +6,13 @@
   <!-- <mat-card> -->
 
   <!-- <button mat-raised-button color="accent" class="add-blend-button" style="float: right;" [disabled]="operation_hide">Add New Blend</button> -->
-  <button mat-raised-button color="primary" class="add-button" style="float: right; margin: 10px;" 
-  [disabled]="operation_hide" (click)="exportData()"
+  <button mat-raised-button color="primary" class="add-button" style="float: right; margin: 10px;" (click)="exportData()"
   >Export</button> 
   <button mat-raised-button color="accent" class="add-button" style="float: right; margin: 10px;" 
   [disabled]="operation_hide" (click)="openAddLogDialog(addBlendDialog)"
   >Add New Blend</button>
 
-  <table mat-table [dataSource]="blendLogs" class="mat-elevation-z8">
+  <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
     <!-- Changed On Column -->
     <ng-container matColumnDef="changedOn">
       <th mat-header-cell *matHeaderCellDef mat-sort-header> Changed On </th>
@@ -39,7 +38,7 @@
 
     <!-- Coke Plant Column -->
     <ng-container matColumnDef="cokePlant">
-      <th mat-header-cell *matHeaderCellDef> Coke Plant </th>
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> Coke Plant </th>
       <td mat-cell *matCellDef="let element; let i = index">
         <div *ngIf="!operation_hide; else cpDisplay">
         <mat-form-field>
@@ -332,14 +331,15 @@
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
   </table>
-  <mat-paginator [length]="totalItems"
+      <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 50, 100, 250]"></mat-paginator>
+  <!-- <mat-paginator  [length]="totalItems"
     [pageSizeOptions]="pageSizeOptions"
     [pageSize]="pageSize"
     [pageIndex]="pageIndex"
     (page)="onPageChange($event)"
     showFirstLastButtons
     aria-label="Select page of periodic elements">
-    </mat-paginator>
+  </mat-paginator> -->
   <!-- </mat-card> -->
 </div>
 
