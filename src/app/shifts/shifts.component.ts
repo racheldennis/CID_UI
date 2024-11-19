@@ -2,7 +2,6 @@ import { Component, Inject, OnInit, OnDestroy, ViewChild, TemplateRef, ViewEncap
 import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { StateService } from '../services/state.service';
-import { CoalHandlingModel } from '../models/CID_API.model';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { matSelectAnimations } from '@angular/material/select';
@@ -91,10 +90,10 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     RPT_DATE_EDT: string,
     SHIFT_RPT_NO: string}[];
   usedShiftCd!: string;
-
-
+  isView!: boolean;
   private snackBarRef: MatSnackBarRef<any> | null = null;
   private adGroupsLoadedSubscription!: Subscription;
+  private isAdGroupsLoaded: boolean = false; // Flag to track if AD groups are loaded
 
   constructor(
     private authService: AuthService,
@@ -109,6 +108,24 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     ) { }
 
   ngOnInit(): void {
+      // Subscribe to adGroupsLoaded$ to wait for AD groups to load
+      this.adGroupsLoadedSubscription = this.authService.adGroupsLoaded$.subscribe({
+        next: (isLoaded) => {
+          if (isLoaded) {
+            this.isAdGroupsLoaded = true;
+            console.log('AD groups loaded, proceeding with component initialization...');
+            this.initializeComponent();
+          } else {
+            console.log('Waiting for AD groups to load...');
+          }
+        },
+        error: (error) => {
+          console.error('Error checking AD groups loading:', error);
+        }
+      });
+    }
+    
+    initializeComponent(){
     // this['dataSource']['sort'] = this.sort;
 
     // this.http.get('/shift-dialog.html', { responseType: 'text' }).subscribe(
@@ -124,23 +141,25 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
         this.operation_hide = value;
-        if (!this.operation_hide) {
-          this.displayedColumns.push('delete');
-        } else {
-          this.displayedColumns = this.displayedColumns.filter(column => column !== 'delete');
-        }
       },
       error: err => {
         console.error('Error occurred while subscribing to operationHide$: ', err);
       }
     });
 
-    this.adminAccess = this.authService.getAdminAccess();
-    this.opAccess= this.authService.getOpAccess();
-    this.userAccess = this.authService.getUserAccess();
 
+    this.adminAccess = this.authService.getAdminAccess();
+
+    if (this.adminAccess) {
+      this.displayedColumns.push('delete');
+    } else {
+      this.displayedColumns = this.displayedColumns.filter(column => column !== 'delete');
+    }
+
+    console.log('adminaccess', this.adminAccess);
     // Subscribe to changes in isView$
     this.viewsubscription = this.stateService.isView$.subscribe(isView => {
+      this.isView = isView;
       console.log('Is View Mode:', isView);
       // Optionally, you can update local variables or perform other actions based on isView
     });

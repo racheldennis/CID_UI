@@ -43,6 +43,8 @@ export class HeaderComponent implements OnInit {
   adminAccess: boolean = false;
   opAccess: boolean = false;
   isUser: boolean = false;
+  private adGroupsLoadedSubscription!: Subscription;
+  private isAdGroupsLoaded: boolean = false; // Flag to track if AD groups are loaded
 
   mainNavLinks: any[];  // Main Navigation Links
   subNavLinks: any[];   // Sub Navigation Links for the Shifts
@@ -112,23 +114,48 @@ export class HeaderComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Subscribe to adGroupsLoaded$ to wait for AD groups to load
+    this.adGroupsLoadedSubscription = this.authService.adGroupsLoaded$.subscribe({
+      next: (isLoaded) => {
+        if (isLoaded) {
+          this.isAdGroupsLoaded = true;
+          console.log('AD groups loaded, proceeding with component initialization...');
+          this.initializeComponent();
+        } else {
+          console.log('Waiting for AD groups to load...');
+        }
+      },
+      error: (error) => {
+        console.error('Error checking AD groups loading:', error);
+      }
+    });
+  }
+
+  initializeComponent(): void {
+    this.getSelectedShift();
     this.checkHighlightedAction(); // Check if tabs should be enabled or disabled
     this.updateNavLinksBasedOnAction(); // Update tabs based on the highlighted action
 
     // Fetch user AD groups from the authService
-    this.authService.getUserADGroups().subscribe(
-      (value) => {
-        console.log("ADCalled, value is " + JSON.stringify(value) + "--And the authService.ActiveDirectorySecurity is set ");
-        this.authService.ActiveDirectorySecurity = value;
-     // this.getAdministratorAccess(); // Check if the user has admin access
+    // this.authService.getUserADGroups().subscribe(
+    //   (value) => {
+    //     // console.log("ADCalled, value is " + JSON.stringify(value) + "--And the authService.ActiveDirectorySecurity is set ");
+    //     this.authService.ActiveDirectorySecurity = value;
+    //  // this.getAdministratorAccess(); // Check if the user has admin access
+    //     this.adminAccess = this.authService.getAdminAccess();
+    //     console.log('adminaccess header', this.adminAccess)
+    //     this.opAccess = this.authService.getOpAccess();
+    //     this.authService.setOperationHide(!(this.adminAccess || this.opAccess));
+    //     // this.authService.setOperationHide(true);
+    //     this.retrievedAllData = true; // Data retrieval flag
+    //   },
+    //   (error) => { console.log('Cant get getUserADGroups()', error); }
+    // );
+
         this.adminAccess = this.authService.getAdminAccess();
         this.opAccess = this.authService.getOpAccess();
         this.authService.setOperationHide(!(this.adminAccess || this.opAccess));
-        // this.authService.setOperationHide(true);
-        this.retrievedAllData = true; // Data retrieval flag
-      },
-      (error) => { console.log('Cant get getUserADGroups()', error); }
-    );
+    // this.authService.setOperationHide(true); // test user access
 
     // Subscribe to tab enabling state from tabService
     this.tabService.getTabsEnabled().subscribe(enabled => {
