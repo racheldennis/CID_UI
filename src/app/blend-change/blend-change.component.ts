@@ -17,7 +17,7 @@ import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import moment from 'moment';
 
 export interface BlendChange {
-  deliveredOn: string;
+  changedOn: string;
   cokePlant: string;
   previousBlend: BlendData;
   newBlend: BlendData; 
@@ -53,7 +53,7 @@ export interface BlendData
 
 // const BLEND_CHANGE_DATA: BlendChange[] = [
 //   {
-//     deliveredOn: new Date('2023-10-19T15:33'),
+//     changedOn: new Date('2023-10-19T15:33'),
 //     cokePlant: '2 or 3',
 //     previousBlend: ['Coal A: 50%', 'Coal B: 60%', 'Coal C: 70%', 'Coal D: 80%'],
 //     newBlend: ['Coal A: 50%', 'Coal B: 60%', 'Coal C: 70%', 'Coal D: 80%'],
@@ -62,7 +62,7 @@ export interface BlendData
 //     // changeNo: 43104
 //   },
 //   {
-//     deliveredOn: new Date('2023-08-19T15:33'),
+//     changedOn: new Date('2023-08-19T15:33'),
 //     cokePlant: '2 or 3',
 //     previousBlend: ['Coal A: 55%', 'Coal B: 65%', 'Coal C: 75%', 'Coal D: 85%'],
 //     newBlend: ['Coal A: 55%', 'Coal B: 65%', 'Coal C: 75%', 'Coal D: 85%'],
@@ -80,7 +80,7 @@ export interface BlendData
 })
 export class BlendChangeComponent implements OnInit {
   operation_hide = true;
-  displayedColumns: string[] = ['deliveredOn', 'cokePlant', 'previousBlend', 'newBlend', 'comment', 'operator'];
+  displayedColumns: string[] = ['changedOn', 'cokePlant', 'previousBlend', 'newBlend', 'comment', 'operator'];
   // dataSource = new MatTableDataSource<BlendChange>(BLEND_CHANGE_DATA);
   // dataSource: BlendChange[] = []
   // dataSource = new MatTableDataSource<BlendChange>([]);
@@ -226,7 +226,7 @@ ngOnInit(): void {
   
   // addNewBlend(): void {
   //   const newBlend: BlendChange = {
-  //     deliveredOn: new Date(),
+  //     changedOn: new Date(),
   //     cokePlant: '2',
   //     previousBlend: ['Coal A: 50%', 'Coal B: 60%', 'Coal C: 70%', 'Coal D: 80%'],
   //     newBlend: ['Coal A: 50%', 'Coal B: 60%', 'Coal C: 70%', 'Coal D: 80%'],
@@ -352,7 +352,7 @@ ngOnInit(): void {
           element.newBlend.coalCName,
           element.newBlend.coalDName,
           element.comment,
-          this.formatDate(element.deliveredOn),
+          this.formatDate(element.changedOn),
           element.operator).subscribe(
         response => {
           console.log(response);
@@ -411,7 +411,7 @@ ngOnInit(): void {
         console.log('Blend changes data: ', data);
         // Map the API response to BlendChange
         const blendChanges: BlendChange[] = data.map(item => ({
-          deliveredOn: item.CHANGE_EDT,
+          changedOn: item.CHANGE_EDT,
           cokePlant: item.COKE_PLANT_NO.toString(),
           previousBlend: this.mapBlend(+item.PREVIOUS_BLEND_ID, data),
           newBlend: this.mapBlend(+item.BLEND_ID, data),
@@ -419,8 +419,8 @@ ngOnInit(): void {
           operator: item.CHANGE_USR_CD
         }));
   
-        // Sort blendChanges by deliveredOn in descending order
-        blendChanges.sort((a, b) => b.deliveredOn.localeCompare(a.deliveredOn));
+        // Sort blendChanges by changedOn in descending order
+        blendChanges.sort((a, b) => b.changedOn.localeCompare(a.changedOn));
   
         // Assign sorted blendChanges to dataSource
         this.blendLogs = blendChanges;
@@ -484,7 +484,7 @@ ngOnInit(): void {
   //         map(employeeNames => {
   //           // Map the API response to BlendChange
   //           return data.map((item, index) => ({
-  //             deliveredOn: new Date(item.CHANGE_EDT), // Convert to Date if necessary
+  //             changedOn: new Date(item.CHANGE_EDT), // Convert to Date if necessary
   //             cokePlant: item.COKE_PLANT_NO.toString(), // Convert to string if necessary
   //             previousBlend: this.mapBlend(+item.PREVIOUS_BLEND_ID, data),
   //             newBlend: this.mapBlend(+item.BLEND_ID, data),

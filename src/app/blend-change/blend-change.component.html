@@ -14,25 +14,25 @@
   >Add New Blend</button>
 
   <table mat-table [dataSource]="blendLogs" class="mat-elevation-z8">
-    <!-- Delivered On Column -->
-    <ng-container matColumnDef="deliveredOn">
-      <th mat-header-cell *matHeaderCellDef> Delivered On </th>
+    <!-- Changed On Column -->
+    <ng-container matColumnDef="changedOn">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> Changed On </th>
       <td mat-cell *matCellDef="let element; let i = index">
         <div *ngIf="!operation_hide; else dateDisplay">
           <mat-form-field>
-            <mat-label>Delivered On</mat-label>
-            <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" [(ngModel)]="element.deliveredOn" (dateChange)="onDateChange($event, element.deliveredOn, i + 1 + ': Delivered On')" readonly required>
+            <mat-label>Changed On</mat-label>
+            <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" [(ngModel)]="element.changedOn" (dateChange)="onDateChange($event, element.changedOn, i + 1 + ': Changed On')" readonly required>
             <mat-datepicker-toggle matSuffix [for]="$any(picker)"></mat-datepicker-toggle>
             <ngx-mat-datetime-picker #picker [showSpinners]="true" [showSeconds]="true" [stepHour]="1" [stepMinute]="1" [stepSecond]="1"
               [enableMeridian]="true" [touchUi]="true">
             </ngx-mat-datetime-picker>
-            <!-- <mat-error *ngIf="!element.deliveredOn">
+            <!-- <mat-error *ngIf="!element.changedOn">
               Required
             </mat-error> -->
           </mat-form-field>
         </div>
         <ng-template #dateDisplay>
-          {{ element.deliveredOn | date: 'yyyy-MM-dd hh:mm:ss a' }}
+          {{ element.changedOn | date: 'yyyy-MM-dd hh:mm:ss a' }}
         </ng-template>
       </td>
     </ng-container>
@@ -319,7 +319,7 @@
         <div class="button-container">
           <button mat-button color="accent" 
           [disabled]="operation_hide || 
-          !log.deliveredOn || !log.cokePlant ||
+          !log.changedOn || !log.cokePlant ||
           !log.newBlend.coalAPct || log.newBlend.coalAPct.invalid || 
           !log.newBlend.coalBPct || log.newBlend.coalBPct.invalid || 
           !log.newBlend.coalCPct || log.newBlend.coalCPct.invalid" 
