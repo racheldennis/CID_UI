@@ -15,7 +15,7 @@
 
 
   <!-- <mat-card> -->
-    <table mat-table [dataSource]="pagedShiftLogs" class="mat-elevation-z8" >
+    <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8" >
       <!-- Action Column -->
       <ng-container matColumnDef="action">
         <th mat-header-cell *matHeaderCellDef> Action </th>
@@ -31,8 +31,8 @@
 
       <!-- Shift Date Column -->
       <ng-container matColumnDef="shiftDate">
-        <th mat-header-cell *matHeaderCellDef> Shift Date </th>
-        <td mat-cell *matCellDef="let log"> {{ log.shiftDate |date: 'yyyy-MM-dd hh:mm a' }} </td>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Shift Date </th>
+        <td mat-cell *matCellDef="let log"> {{ log.shiftDate |date: 'yyyy-MM-dd' }} </td>
       </ng-container>
 
       <!-- Shift Column -->
@@ -74,14 +74,15 @@
       <tr mat-row *matRowDef="let log; columns: displayedColumns;"
           [class.highlighted-row]="log.action === highlightedAction">
     </table>
-    <mat-paginator [length]="totalItems"
+    <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 50, 100, 250]"></mat-paginator>
+    <!-- <mat-paginator [length]="totalItems"
                     [pageSizeOptions]="pageSizeOptions"
                    [pageSize]="pageSize"
                    [pageIndex]="pageIndex"
                    (page)="onPageChange($event)"
                    showFirstLastButtons
                    aria-label="Select page of periodic elements">
-    </mat-paginator>
+    </mat-paginator> -->
   <!-- </mat-card> -->
 </div>
 
@@ -93,7 +94,7 @@
         <!-- Shift Code (Radio Buttons) -->
         <mat-label>Shift Code:</mat-label>
         <div>
-          <mat-radio-group [(ngModel)]="newShift.shiftCd" name="shift" required>
+          <mat-radio-group [(ngModel)]="newShift.shiftCd" name="shift" required (input)="onInputChange()">
                     <mat-radio-button [value]="'D'" [disabled]="usedShiftCd === 'D'">
                 Day</mat-radio-button>
                 <mat-radio-button [value]="'N'" [disabled]="usedShiftCd === 'N'">
@@ -104,7 +105,7 @@
      <!-- Crew (Radio Buttons) -->
      <mat-label>Crew:</mat-label>
      <div>
-     <mat-radio-group [(ngModel)]="newShift.crew" name="crew" required>
+     <mat-radio-group [(ngModel)]="newShift.crew" name="crew" required (input)="onInputChange()">
        <mat-radio-button *ngFor="let crew of ['A', 'B', 'C', 'D']" [value]="crew">{{ crew }}</mat-radio-button>
      </mat-radio-group>
     </div>

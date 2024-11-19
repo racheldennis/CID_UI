@@ -15,10 +15,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'; 
 import { HttpClient } from '@angular/common/http';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
 import { TabService } from '../services/tab.service';
 import { AuthService } from '../services/CPCH_API/auth.service';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
+import { SaveChangesService } from '../services/save-changes.service';
 
 
 export interface ShiftLog {
@@ -49,7 +50,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   // , 'delete'];
   // shiftLogs = ELEMENT_DATA;
   shiftLogs: ShiftLog[] = [];
-  pagedShiftLogs: ShiftLog[] = [];
+  dataSource =  new MatTableDataSource<ShiftLog>();
+  // pagedShiftLogs: ShiftLog[] = [];
   // pagedShiftLogs = new MatTableDataSource<ShiftLog>([]);
   startEdt = ''; // Replace with actual start date if needed
   endEdt = ''; // Replace with actual end date if needed
@@ -73,7 +75,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   @ViewChild('shiftDialogTemplate', { static: true }) shiftDialogTemplate!: TemplateRef<any>;
   // @ViewChild('shiftDialog', { static: true }) shiftDialog!: TemplateRef<any>;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
-  // @ViewChild(MatSort) sort!: MatSort;
+  @ViewChild(MatSort) sort!: MatSort;
   pageSizeOptions: number[] = [];
   pageSize: number = 10;
   pageIndex: number = 0;
@@ -91,6 +93,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   usedShiftCd!: string;
 
 
+  private snackBarRef: MatSnackBarRef<any> | null = null;
+  private adGroupsLoadedSubscription!: Subscription;
 
   constructor(
     private authService: AuthService,
@@ -101,6 +105,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     private http: HttpClient,
     private snackBar: MatSnackBar,
     private tabService: TabService,
+    private saveChangesService: SaveChangesService
     ) { }
 
   ngOnInit(): void {
@@ -148,16 +153,9 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     this.getUser();
     this.getEmployeeData();
     this.getCoalShiftDataForToday();
-
-
-        // Fetch data only if it hasn't been loaded yet
-        // if (this.shiftsDataService.getShiftLogs().length === 0) {
-        //   this.fetchShiftLogs();
-        //   console.log("Shift logs: ", this.shiftLogs);
-        // } else {
-        //   this.shiftLogs = this.shiftsDataService.getShiftLogs();
-        //   this.selectedShift();
-        // }
+    // this.requiredValuesStatus();
+    // this.setTabStatus();
+    this.setPageForHighlightedRow();
    
   }
 
@@ -173,6 +171,22 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     }
   }
 
+  dialogInit(){
+    this.newShift = {
+      crew: '',
+      // empl2No: {emplNo: '', emplName: ''},
+      // empl3No: {emplNo: '', emplName: ''},
+      operator: this.currentuser,
+      rptDate: new Date().toISOString(),
+      shiftCd: ''
+    };  
+  }
+
+  onInputChange(unsavedData?: string): void {
+  
+    this.saveChangesService.setUnsavedChanges(true, unsavedData);
+    console.log('Unsavedchanges true' + unsavedData);
+  }
   openShiftDialog(log?: any): void {
     this.dialogData = log ? { ...log } : { action: 0, shiftDate: '', comment: '', operator: '' };
     const dialogRef = this.dialog.open(this.shiftDialogTemplate, {
@@ -187,9 +201,24 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   }
   
 
-  closeShiftDialog(): void {
-    this.dialogVisible = false;
+  async closeShiftDialog(): Promise<void> {
+    // this.dialogVisible = false;
+    // this.dialog.closeAll();
+    this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
+      if (unsavedChanges) { 
+      const confirmed = await ConfirmationDialogComponent.showCancelWarning(this.dialog);
+        if (confirmed) {
+          this.dialog.closeAll(); // Proceed with closing the dialog
+          this.saveChangesService.setUnsavedChanges(false);
+          this.dialogInit();
+        }
+      }
+      else{
     this.dialog.closeAll();
+        this.saveChangesService.setUnsavedChanges(false);
+        this.dialogInit();
+      }
+    });
   }
 
   saveShiftDialog(): void {
@@ -304,6 +333,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       this.coalShiftService.saveData(this.newShift.rptDate, this.newShift.shiftCd, this.newShift.crew, this.newShift.operator).subscribe({
         next: (result: number) => {
           if (result && result != -1) {
+            this.saveChangesService.setUnsavedChanges(false);
             console.log(`Data saved successfully with ID: ${result}`);
             this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
               duration: 3000, // Duration in milliseconds
@@ -350,9 +380,11 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
 
   
-  // ngAfterViewInit() {
-  //   this.pagedShiftLogs.sort = this.sort;
-  // }
+  ngAfterViewInit() {
+    this.dataSource.sort = this.sort;
+    this.dataSource.paginator = this.paginator;
+
+  }
 
   isWithin13Hours(shiftDate: string): boolean {
     const currentDate = new Date();
@@ -443,7 +475,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     );
   }
         
-  private updateOpName(emplNo: number, shiftLog: ShiftLog): void {
+  private updateOpName(emplNo: string, shiftLog: ShiftLog): void {
     this.coalShiftService.getEmployeeData(emplNo).subscribe({
       next: (employee: EmplModel) => {
         // if (employee.NOVL_IDENT_NAME && employee.NOVL_IDENT_NAME != " "){
@@ -453,7 +485,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         //   shiftLog.operator = employee.LOGIN_IDENT_NAME;
         //   shiftLog.operator = emplNo.toString(); // Assuming 'name' is the property in EmplModel that you want to use for operator
         // }
-        this.updatePagedData(); // Call updatePagedData after the operator is updated
+        // this.updatePagedData(); // Call updatePagedData after the operator is updated
       },
       error: error => {
         console.error(`Error fetching employee data for EMPL_NO ${emplNo}:`, error);
@@ -477,11 +509,14 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         }));
 
         this.disableAddShift();
-        this.updatePagedData();
+        // this.updatePagedData();
 
         this.shiftLogs.forEach(shiftLog => {
-          this.updateOpName(shiftLog.operator as unknown as number, shiftLog); // Assuming operator is initially an employee number
+          this.updateOpName(shiftLog.operator as unknown as string, shiftLog); // Assuming operator is initially an employee number
         });
+
+        this.dataSource.data = this.shiftLogs;
+        this.dataSource.paginator = this.paginator;
       },
       error: error => {
         console.error('Error fetching coalShift Logs:', error);
@@ -505,10 +540,16 @@ export class ShiftsComponent implements OnInit, OnDestroy {
             verticalPosition: 'bottom'
           });
           this.shiftLogs = this.shiftLogs.filter(data => data !== element);
-          this.getShiftComments();
-          this.coalShiftService.setSelectedShiftRptNo(0);
-          this.selectedShift();
-          this.getCoalShiftDataForToday();
+          
+          this.dataSource.data = this.shiftLogs;
+          this.dataSource.paginator = this.paginator;
+
+          
+          // this.getShiftComment();
+          // this.coalShiftService.setSelectedShiftRptNo(0);
+          // this.selectedShift();
+          // this.getCoalShiftDataForToday();
+          window.location.href = '/cml2/CID/';
 
         } else {
           this.snackBar.open('Failed to delete data', 'Close', {
@@ -534,7 +575,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
   // processComment(comment: any): string {
   //   // Check if comment is null, 'NULL', an object, or '[object Object]' and return an empty string
-  //   // console.log("comments value and type (processComment):", this.shiftLogs[comment], typeof(this.shiftLogs[comment]) );
+  //   // console.log("comment value and type (processComment):", this.shiftLogs[comment], typeof(this.shiftLogs[comment]) );
   //   // console.log("comment** value and type (processComment):", comment, typeof(comment) );
 
 
@@ -546,22 +587,49 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   //   return comment;
   // }
 
-  onPageChange(event: PageEvent) {
-    this.pageSize = event.pageSize;
-    this.pageIndex = event.pageIndex;
-    this.updatePagedData();
+  setPageForHighlightedRow() { //fix
+    // Find the index of the highlighted row in the data source
+    const highlightedIndex = this.dataSource.data.findIndex(log => log.action === this.highlightedAction);
+
+    if (highlightedIndex !== -1) {
+      // Calculate the page that contains the highlighted row
+      const pageIndex = Math.floor(highlightedIndex / this.pageSize);
+
+      // Set paginator to that page with a delay to ensure correct rendering
+      setTimeout(() => {
+        this.paginator.pageIndex = pageIndex;
+        this.paginator._changePageSize(this.pageSize); // Refresh paginator
+      }, 0);
+    }
   }
 
-  private updatePagedData() {
-    const startIndex = this.pageIndex * this.pageSize;
-    const endIndex = startIndex + this.pageSize;
-    this.pagedShiftLogs = this.shiftLogs.slice(startIndex, endIndex);
-    this.totalItems = this.shiftLogs.length;
+  // onPageChange(event: PageEvent) {
+  //   this.pageSize = event.pageSize;
+  //   this.pageIndex = event.pageIndex;
+  //   this.updatePagedData();
+  // }
 
-    // Update pageSizeOptions based on totalItems
-    const numberOfOptions = Math.ceil(this.totalItems / 100); // Example: Change 100 to your desired increment
-    this.pageSizeOptions = [5, 10].concat(Array.from({ length: numberOfOptions }, (_, i) => (i + 1) * 100));
-  }
+  // private updatePagedData() {
+  //   const startIndex = this.pageIndex * this.pageSize;
+  //   const endIndex = startIndex + this.pageSize;
+  //   this.pagedShiftLogs = this.shiftLogs.slice(startIndex, endIndex);
+  //   this.totalItems = this.shiftLogs.length;
+  
+  //   // Set base pageSizeOptions and calculate the largest 100s-based option
+  //   const numberOfOptions = Math.ceil(this.totalItems / 100);
+  //   const baseOptions = [5, 10];
+  //   const calculatedOptions = Array.from({ length: numberOfOptions }, (_, i) => (i + 1) * 100);
+  
+  //   // Add an additional option that is greater than totalItems if needed
+  //   const maxCalculatedOption = calculatedOptions[calculatedOptions.length - 1];
+  //   if (maxCalculatedOption <= this.totalItems) {
+  //     calculatedOptions.push(maxCalculatedOption + 100);
+  //   }
+  
+  //   // Combine base and calculated options
+  //   this.pageSizeOptions = baseOptions.concat(calculatedOptions);
+  // }
+
 
   // private updatePagedData() {
   //   // Update the data in MatTableDataSource
