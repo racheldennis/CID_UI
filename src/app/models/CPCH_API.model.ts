@@ -1,3 +1,21 @@
+export interface CoalBlendsModel {
+  BLEND_ID: string,
+  PREVIOUS_BLEND_ID: string,
+  COKE_PLANT_NO: string,
+  COAL_A_PCT: string,
+  COAL_B_PCT: string,
+  COAL_C_PCT: string,
+  COAL_D_PCT: string,
+  COAL_A_NAME: string,
+  COAL_B_NAME: string,
+  COAL_C_NAME: string,
+  COAL_D_NAME: string,
+  COMNT: string,
+  CHANGE_EDT: string,
+  CHANGE_EST: string,
+  CHANGE_USR_CD: string
+}
+
 export interface CoalBulkMoistModel {
   INPUT_EST: string,
   INPUT_EDT: string,
@@ -9,7 +27,49 @@ export interface CoalBulkMoistModel {
   EMPL_NAME: string,
   H2O_FLG: string,
   OIL_FLW: string
-  }
+}
+
+export interface CoalEquipNamesModel {
+  COAL_EQUIP_CD: string,
+  COAL_EQUIP_NAME: string
+}
+
+export interface CoalNamesModel {
+  COAL_TYPE_CD: string,
+  COAL_NAME: string
+}
+
+export interface CoalRunSummaryModel {
+  OP_CD: string,
+  TOTAL_TONS: string,
+  TOTAL_MINUTES: string
+}
+
+export interface CoalRunSupplyModel {
+  SHIFT_RPT_NO: string,
+  OP_CD: string,
+  START_TIME_EDT: string,
+  END_TIME_EDT: string,
+  START_TIME_EST: string,
+  END_TIME_EST: string,
+  UPD_EST: string,
+  UPD_EDT: string,
+  EMPL_NO: string,
+  EVENT_MIN: string,
+  TONS: string,
+  COMNT: string,
+  SEQ_ID: string
+}
+
+export interface CoalScraprLogModel {
+  SCRAPR_LOG_ID: string,
+  SHIFT_RPT_NO: string,
+  COAL_TYPE_CD: string,
+  COAL_NAME: string,
+  LOAD_EDT: string,
+  EQUIP_CD: string,
+  CHG_USR_CD: string
+}
 
 export interface CoalShiftModel{
   CREW_CD: string,
@@ -39,7 +99,14 @@ export interface CoalShiftModel{
   BUILD_UP_COND_COMNTS: string,
   RUBBER_SIDE_ADJ_FLG: string,
   RUBBER_SIDE_ADJ_COMNT: string,
-  OP_EMPL_NO: string
+  OP_EMPL_NO: string,
+  COMPL_FLG: string,
+  COMPL_CMNT: string
+}
+
+export interface CoalShiftComplModel {
+  COMPL_FLG: string,
+  COMPL_CMNT: string
 }
 
 export interface CoalShiftCrewModel {
@@ -47,6 +114,20 @@ export interface CoalShiftCrewModel {
   EMPL_NO: string,
   HRS_CNT: string,
   POS_FLG: string
+}
+
+export interface CoalUsageModel {
+  COAL_USAGE_ID: string,
+  SHIFT_RPT_NO: string,
+  COAL_NAME: string,
+  CP2_BLEND_PCT: string,
+  CP3_BLEND_PCT: string,
+  CP2_BLEND_ID: string,
+  CP3_BLEND_ID: string,
+  SCRPR_LOAD_CNT: string,
+  BIN_ID: string,
+  COAL_FLW_DESC: string,
+  COMNT: string
 }
 
 export interface EmplModel {
@@ -74,79 +155,6 @@ export interface EmplModel {
   SAP_EMPL_SUB_GRP_DESC: string,
   SAP_ORG_UNIT: string,
   SAP_ORG_UNIT_SHORT_DESC: string
-}
-
-export interface CoalBlendsModel {
-  BLEND_ID: string,
-  PREVIOUS_BLEND_ID: string,
-  COKE_PLANT_NO: string,
-  COAL_A_PCT: string,
-  COAL_B_PCT: string,
-  COAL_C_PCT: string,
-  COAL_D_PCT: string,
-  COAL_A_NAME: string,
-  COAL_B_NAME: string,
-  COAL_C_NAME: string,
-  COAL_D_NAME: string,
-  COMNT: string,
-  CHANGE_EDT: string,
-  CHANGE_USR_CD: string
-}
-
-export interface CoalNamesModel {
-  COAL_TYPE_CD: string,
-  COAL_NAME: string
-}
-
-export interface CoalEquipNamesModel {
-  COAL_EQUIP_CD: string,
-  COAL_EQUIP_NAME: string
-}
-
-export interface CoalScraprLogModel {
-  SCRAPR_LOG_ID: string,
-  SHIFT_RPT_NO: string,
-  COAL_TYPE_CD: string,
-  COAL_NAME: string,
-  LOAD_EDT: string,
-  EQUIP_CD: string,
-  CHG_USR_CD: string
-}
-
-export interface CoalUsageModel {
-  COAL_USAGE_ID: string,
-  SHIFT_RPT_NO: string,
-  COAL_NAME: string,
-  CP2_BLEND_PCT: string,
-  CP3_BLEND_PCT: string,
-  CP2_BLEND_ID: string,
-  CP3_BLEND_ID: string,
-  SCRPR_LOAD_CNT: string,
-  BIN_ID: string,
-  COAL_FLW_DESC: string,
-  COMNT: string
-}
-
-export interface CoalRunSupplyModel {
-  SHIFT_RPT_NO: string,
-  OP_CD: string,
-  START_TIME_EDT: string,
-  END_TIME_EDT: string,
-  START_TIME_EST: string,
-  END_TIME_EST: string,
-  UPD_EST: string,
-  UPD_EDT: string,
-  EMPL_NO: string,
-  EVENT_MIN: string,
-  TONS: string,
-  COMNT: string,
-  SEQ_ID: string
-}
-
-export interface CoalRunSummaryModel {
-  OP_CD: string,
-  TOTAL_TONS: string,
-  TOTAL_MINUTES: string
 }
 
 export interface MaintDataModel {
