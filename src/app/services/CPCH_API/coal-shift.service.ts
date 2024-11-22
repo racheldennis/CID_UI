@@ -12,19 +12,21 @@ export class CoalShiftService {
   // apiUrl = 'http://passtg/cml2/coke_apis/CPCH_API/CoalShift/CoalShiftData/'
     apiUrl = this._baseApiUrl.BaseApi + 'CoalShift/CoalShiftData/'
 
-  private selectedShiftRptNoSubject: BehaviorSubject<number | null> = new BehaviorSubject<number | null>(null);
-
+    private selectedShiftSubject: BehaviorSubject<{ shiftRptNo: number | null; warn: boolean }> = 
+    new BehaviorSubject<{ shiftRptNo: number | null; warn: boolean }>({ shiftRptNo: null, warn: true });
+  
     constructor(private http: HttpClient, private _baseApiUrl: BaseApiUrl) {}
 
-  setSelectedShiftRptNo(shiftRptNo: number | null) {
-    console.log("SHIFT_RPT_NO selected: ", shiftRptNo);
-    this.selectedShiftRptNoSubject.next(shiftRptNo);
-  }
-
+    setSelectedShiftRptNo(shiftRptNo: number | null, warn: boolean = true): void {
+      console.log("SHIFT_RPT_NO selected:", shiftRptNo, "Warn:", warn);
+      this.selectedShiftSubject.next({ shiftRptNo, warn });
+    }
+    
   // Method to get the selected TURN_NO
-  getSelectedShiftRptNo(): Observable<number | null> {
-    return this.selectedShiftRptNoSubject.asObservable();
+  getSelectedShiftRptNo(): Observable<{ shiftRptNo: number | null; warn: boolean }> {
+    return this.selectedShiftSubject.asObservable();
   }
+  
   // Method to delete data
   deleteData(shiftRptNo: number): Observable<boolean> {
     const params = new HttpParams()
