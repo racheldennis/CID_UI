@@ -203,6 +203,17 @@ ngOnInit(): void {
     // this.sort.sortChange.emit();      // Trigger the sorting change
   }
 
+  isWithin2Hours(blendDate: string): boolean {
+    const currentDate = new Date();
+    const blendDateObj = new Date(blendDate);
+
+    // Calculate the difference in milliseconds
+    const differenceInMilliseconds = Math.abs(currentDate.getTime() - blendDateObj.getTime());
+    const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60); // Convert milliseconds to hours
+    
+    return differenceInHours <= 2;
+  }
+
   onInputChange(unsavedData?: string): void {
   
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
@@ -716,8 +727,8 @@ ngOnInit(): void {
         next: (result: boolean) => {
           if (result) {
             console.log(`Data saved successfully`);
-            this.snackBar.open(`Data saved successfully`, 'Close', {
-              duration: 3000, // Duration in milliseconds
+            this.snackBar.open(`Data saved successfully. You have 2 hours from now to make changes to the new Blend.`, 'Close', {
+              duration: 9000, // Duration in milliseconds
               verticalPosition: 'bottom', // Position of the snackbar
               horizontalPosition: 'center', // Position of the snackbar
               panelClass: ['success-snackbar'], // Optional: Custom CSS class
