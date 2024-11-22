@@ -180,10 +180,10 @@ selectedCokePlantNo: number = 0;
     // if (!this.operation_hide && !this.isView) {
       if (!this.operation_hide) {
             this.operatorColumns.push('action');
-      this.coalUsageColumns.push('action');
+      // this.coalUsageColumns.push('action');
     } else {
       this.operatorColumns = this.operatorColumns.filter(column => column !== 'action');
-      this.coalUsageColumns = this.coalUsageColumns.filter(column => column !== 'action');
+      // this.coalUsageColumns = this.coalUsageColumns.filter(column => column !== 'action');
     }
       // Optionally, you can update local variables or perform other actions based on isView
     

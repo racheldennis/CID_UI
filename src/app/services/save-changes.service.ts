@@ -32,8 +32,8 @@ export class SaveChangesService {
 
   getUnsavedChanges(): Observable<{ unsavedChanges: boolean, unsavedData: string }> {
     return of({
-      unsavedChanges: this.unsavedChanges,
-      unsavedData: this.unsavedData
+      unsavedChanges: this.unsavedChanges || false,
+      unsavedData: this.unsavedData || ''
     });
   }
 
