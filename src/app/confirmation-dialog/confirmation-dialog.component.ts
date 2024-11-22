@@ -55,8 +55,21 @@ export class ConfirmationDialogComponent {
       width: '400px',
       data: {
         dialogType: 'unsaved', // Set the dialog type
-        message: `You have unsaved changes: ${unsavedData}. Would you like to leave this page? Your changes will be discarded if you proceed.`,
+        message: `You have unsaved changes: ${unsavedData}.<br><br>Would you like to leave this page? Your changes will be discarded if you proceed.`,
         confirmButton: 'Leave Page',
+        cancelButton: 'Cancel',
+      },
+    });
+    return dialogRef.afterClosed().toPromise();
+  }
+
+  static async showIncompleteShiftLogWarning(dialog: MatDialog, shiftRptNo: string, warningComnt: string): Promise<boolean> {
+    const dialogRef = dialog.open(ConfirmationDialogComponent, {
+      width: '400px',
+      data: {
+        dialogType: 'incomplete', // Set the dialog type
+        message: `Shift: ${shiftRptNo} has required fields that are missing data in the following tab(s): ${warningComnt}<br><br>Are you sure you would like to create a new Shift?<br><br>You will no longer receive warnings for missing required data for Shift: ${shiftRptNo}.`,
+        confirmButton: 'Continue',
         cancelButton: 'Cancel',
       },
     });
