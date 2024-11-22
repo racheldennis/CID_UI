@@ -316,22 +316,29 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     }
 
 
-  openShiftDialog(log?: any): void {
-    if (this.selectedFlg){
-    this.dialogData = log ? { ...log } : { action: 0, shiftDate: '', comment: '', operator: '' };
-    const dialogRef = this.dialog.open(this.shiftDialogTemplate, {
-      width: '300px',  // Customize dialog size as needed
-      data: this.dialogData  // Pass data to the dialog if necessary
-    });
-  
-    dialogRef.afterClosed().subscribe(result => {
-      console.log('The dialog was closed', result);
-      // Handle any logic after closing the dialog
-    });
-  }
-  else{
-    this.noAccessSnackBar();
-  }
+  async openShiftDialog(log?: any): Promise<void> {
+    let confirmed = false;
+    if (!this.selectedFlg && this.highlightedAction !== null){
+      confirmed = await ConfirmationDialogComponent.showIncompleteShiftLogWarning(this.dialog, this.highlightedAction.toString(), this.selectedComplComnt);
+    }
+
+    if (confirmed || this.selectedFlg){
+      this.dialogData = log ? { ...log } : { action: 0, shiftDate: '', comment: '', operator: '' };
+      const dialogRef = this.dialog.open(this.shiftDialogTemplate, {
+        width: '300px',  // Customize dialog size as needed
+        data: this.dialogData  // Pass data to the dialog if necessary
+      });
+    
+      dialogRef.afterClosed().subscribe(result => {
+        console.log('The dialog was closed', result);
+        // Handle any logic after closing the dialog
+      });
+    }
+    
+  // }
+  // else{
+  //   this.noAccessSnackBar();
+  // }
   }
   
 

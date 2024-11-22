@@ -7,10 +7,16 @@
   </ng-container>
 </ng-template>
 <ng-template #unsavedTemplate>
-  <ng-container *ngIf="dialogType === 'unsaved'">
+  <ng-container *ngIf="dialogType === 'unsaved'; else ignoreTemplate">
     <ng-container *ngTemplateOutlet="unsavedChangesDialog"></ng-container>
   </ng-container>
 </ng-template>
+<ng-template #ignoreTemplate>
+  <ng-container *ngIf="dialogType === 'incomplete'">
+    <ng-container *ngTemplateOutlet="incompleteShiftLogDialog"></ng-container>
+  </ng-container>
+</ng-template>
+
 
 <ng-template #cancelDialog>
   <h2 mat-dialog-title>Cancel Warning!</h2>
@@ -36,9 +42,20 @@
 
 <ng-template #unsavedChangesDialog>
   <h2 mat-dialog-title>Unsaved Changes Warning!</h2>
-  <mat-dialog-content>
-    <p>{{ data.message }}</p>
-  </mat-dialog-content>
+  <div mat-dialog-content>
+    <p [innerHTML]="data.message"></p>
+  </div>
+  <mat-dialog-actions class="mat-mdc-dialog-actions">
+    <button mat-button (click)="onConfirm()">{{ data.confirmButton }}</button>
+    <button mat-button (click)="onCancel()">{{ data.cancelButton }}</button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #incompleteShiftLogDialog>
+  <h2 mat-dialog-title>Incomplete Shift Log Warning!</h2>
+  <div mat-dialog-content>
+    <p [innerHTML]="data.message"></p>
+  </div>
   <mat-dialog-actions class="mat-mdc-dialog-actions">
     <button mat-button (click)="onConfirm()">{{ data.confirmButton }}</button>
     <button mat-button (click)="onCancel()">{{ data.cancelButton }}</button>
