@@ -71,6 +71,7 @@ export class AuthService {
 
   // Check if user has admin access
   getAdminAccess(): boolean {
+    //return true; // test
     return this.ActiveDirectorySecurity.groups.some(group => 
       group.groupName === "AMERICAS\\DOF-CokeCoalShiftReportAdmin" && group.isInGroup
     );
@@ -78,6 +79,7 @@ export class AuthService {
 
   // Check if user has admin access
   getOpAccess(): boolean {
+    //return true; // test
     return this.ActiveDirectorySecurity.groups.some(group => 
       group.groupName === "AMERICAS\\DOF-CokeCoalShiftReportUsers" && group.isInGroup
     );
@@ -85,8 +87,9 @@ export class AuthService {
 
       // Check if user has admin access
   getUserAccess(): boolean {
-    return this.ActiveDirectorySecurity.groups.some(
-      group => group.groupName === "AMERICAS\\DOF-CokeCoalShiftReportView" && group.isInGroup
+    //return true; // test
+    return this.ActiveDirectorySecurity.groups.some(group => 
+      group.groupName === "AMERICAS\\DOF-CokeCoalShiftReportView" && group.isInGroup
     );
   }
 

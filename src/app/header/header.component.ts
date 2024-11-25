@@ -45,6 +45,7 @@ export class HeaderComponent implements OnInit {
   currentTab: string; // Holds the currently selected tab
   adminAccess: boolean = false;
   opAccess: boolean = false;
+  userAccess: boolean = true;
   isUser: boolean = false;
   tabAsterick: boolean = false;
   selectedShift: number | null = null;
@@ -162,8 +163,11 @@ export class HeaderComponent implements OnInit {
 
     this.adminAccess = this.authService.getAdminAccess();
     this.opAccess = this.authService.getOpAccess();
+    this.userAccess = this.authService.getUserAccess();
+    console.log('ACCESS: ADMIN, OP, USER:', this.adminAccess, this.opAccess, this.userAccess);
+
     this.authService.setOperationHide(!(this.adminAccess || this.opAccess));
-    // this.authService.setOperationHide(true); // test user access
+    // this.authService.setOperationHide(this.userAccess); // test user access
 
     // Subscribe to tab enabling state from tabService
     this.tabService.getTabsEnabled().subscribe(enabled => {
@@ -254,7 +258,7 @@ export class HeaderComponent implements OnInit {
 
   updateSubNavLinkLabels() {
     console.log('updateSubNav ophide', this.operation_hide);
-    // if (!this.operation_hide){
+    if (!this.userAccess){
     let anyTabStatusTrue = false;
   
     this.subNavLinks = this.subNavLinks.map(link => {
@@ -272,6 +276,7 @@ export class HeaderComponent implements OnInit {
   
     // Set tabAsterick based on whether any tabStatus is true
         this.tabAsterick = anyTabStatusTrue;
+  }
   }
   
 

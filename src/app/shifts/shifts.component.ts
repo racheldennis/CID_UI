@@ -285,7 +285,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
             this.selectedComplComnt = complComnt;
 
             // Show snackbar with the list of restricted tabs if any
-            if (complFlag) {
+            if (complFlag && !this.operation_hide) {
               // this.tabService.getTabsEnabled().subscribe({
               //   next: (value) => {
               //     if (value){
@@ -598,15 +598,17 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   }
 
   noAccessSnackBar(){
-    this.snackBar.open(
-      `Shift Access Denied: The following tab(s) for Shift ${this.highlightedAction} have required values that are not saved: ${this.selectedComplComnt}.`,
-      'Close',
-      {
-        verticalPosition: 'top',
-        horizontalPosition: 'center',
-        duration: 6000
-      }
-    );
+    if (!this.operation_hide){
+      this.snackBar.open(
+        `Shift Access Denied: The following tab(s) for Shift ${this.highlightedAction} have required values that are not saved: ${this.selectedComplComnt}.`,
+        'Close',
+        {
+          verticalPosition: 'top',
+          horizontalPosition: 'center',
+          duration: 6000
+        }
+      );
+    }
   }
 
   onEditModeClick(log: ShiftLog) {
@@ -647,8 +649,9 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       // Check if highlightedAction is 0 or null
       if (this.highlightedAction === null || this.highlightedAction === 0) {
         // Show MatSnackBar prompt
+        const text = !this.operation_hide ? 'No Shift is selected. Please select a Shift or add a new shift.' : 'No Shift is selected. Please select a Shift.';
         this.snackBar.open(
-          'No Shift is selected. Please select a Shift or add a new shift.', 
+          text, 
           'Close', 
           { duration: 5000,
             verticalPosition: 'bottom',  // Position the snackbar at the top

@@ -106,7 +106,7 @@
 <ng-container matColumnDef="newBlend">
   <th mat-header-cell *matHeaderCellDef> New Blend </th>
   <td mat-cell *matCellDef="let element; let i = index">
-    <!-- <div *ngIf="!operation_hide && isWithin2Hours(element.changedOn); else newBlendDisplay"> -->
+    <div *ngIf="!operation_hide; else newBlendDisplay">
       <!-- Display input fields for selecting coal type and entering percent -->
       <div *ngIf="element.newBlend" class="blend-container">
         <div *ngIf="element.newBlend.coalAName">
@@ -261,9 +261,9 @@
         </div>
         </div>
         
-    <!-- </div> -->
+    </div>
     <ng-template #newBlendDisplay>
-    <!-- <div *ngIf="operation_hide"> -->
+    <div *ngIf="operation_hide">
       <!-- Display coal types and percentages when operation_hide is true -->
       <div *ngIf="element.newBlend.coalAName">
         {{ element.newBlend.coalAName }}: {{ element.newBlend.coalAPct }}%
@@ -277,7 +277,7 @@
       <div *ngIf="element.newBlend.coalDName !== ''">
         {{ element.newBlend.coalDName }}: {{ element.newBlend.coalDPct }}%
       </div>
-    <!-- </div> -->
+    </div>
   </ng-template>
   </td>
 </ng-container>
