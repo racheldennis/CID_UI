@@ -217,7 +217,7 @@ ngOnInit(): void {
   onInputChange(unsavedData?: string): void {
   
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
-    console.log('Unsavedchanges true' + unsavedData);
+    // console.log('Unsavedchanges true' + unsavedData);
   }
 
   formatDate(date: string): string {
@@ -378,7 +378,6 @@ ngOnInit(): void {
           this.formatDate(element.changedOn),
           element.operator).subscribe(
         response => {
-          console.log(response);
           if (response) {
             // this.dataSource.data = [element, ...this.dataSource.data];
             this.getBlendChanges();
@@ -599,7 +598,6 @@ ngOnInit(): void {
   }
 
   onDateChange(event: any, changeValue: any, unsavedData?: string) {
-    console.log(event.value);
     const date = new Date(event.value).toLocaleString('en-CA', {
       year: 'numeric',
       month: '2-digit',
@@ -609,12 +607,12 @@ ngOnInit(): void {
       second: '2-digit',
       hour12: false
     }).replace(/,/, ' ').replace(/:/g, ':').replace(/\//g, '-');
-    console.log('formattedLoadTime: ', date);
+    // console.log('formattedLoadTime: ', date);
     changeValue = date;
 
     if (unsavedData != undefined){
       this.saveChangesService.setUnsavedChanges(true, unsavedData);
-      console.log('Unsavedchanges true' + unsavedData);
+      // console.log('Unsavedchanges true' + unsavedData);
     }
   }
 
@@ -623,13 +621,13 @@ ngOnInit(): void {
     coalPct.control.updateValueAndValidity();
     
     if (element){
-    console.log(`${unsavedData} changed: `, element.newBlend.coalAPct);
+    // console.log(`${unsavedData} changed: `, element.newBlend.coalAPct);
     }
     // Additional logic can go here if needed
 
       this.saveChangesService.setUnsavedChanges(true, unsavedData);
-      console.log('Unsavedchanges true' + unsavedData);
-      console.log(this.saveChangesService.getUnsavedChanges());
+      // console.log('Unsavedchanges true' + unsavedData);
+      // console.log(this.saveChangesService.getUnsavedChanges());
   }
 
   dialogInit(){
@@ -688,7 +686,7 @@ ngOnInit(): void {
           this.dialogInit();
           this.dialog.open(dialogTemplate);
           this.saveChangesService.setUnsavedChanges(false);
-          console.log(this.newBlend);
+          // console.log(this.newBlend);
   
         } 
   
@@ -696,7 +694,7 @@ ngOnInit(): void {
         this.dialogInit();
         this.dialog.open(dialogTemplate);
         this.saveChangesService.setUnsavedChanges(false);
-        console.log(this.newBlend);
+        // console.log(this.newBlend);
   
   
       }
