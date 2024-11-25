@@ -278,10 +278,10 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           next: (shiftFlag: CoalShiftComplModel) => {
             console.log('data getshiftcompletedflag', shiftFlag);
             // Check if COMPL_FLG and COMPL_CMNT are non-object values
-            let complFlag = shiftFlag.COMPL_FLG === 'Y';
+            let complFlag = shiftFlag.COMPL_FLG === 'N';
             console.log('complFlag', complFlag);
             let complComnt = typeof shiftFlag.COMPL_CMNT === 'object' ? '' : shiftFlag.COMPL_CMNT;
-            // this.selectedComplFlg = shiftFlag.COMPL_FLG == 'Y'? true : false;
+            // this.selectedComplFlg = shiftFlag.COMPL_FLG == 'N'? true : false;
             this.selectedComplComnt = complComnt;
 
             // Show snackbar with the list of restricted tabs if any
@@ -425,13 +425,13 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         }
 
         console.log('simplifiedshiftdata', this.simplifiedCoalShiftData);
-        const completedLog = this.simplifiedCoalShiftData[0].COMPL_FLG == 'Y' ? this.simplifiedCoalShiftData[0] : '';
-        // const completedLog = this.simplifiedCoalShiftData.find(log => log.COMPL_FLG == 'Y');
+        const completedLog = this.simplifiedCoalShiftData[0].COMPL_FLG == 'N' ? this.simplifiedCoalShiftData[0] : '';
+        // const completedLog = this.simplifiedCoalShiftData.find(log => log.COMPL_FLG == 'N');
         console.log('completedlog', completedLog);
         if (completedLog) {
           // this.coalShiftService.setSelectedShiftRptNo(this.highlightedAction);
           this.selectedComplComnt = completedLog.COMPL_CMNT;
-          this.selectedComplFlg = completedLog.COMPL_FLG === 'Y';
+          this.selectedComplFlg = completedLog.COMPL_FLG === 'N';
           this.selectedFlg = !this.selectedComplFlg;
           this.setTabStatus();
           this.highlightedAction = +completedLog.SHIFT_RPT_NO || null;

@@ -1337,7 +1337,7 @@ onDataChange(isDataIncomplete: boolean) {
   this.tabService.setTabStatus(isDataIncomplete, '/main');
 
   if (this.shiftRptNo !== null) {
-    let flag = isDataIncomplete ? 'Y' : 'N';
+    let flag = isDataIncomplete ? 'N' : 'Y';
     console.log('setshiftcompletedflag', flag);
 
     // Subscribe to the Observable to get the shift data
@@ -1346,8 +1346,8 @@ onDataChange(isDataIncomplete: boolean) {
         next: (shiftFlag: CoalShiftComplModel) => {
           let complComnt = typeof shiftFlag.COMPL_CMNT === 'object' ? '': shiftFlag.COMPL_CMNT;
 
-      // If the flag is 'N', remove 'Main' based on the current format
-      if (flag === 'N') {
+      // If the flag is 'Y', remove 'Main' based on the current format
+      if (flag === 'Y') {
         if (complComnt === 'Main') {
           // Remove if it's exactly 'Main'
           complComnt = '';
@@ -1369,8 +1369,8 @@ onDataChange(isDataIncomplete: boolean) {
         }
       }
 
-      // If the flag is 'Y' and 'Main' is not in COMPL_CMNT, add it
-      else if (flag === 'Y' && !complComnt.includes('Main')) {
+      // If the flag is 'N' and 'Main' is not in COMPL_CMNT, add it
+      else if (flag === 'N' && !complComnt.includes('Main')) {
         complComnt = complComnt !== '' ? `${complComnt}, Main` : 'Main';
       }
 

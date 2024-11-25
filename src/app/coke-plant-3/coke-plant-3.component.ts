@@ -549,7 +549,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     this.tabService.setTabStatus(isDataIncomplete, '/coke-plant-3');
   
     if (this.shiftRptNo !== null) {
-      let flag = isDataIncomplete ? 'Y' : 'N';
+      let flag = isDataIncomplete ? 'N' : 'Y';
       console.log('setshiftcompletedflag', flag);
   
       // Subscribe to the Observable to get the shift data
@@ -558,8 +558,8 @@ export class CokePlant3Component implements OnInit, OnDestroy {
           next: (shiftFlag: CoalShiftComplModel) => {
             let complComnt = typeof shiftFlag.COMPL_CMNT === 'object' ? '': shiftFlag.COMPL_CMNT;
   
-        // If the flag is 'N', remove 'Coke Plant 3' based on the current format
-        if (flag === 'N') {
+        // If the flag is 'Y', remove 'Coke Plant 3' based on the current format
+        if (flag === 'Y') {
           if (complComnt === 'Coke Plant 3') {
             // Remove if it's exactly 'Coke Plant 3'
             complComnt = '';
@@ -581,8 +581,8 @@ export class CokePlant3Component implements OnInit, OnDestroy {
           }
         }
   
-        // If the flag is 'Y' and 'Coke Plant 3' is not in COMPL_CMNT, add it
-        else if (flag === 'Y' && !complComnt.includes('Coke Plant 3')) {
+        // If the flag is 'N' and 'Coke Plant 3' is not in COMPL_CMNT, add it
+        else if (flag === 'N' && !complComnt.includes('Coke Plant 3')) {
           complComnt = complComnt !== '' ? `${complComnt}, Coke Plant 3` : 'Coke Plant 3';
         }
 
