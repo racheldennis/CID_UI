@@ -296,8 +296,10 @@ selectedCokePlantNo: number = 0;
     
   }
 
-  deleteOpEmployee(element: Operator): void {
-    if (this.shiftRptNo){
+  async deleteOpEmployee(element: Operator) {
+    const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Operator');
+
+    if (confirmation && this.shiftRptNo !== null){
       this.coalShiftCrewService.deleteData(this.shiftRptNo, +element.employee.emplNo).subscribe(
         (result: boolean) => {
           if (result) {
