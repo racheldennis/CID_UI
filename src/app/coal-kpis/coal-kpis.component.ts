@@ -112,9 +112,11 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
 
   validateDates(unsavedData?: string) {
+    console.log('validateDates startDate endDate', this.startDate, this.endDate);
     if (this.startDate && this.endDate) {
       this.dateError = this.startDate > this.endDate;
     }
+    console.log('dateError', this.dateError);
     
     // if (unsavedData != undefined){
     //   this.saveChangesService.setUnsavedChanges(true, unsavedData);
@@ -238,57 +240,59 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   requeryData(): void {
     
     if (!this.dateError) {
-    console.log('startdate and enddate', this.startDate, this.endDate);
-    if (!this.endDate && !this.startDate) {
-      this.getLastTenRecords();
-    } else {
-      const plantNo = this.selectedFilterPlant === 'ALL' ? 0 : +this.selectedFilterPlant;
-      let params: { [param: string]: any } = { COKE_PLANT_NO: plantNo.toString() };
-      params['START_EDT'] = new Date(this.startDate).toISOString();
-
-      if (this.endDate) {
-        params['END_EDT'] = new Date(this.endDate).toISOString();
-        this.coalBulkMoistService.getDataFromStartToEnd(plantNo, params['START_EDT'], params['END_EST']).subscribe(
-          (data: CoalBulkMoistModel[]) => {
-            this.dataSource.data = data.map(record => ({
-              date: record.INPUT_EDT,
-              plant: record.COKE_PLANT_NO,
-              oilFlow: typeof record.OIL_FLW === 'object' ? '' : record.OIL_FLW,
-              waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
-              bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
-              moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
-              user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME,
-              comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
-              action: ''
-            }));
-            this.dataSource.paginator = this.paginator; // Reassign paginator after data update
-          },
-          error => {
-            console.error('Error fetching data:', error);
-          }
-        );
-      } else {
-        this.coalBulkMoistService.getDataFromStart(plantNo, params['START_EDT']).subscribe(
-          (data: CoalBulkMoistModel[]) => {
-            this.dataSource.data = data.map(record => ({
-              date: record.INPUT_EDT,
-              plant: record.COKE_PLANT_NO,
-              oilFlow: typeof record.OIL_FLW === 'object' ? '' : record.OIL_FLW,
-              waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
-              bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
-              moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
-              user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME,
-              comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
-              action: ''
-            }));
-            this.dataSource.paginator = this.paginator; // Reassign paginator after data update
-          },
-          error => {
-            console.error('Error fetching data:', error);
-          }
-        );
+      if (!this.endDate && !this.startDate) {
+        this.getLastTenRecords();
       }
-    }
+      else {
+        const plantNo = this.selectedFilterPlant === 'ALL' ? 0 : +this.selectedFilterPlant;
+        let params: { [param: string]: any } = { COKE_PLANT_NO: plantNo.toString() };
+        this.startDate = new Date(this.startDate).toISOString();
+
+        if (this.endDate) {
+          this.endDate = new Date(this.endDate).toISOString();
+          console.log('has endDate', params['END_EDT']);
+          this.coalBulkMoistService.getDataFromStartToEnd(plantNo, this.startDate, this.endDate).subscribe(
+            (data: CoalBulkMoistModel[]) => {
+              this.dataSource.data = data.map(record => ({
+                date: record.INPUT_EDT,
+                plant: record.COKE_PLANT_NO,
+                oilFlow: typeof record.OIL_FLW === 'object' ? '' : record.OIL_FLW,
+                waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
+                bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
+                moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
+                user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME,
+                comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
+                action: ''
+              }));
+              this.dataSource.paginator = this.paginator; // Reassign paginator after data update
+            },
+            error => {
+              console.error('Error fetching data:', error);
+            }
+          );
+        }
+        else {
+          this.coalBulkMoistService.getDataFromStart(plantNo, this.startDate).subscribe(
+            (data: CoalBulkMoistModel[]) => {
+              this.dataSource.data = data.map(record => ({
+                date: record.INPUT_EDT,
+                plant: record.COKE_PLANT_NO,
+                oilFlow: typeof record.OIL_FLW === 'object' ? '' : record.OIL_FLW,
+                waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
+                bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
+                moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
+                user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME,
+                comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
+                action: ''
+              }));
+              this.dataSource.paginator = this.paginator; // Reassign paginator after data update
+            },
+            error => {
+              console.error('Error fetching data:', error);
+            }
+          );
+        }
+      }
   }
   else {
     console.error('Start Date is later than End Date ')
@@ -407,9 +411,9 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
 
   convertToCSV(data: HistoricalData[]): string {
-    const header = 'Date,Plant #,Oil Flow,Bulk Density,Moisture,User,Comment\n';
+    const header = 'Date,Plant #,Oil Flow,Water On,Bulk Density,Moisture,User,Comment\n';
     const rows = data.map(row => 
-      `${row.date},${row.plant},${row.oilFlow},${row.bulkDensity},${row.moisture},${row.user},${row.comment}`
+      `${row.date},${row.plant},${row.oilFlow},${row.waterOn},${row.bulkDensity},${row.moisture},${row.user},${row.comment}`
     ).join('\n');
     return header + rows;
   }
