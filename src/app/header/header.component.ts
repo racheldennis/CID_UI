@@ -297,23 +297,27 @@ export class HeaderComponent implements OnInit {
         
         if (this.confirmed) {
           // User clicked "OK" to save changes
-          this.currentTab = newTab;
-          // this.router.navigate([newTab]);
+          this.updateSubNavLinkLabels();
+          console.log('currentTab newTab', this.currentTab, newTab, this.currentTab == newTab);
+          this.currentTab == newTab ? window.location.reload() : this.router.navigate([newTab]);
           this.saveChangesService.setUnsavedChanges(false);
         } else {
           // User clicked "Cancel" to disregard changes
           // Stay on the current tab
+          this.updateSubNavLinkLabels();
+          this.router.navigate([this.currentTab]);
           // this.router.navigate([this.currentTab]);
         }
       } else {
         // No unsaved changes, proceed to switch tabs
-        this.currentTab = newTab;
-        // this.router.navigate([newTab]);
+        this.updateSubNavLinkLabels();
+        this.router.navigate([newTab]);
         this.saveChangesService.setUnsavedChanges(false);
       }
+      // this.updateSubNavLinkLabels();
+      // this.router.navigate([this.currentTab]);
     });
-    this.updateSubNavLinkLabels();
-    this.router.navigate([this.currentTab]);
+
 
   }
 

@@ -112,7 +112,7 @@ import { redirectOnRefresh } from '../app-initializer';
             useFactory: redirectOnRefresh,
             deps: [Router],
             multi: true
-          },
+        },
         provideHttpClient(withInterceptorsFromDi())
     ] })
 export class AppModule { }
