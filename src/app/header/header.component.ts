@@ -18,6 +18,8 @@ import { AuthService } from '../services/CPCH_API/auth.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { Subscription } from 'rxjs';
+import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
+import { StateService } from '../services/state.service';
 
 
 
@@ -49,6 +51,7 @@ export class HeaderComponent implements OnInit {
   warn = true;
   private adGroupsLoadedSubscription!: Subscription;
   private isAdGroupsLoaded: boolean = false; // Flag to track if AD groups are loaded
+  confirmed = false;
   
   mainNavLinks: any[];  // Main Navigation Links
   subNavLinks: any[];   // Sub Navigation Links for the Shifts
@@ -63,7 +66,8 @@ export class HeaderComponent implements OnInit {
     private saveChangesService: SaveChangesService,
     public tabService: TabService,
     private snackBar: MatSnackBar,
-    private coalShiftService: CoalShiftService
+    private coalShiftService: CoalShiftService,
+    private stateService: StateService
 
   ) {
     // Initialize navigation links for the header tabs
@@ -272,43 +276,85 @@ export class HeaderComponent implements OnInit {
   
 
   onTabChange(newTab: string): void {
-    this.updateSubNavLinkLabels();
-    if (this.saveChangesService.requiredNeeded == true){
-      this.snackBar.open(
-        'You have required fields that are not saved or initialized. Please fill out the following fields and save before switching tabs.',
-        'Close',
-        {
-          duration: 5000, // Duration in milliseconds (5 seconds in this case)
-          verticalPosition: 'bottom', // You can adjust the position as needed
-          horizontalPosition: 'center',
-          panelClass: ['warning-snackbar'], // Optional: Add a warning class for styling
-        }
-      );
-    }
-    this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
-      if (unsavedChanges) {  // If there are unsaved changes
-        // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and switch tabs.`);
-        const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
-        console.log('confirmed', confirmed);
-        if (confirmed) {
+      this.confirmed = false;
+    // if (this.saveChangesService.requiredNeeded == true){
+    //   this.snackBar.open(
+    //     'You have required fields that are not saved or initialized. Please fill out the following fields and save before switching tabs.',
+    //     'Close',
+    //     {
+    //       duration: 5000, // Duration in milliseconds (5 seconds in this case)
+    //       verticalPosition: 'bottom', // You can adjust the position as needed
+    //       horizontalPosition: 'center',
+    //       panelClass: ['warning-snackbar'], // Optional: Add a warning class for styling
+    //     }
+    //   );
+    // }
+    this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
+      if (unsavedChanges) {
+        // Show the dialog and wait for the user's response
+        this.confirmed = await ConfirmationDialogComponent.showUnsavedChangesWarning(this.dialog, unsavedData);
+        console.log('header confirmed', this.confirmed);
+        
+        if (this.confirmed) {
           // User clicked "OK" to save changes
           this.currentTab = newTab;
-          this.router.navigate([newTab]);
+          // this.router.navigate([newTab]);
           this.saveChangesService.setUnsavedChanges(false);
         } else {
-          // User clicked "Cancel" to disregard changes and switch tabs
-          this.router.navigate([this.currentTab]);
-
+          // User clicked "Cancel" to disregard changes
+          // Stay on the current tab
+          // this.router.navigate([this.currentTab]);
         }
-  
       } else {
         // No unsaved changes, proceed to switch tabs
         this.currentTab = newTab;
-        this.router.navigate([newTab]);
+        // this.router.navigate([newTab]);
         this.saveChangesService.setUnsavedChanges(false);
       }
     });
+    this.updateSubNavLinkLabels();
+    this.router.navigate([this.currentTab]);
+
   }
+
+  // onTabChange(newTab: string): void {
+  //   this.updateSubNavLinkLabels();
+  //   if (this.saveChangesService.requiredNeeded == true){
+  //     this.snackBar.open(
+  //       'You have required fields that are not saved or initialized. Please fill out the following fields and save before switching tabs.',
+  //       'Close',
+  //       {
+  //         duration: 5000, // Duration in milliseconds (5 seconds in this case)
+  //         verticalPosition: 'bottom', // You can adjust the position as needed
+  //         horizontalPosition: 'center',
+  //         panelClass: ['warning-snackbar'], // Optional: Add a warning class for styling
+  //       }
+  //     );
+  //   }
+  //   this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
+  //     if (unsavedChanges) {  // If there are unsaved changes
+  //       // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and switch tabs.`);
+  //       const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
+  //       console.log('confirmed', confirmed);
+  //       if (confirmed) {
+  //         // User clicked "OK" to save changes
+  //         this.currentTab = newTab;
+  //         this.router.navigate([newTab]);
+  //         this.saveChangesService.setUnsavedChanges(false);
+  //       } else {
+  //         // User clicked "Cancel" to disregard changes and switch tabs
+  //         this.router.navigate([this.currentTab]);
+
+  //       }
+  
+  //     } else {
+  //       // No unsaved changes, proceed to switch tabs
+  //       this.currentTab = newTab;
+  //       this.router.navigate([newTab]);
+  //       this.saveChangesService.setUnsavedChanges(false);
+  //     }
+  //   });
+  // }
 
   // onTabChange(newTab: string): void {
   //   this.saveChanges.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {

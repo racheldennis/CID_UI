@@ -112,25 +112,32 @@
       <nav mat-tab-nav-bar>
         <ng-container *ngFor="let link of mainNavLinks">
           <ng-container *ngIf="link.label !== 'Links'; else dropdownMenu">
-            <a mat-tab-link 
+            <!-- <a mat-tab-link 
                [routerLink]="link.link" 
                routerLinkActive #rla="routerLinkActive" 
                [active]="rla.isActive || (isShiftTabActive() && highlightedAction)" 
                (click)="onTabChange(link.link)"
-               [ngClass]="{'red-tab': tabAsterick && !(isShiftTabActive() && highlightedAction) && link.link === '/shifts'}">
-              <span [class.active-tab]="link.link === '/shifts' && (rla.isActive || (isShiftTabActive() && highlightedAction))">
+               [ngClass]="{'red-tab': tabAsterick && !(isShiftTabActive() && highlightedAction) && link.link === '/shifts'}"> -->
+               <a mat-tab-link
+               [active]="isActiveMainTab(link.link) || (isShiftTabActive() && highlightedAction)" 
+           (click)="onTabChange(link.link)"
+           [ngClass]="{'red-tab': tabAsterick && warn && !(isShiftTabActive() && highlightedAction) && link.link === '/shifts'}">
+              <span [class.active-tab]="link.link === '/shifts' && (isActiveMainTab(link.link) || (isShiftTabActive() && highlightedAction))">
                 {{ link.label}}
-                <ng-container *ngIf="tabAsterick && link.link === '/shifts'">*
+                <ng-container *ngIf="tabAsterick && warn && link.link === '/shifts'">*
                 </ng-container>
               </span>
             </a>
           </ng-container>
           <ng-template #dropdownMenu>
-            <a mat-tab-link
+            <!-- <a mat-tab-link
               [routerLink]="link.link" 
               routerLinkActive #rla="routerLinkActive" 
               [active]="rla.isActive || (isShiftTabActive() && highlightedAction)" 
-              (click)="onTabChange(link.link)" [matMenuTriggerFor]="linksMenu" >
+              (click)="onTabChange(link.link)" [matMenuTriggerFor]="linksMenu" > -->
+              <a mat-tab-link
+              [active]="isActiveMainTab(link.link) || (isShiftTabActive() && highlightedAction)" 
+           (click)="onTabChange(link.link)" [matMenuTriggerFor]="linksMenu">
               {{ link.label }}
               <mat-icon>arrow_drop_down</mat-icon>
             </a>
@@ -148,8 +155,10 @@
       <mat-toolbar>
         <nav mat-tab-nav-bar>
           <ng-container *ngFor="let subLink of subNavLinks" >
-            <a mat-tab-link [routerLink]="subLink.link" routerLinkActive #rlaSub="routerLinkActive" [active]="rlaSub.isActive" (click)="onTabChange(subLink.link)"
-            [ngClass]="{'red-tab': tabService.getTabStatus(subLink.link) || !operation_hide}">
+            <!-- <a mat-tab-link [routerLink]="subLink.link" routerLinkActive #rlaSub="routerLinkActive" [active]="rlaSub.isActive" (click)="onTabChange(subLink.link)"
+            [ngClass]="{'red-tab': tabService.getTabStatus(subLink.link) || !operation_hide}"> -->
+            <a mat-tab-link [active]="isActiveMainTab(subLink.link)" (click)="onTabChange(subLink.link)"
+           [ngClass]="{'red-tab': warn && (tabService.getTabStatus(subLink.link) || !operation_hide)}">
               <span [class.active-tab]="isActiveMainTab(subLink.link)">{{ subLink.label }}</span>
             </a>
           </ng-container>
