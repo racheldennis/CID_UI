@@ -153,8 +153,8 @@ export class ScraperLogComponent implements OnInit {
       this.displayedColumns = this.displayedColumns.filter(column => column !== 'action');
     }
 
-    this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
-      this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
+    this.coalShiftService.getSelectedShiftRptNo().subscribe(selectedShift=> {
+      this.shiftRptNo = selectedShift.shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
       console.log("Scrapper log shiftRptNo: ", this.shiftRptNo);
       if (this.shiftRptNo) {
         this.getScrapper();

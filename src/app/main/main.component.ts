@@ -187,8 +187,8 @@ selectedCokePlantNo: number = 0;
     }
       // Optionally, you can update local variables or perform other actions based on isView
     
-      this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
-        this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
+      this.coalShiftService.getSelectedShiftRptNo().subscribe(selectedShift => {
+        this.shiftRptNo = selectedShift.shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
         console.log("Main shiftRptNo: ", this.shiftRptNo);
         if (this.shiftRptNo) {
           // this.getEmployees();

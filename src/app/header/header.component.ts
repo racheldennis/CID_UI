@@ -46,6 +46,7 @@ export class HeaderComponent implements OnInit {
   isUser: boolean = false;
   tabAsterick: boolean = false;
   selectedShift: number | null = null;
+  warn = true;
   private adGroupsLoadedSubscription!: Subscription;
   private isAdGroupsLoaded: boolean = false; // Flag to track if AD groups are loaded
   
@@ -233,8 +234,9 @@ export class HeaderComponent implements OnInit {
   }
 
   getSelectedShift(){
-    this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
-      this.selectedShift = shiftRptNo;  
+    this.coalShiftService.getSelectedShiftRptNo().subscribe(selectedShift => {
+      this.selectedShift = selectedShift.shiftRptNo;
+      this.warn = selectedShift.warn;  
       // Check if selectedShift is 0 or null
       if (!this.operation_hide && (this.selectedShift === null || this.selectedShift === 0)) {
         this.highlightedAction = false;
@@ -253,26 +255,19 @@ export class HeaderComponent implements OnInit {
   
     this.subNavLinks = this.subNavLinks.map(link => {
       const tabStatus = this.tabService.getTabStatus(link.link);
-      if (tabStatus) {
+      if (tabStatus && this.warn) {
         anyTabStatusTrue = true;
       }
       return {
         ...link,
-        label: tabStatus
+        label: tabStatus && this.warn && this.currentTab != '/shifts'
           ? `${link.label.replace(/\*$/, '')} *` // Add a space before the asterisk
           : link.label.replace(/\s?\*$/, '')  // Remove any space and asterisk (if present)
       };
     });
   
     // Set tabAsterick based on whether any tabStatus is true
-    // if (!(this.selectedShift === null || this.selectedShift === 0)){
-      // if (!this.operation_hide){
         this.tabAsterick = anyTabStatusTrue;
-      // }
-    // }
-  
-    console.log('Asterick', this.tabAsterick);
-  // }
   }
   
 

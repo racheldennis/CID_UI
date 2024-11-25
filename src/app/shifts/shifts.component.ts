@@ -293,9 +293,18 @@ export class ShiftsComponent implements OnInit, OnDestroy {
               //     }
               //   }});
               console.log('snackBarRef', this.snackBarRef !== null);
-              if (this.snackBarRef === null){
-                this.noAccessSnackBar();
-              }
+              // if (this.snackBarRef === null){
+              //   this.noAccessSnackBar();
+              // }
+              this.snackBar.open(
+                `Shift Log: ${this.highlightedAction} have required values that are not saved. Click 'Edit' to save required values in : ${complComnt} tab(s).`,
+                'Close',
+                {
+                  verticalPosition: 'top',
+                  horizontalPosition: 'center',
+                  duration: 24000
+                }
+              );
               // this.noAccessSnackBar();
                 console.log('addShiftDialogAccess', false);
                   this.selectedFlg = false;
@@ -416,10 +425,10 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         }
 
         console.log('simplifiedshiftdata', this.simplifiedCoalShiftData);
-        const completedLog = this.simplifiedCoalShiftData.find(log => log.COMPL_FLG == 'Y');
+        const completedLog = this.simplifiedCoalShiftData[0].COMPL_FLG == 'Y' ? this.simplifiedCoalShiftData[0] : '';
+        // const completedLog = this.simplifiedCoalShiftData.find(log => log.COMPL_FLG == 'Y');
         console.log('completedlog', completedLog);
         if (completedLog) {
-          console.log('completedLog', completedLog);
           // this.coalShiftService.setSelectedShiftRptNo(this.highlightedAction);
           this.selectedComplComnt = completedLog.COMPL_CMNT;
           this.selectedComplFlg = completedLog.COMPL_FLG === 'Y';
@@ -432,20 +441,25 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           if (this.snackBarRef !== null) {
             return; // Exit if a snackbar is currently open
           }
-          this.snackBarRef = this.snackBar.open(
-            `Shift Log: ${this.highlightedAction} have required values that are not saved. Click 'Edit' to save required values in : ${completedLog.COMPL_CMNT} tab(s).`,
-            'Close',
-            {
-              verticalPosition: 'top',
-              horizontalPosition: 'center',
-              duration: 24000
-            }
-          );
-          this.snackBarRef.afterDismissed().subscribe(() => {
-            this.snackBarRef = null;
-          });
+          // this.snackBar.dismiss();
+          // this.snackBarRef = this.snackBar.open(
+          //   `Shift Log: ${this.highlightedAction} have required values that are not saved. Click 'Edit' to save required values in : ${completedLog.COMPL_CMNT} tab(s).`,
+          //   'Close',
+          //   {
+          //     verticalPosition: 'top',
+          //     horizontalPosition: 'center',
+          //     duration: 24000
+          //   }
+          // );
+          // this.snackBarRef.afterDismissed().subscribe(() => {
+          //   this.snackBarRef = null;
+          // });
           
           console.log('displayedcolumns',this.displayedColumns);
+        //   this.coalShiftService.setSelectedShiftRptNo(this.highlightedAction, true);
+        // }
+        // else{
+        //   this.coalShiftService.setSelectedShiftRptNo(this.highlightedAction, false);
         }
         
         // if (this.rowCount == 0){
@@ -585,7 +599,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
   noAccessSnackBar(){
     this.snackBar.open(
-      `Cannot Add New Shift: The following tab(s) have required values that are not saved: ${this.selectedComplComnt}.`,
+      `Shift Access Denied: The following tab(s) for Shift ${this.highlightedAction} have required values that are not saved: ${this.selectedComplComnt}.`,
       'Close',
       {
         verticalPosition: 'top',
@@ -596,7 +610,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   }
 
   onEditModeClick(log: ShiftLog) {
-    if (this.selectedFlg || this.operation_hide || (!this.selectedFlg && log.action == this.highlightedAction)){
+    if (this.selectedFlg || this.operation_hide || (!this.selectedFlg && log.action == this.highlightedAction) || (this.rowCount == 2 && +this.simplifiedCoalShiftData[0].SHIFT_RPT_NO == log.action)){
     this.stateService.setIsView(false); // Set isView to false when "Edit" button is clicked
       this.isView = false;
     this.coalShiftService.setSelectedShiftRptNo(log.action);
@@ -615,10 +629,10 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   }
 
   onViewModeClick(log: ShiftLog) {
-    if (this.selectedFlg|| this.operation_hide){
+    if (this.selectedFlg|| this.operation_hide || this.rowCount == 2){
     this.stateService.setIsView(true); // Update the state to true when "View" button is clicked
       this.isView = true;
-    this.coalShiftService.setSelectedShiftRptNo(log.action);
+    this.coalShiftService.setSelectedShiftRptNo(log.action, false);
     this.selectedShift();
     this.router.navigate(['/main']);
     }
@@ -628,8 +642,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   }
 
   selectedShift(): void {
-    this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
-      this.highlightedAction = shiftRptNo;
+    this.coalShiftService.getSelectedShiftRptNo().subscribe(selectedShift => {
+      this.highlightedAction = selectedShift.shiftRptNo;
       // Check if highlightedAction is 0 or null
       if (this.highlightedAction === null || this.highlightedAction === 0) {
         // Show MatSnackBar prompt
@@ -643,9 +657,9 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         );
       } else {
         // Enable tabs if highlightedAction is valid (not null and not 0)
-        const matchingShiftLog = this.shiftLogs.find(log => log.action === shiftRptNo);
+        const matchingShiftLog = this.shiftLogs.find(log => log.action === selectedShift.shiftRptNo);
         this.snackBar.open(
-          `Shift selected: ${shiftRptNo}`, 
+          `Shift selected: ${selectedShift.shiftRptNo}`, 
           'Close', 
           { duration: 5000,
             verticalPosition: 'bottom',  // Position the snackbar at the top

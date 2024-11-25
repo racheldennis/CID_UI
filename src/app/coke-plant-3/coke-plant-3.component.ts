@@ -125,8 +125,8 @@ export class CokePlant3Component implements OnInit, OnDestroy {
         this.displayedColumns = this.displayedColumns.filter(column => column !== 'action');
       }
       
-    this.coalShiftService.getSelectedShiftRptNo().subscribe(shiftRptNo => {
-      this.shiftRptNo = shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
+    this.coalShiftService.getSelectedShiftRptNo().subscribe(selectedShift=> {
+      this.shiftRptNo = selectedShift.shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
       console.log("CP3 shiftRptNo: ", this.shiftRptNo);
       if (this.shiftRptNo) {
         this.plantNo = 3;
