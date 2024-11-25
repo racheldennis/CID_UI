@@ -629,7 +629,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   }
 
   onViewModeClick(log: ShiftLog) {
-    if (this.selectedFlg|| this.operation_hide || this.rowCount == 2){
+    if (this.selectedFlg|| this.operation_hide || this.rowCount == 2 && +this.simplifiedCoalShiftData[1].SHIFT_RPT_NO == this.highlightedAction ){
     this.stateService.setIsView(true); // Update the state to true when "View" button is clicked
       this.isView = true;
     this.coalShiftService.setSelectedShiftRptNo(log.action, false);
