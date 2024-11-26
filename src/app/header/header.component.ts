@@ -203,6 +203,16 @@ export class HeaderComponent implements OnInit {
     // });
   }
 
+  @HostListener('window:beforeunload', ['$event'])
+  async handleBeforeUnload(event: BeforeUnloadEvent): Promise<void> {
+    this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
+      if (unsavedChanges) { 
+        event.preventDefault();
+        event.returnValue = ''; // Required for the browser to show a confirmation dialog
+      }
+    });
+  }
+
   redirectTo(url: string) {
     window.open(url, '_blank'); // Opens the URL in a new tab
   }
