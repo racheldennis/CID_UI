@@ -425,7 +425,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         }
 
         console.log('simplifiedshiftdata', this.simplifiedCoalShiftData);
-        const completedLog = this.simplifiedCoalShiftData[0].COMPL_FLG == 'N' ? this.simplifiedCoalShiftData[0] : '';
+        const completedLog = this.simplifiedCoalShiftData?.[0]?.COMPL_FLG === 'N' ? this.simplifiedCoalShiftData[0] : '';
         // const completedLog = this.simplifiedCoalShiftData.find(log => log.COMPL_FLG == 'N');
         console.log('completedlog', completedLog);
         if (completedLog) {
