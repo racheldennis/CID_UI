@@ -361,7 +361,14 @@ ngOnInit(): void {
 
   saveLog(element: BlendChange) {
     const {coalAPct, coalBPct, coalCPct, coalDPct} = element.newBlend;
-    if (this.validatePercentages({coalAPct, coalBPct, coalCPct, coalDPct}) || this.validatePercentages({coalAPct, coalBPct, coalCPct}) && coalDPct == 0 && element.newBlend.coalDName == null){
+    let percentValidated = false;
+    if (coalDPct == 0 && element.newBlend.coalDName == null){
+      percentValidated = this.validatePercentages({coalAPct, coalBPct, coalCPct});
+    }
+    else {
+      percentValidated = this.validatePercentages({coalAPct, coalBPct, coalCPct, coalDPct});
+    }
+    if (percentValidated){
         this.coalBlendsService.updateBlend(
           element.newBlend.blendId,
           element.previousBlend.blendId,
@@ -704,7 +711,14 @@ ngOnInit(): void {
 
   addLog(): void {
     const {coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct} = this.newBlend;
-    if (this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct}) || this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct}) && coal_d_pct == 0 && this.newBlend.coal_d_name == null){
+    let percentValidated = false;
+    if (coal_d_pct == 0 && this.newBlend.coal_d_name == null){
+      percentValidated = this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct});
+    }
+    else {
+      percentValidated = this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct});
+    }
+    if (percentValidated){
     this.coalBlendsService
       .addBlend(
         this.newBlend.coke_plant_no || 0,
