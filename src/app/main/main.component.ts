@@ -1264,7 +1264,15 @@ getCoalUsage(): void {
         if (data) { // Check if data is not null or undefined
           // Process coal treatment data as needed
           console.log('Coal Usage data:', data);
-          this.coalUsage = data.map(item => ({
+          // Filter out rows where CP2_BLEND_PCT, CP3_BLEND_PCT, and SCRPR_LOAD_CNT are all 0
+          const filteredData = data.filter(item => 
+            +item.CP2_BLEND_PCT !== 0 || 
+            +item.CP3_BLEND_PCT !== 0 || 
+            +item.SCRPR_LOAD_CNT !== 0
+          );
+
+          // Map the filtered data
+          this.coalUsage = filteredData.map(item => ({
             coal: {coalId: +item.COAL_USAGE_ID, coalName: item.COAL_NAME},
             blend2cp: {blendId: +item.CP2_BLEND_ID, blendPct: +item.CP2_BLEND_PCT},
             blend3cp: {blendId: +item.CP3_BLEND_ID, blendPct: +item.CP3_BLEND_PCT},
