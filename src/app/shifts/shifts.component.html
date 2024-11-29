@@ -76,7 +76,7 @@
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let log; columns: displayedColumns;"
           [class.highlighted-row]="log.action === highlightedAction"
-          [class.highlighted-red-row]="log.action === highlightedAction && !this.selectedFlg && !operation_hide">
+          [class.highlighted-red-row]="log.action === highlightedAction && !this.selectedFlg && !operation_hide && highlightedAction === +this.simplifiedCoalShiftData[0].SHIFT_RPT_NO">
           >
     </table>
     <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 50, 100, 250]"></mat-paginator>
