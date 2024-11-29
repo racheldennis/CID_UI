@@ -308,6 +308,11 @@ export class ShiftsComponent implements OnInit, OnDestroy {
               // this.noAccessSnackBar();
                 console.log('addShiftDialogAccess', false);
                   this.selectedFlg = false;
+                  // if (+this.simplifiedCoalShiftData[1].SHIFT_RPT_NO == this.highlightedAction)
+                  // {
+                  //   this.highlightedAction = 0;
+                  //   this.selectedFlg = true;
+                  // }
                   return false; // Exit the function if any tab is restricted
             }
             this.selectedFlg = true;
@@ -328,7 +333,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   async openShiftDialog(log?: any): Promise<void> {
     let confirmed = false;
     if (!this.selectedFlg && this.highlightedAction !== null){
-      confirmed = await ConfirmationDialogComponent.showIncompleteShiftLogWarning(this.dialog, this.highlightedAction.toString(), this.selectedComplComnt);
+      confirmed = await ConfirmationDialogComponent.showIncompleteShiftLogWarning(this.dialog,this.highlightedAction.toString(), this.selectedComplComnt);
+      // confirmed = await ConfirmationDialogComponent.showIncompleteShiftLogWarning(this.dialog,this.highlightedAction.toString(), this.usedShiftCd, this.selectedComplComnt);
     }
 
     if (confirmed || this.selectedFlg){
@@ -401,15 +407,23 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   getCoalShiftDataForToday(): void {
     const today = new Date().toISOString().split('T')[0]; // Format the current date as 'YYYY-MM-DD'
     this.coalShiftService.getTodayCoalShiftData(today).subscribe(
-      (data: CoalShiftModel[]) => {
+      async (data: CoalShiftModel[]) => {
         this.todayShiftData = data;  // Store the data
         this.simplifiedCoalShiftData = data.map((shift: CoalShiftModel) => ({
           SHIFT_CD: shift.SHIFT_CD,
           RPT_DATE_EDT: shift.RPT_DATE_EDT,
           SHIFT_RPT_NO: shift.SHIFT_RPT_NO,
-          COMPL_FLG: shift.COMPL_FLG,
+          COMPL_FLG: typeof shift.COMPL_FLG === 'object' ? 'N' : shift.COMPL_FLG,
           COMPL_CMNT: shift.COMPL_CMNT
         }));
+
+          // Sort by RPT_DATE_EDT in descending order
+        // this.simplifiedCoalShiftData.sort((a, b) => {
+        //   const dateA = new Date(a.RPT_DATE_EDT).getTime();
+        //   const dateB = new Date(b.RPT_DATE_EDT).getTime();
+        //   return dateB - dateA; // Newest dates first
+        // });
+
         this.rowCount = data.length;  // Count the number of rows
         console.log(`Number of rows returned: ${this.rowCount}`);
         if (this.rowCount == 1){
@@ -420,22 +434,47 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           this.usedShiftCd = '';
         }
 
+        // console.log('simplifeddata', this.simplifiedCoalShiftData);
+        // let confirmed = false;
+        // if (this.rowCount == 2 && this.simplifiedCoalShiftData[1].COMPL_FLG == 'N' && this.simplifiedCoalShiftData[0].COMPL_FLG == 'N' && this.simplifiedCoalShiftData[1].SHIFT_CD == 'N'){
+        //   confirmed = await ConfirmationDialogComponent.enableWarnings(this.dialog, this.simplifiedCoalShiftData[0].SHIFT_RPT_NO, this.simplifiedCoalShiftData[1].SHIFT_RPT_NO, this.selectedComplComnt);
+        //   if (confirmed){
+        //   // Sort by RPT_DATE_EDT in descending order
+        //     this.simplifiedCoalShiftData.sort((a, b) => {
+        //       const dateA = new Date(a.RPT_DATE_EDT).getTime();
+        //       const dateB = new Date(b.RPT_DATE_EDT).getTime();
+        //       return dateB - dateA; // Newest dates first
+        //     });
+        //   }
+        // }
+
         if(this.simplifiedCoalShiftData.find(log => +log.SHIFT_RPT_NO === this.highlightedAction)?.RPT_DATE_EDT || ''){
           this.addShiftDialogAccess();
         }
 
         console.log('simplifiedshiftdata', this.simplifiedCoalShiftData);
-        const completedLog = this.simplifiedCoalShiftData?.[0]?.COMPL_FLG === 'N' ? this.simplifiedCoalShiftData[0] : '';
-        // const completedLog = this.simplifiedCoalShiftData.find(log => log.COMPL_FLG == 'N');
-        console.log('completedlog', completedLog);
-        if (completedLog) {
+        const incompleteLog = this.simplifiedCoalShiftData?.[0]?.COMPL_FLG === 'N' ? this.simplifiedCoalShiftData[0] : '';
+        // const incompleteLog = this.simplifiedCoalShiftData?.[0]?.COMPL_FLG === 'N' ? this.simplifiedCoalShiftData[0] : (this.simplifiedCoalShiftData?.[1]?.COMPL_FLG === 'N' ? this.simplifiedCoalShiftData[1] : '');
+        // const incompleteLog = this.simplifiedCoalShiftData.find(log => log.COMPL_FLG == 'N');
+        console.log('incompleteLog', incompleteLog);
+
+        if (this.simplifiedCoalShiftData?.[1]?.COMPL_FLG === 'N' && !incompleteLog){
+          this.selectedComplComnt = this.simplifiedCoalShiftData[1].COMPL_CMNT;
+        //   this.highlightedAction == null;
+        //   // this.selectedComplFlg = this.simplifiedCoalShiftData[1].COMPL_FLG === 'N';
+        //   // this.selectedFlg = !this.selectedComplFlg;
+        // this.tabService.setTabStatus(false, '/shifts');
+        // this.tabService.setTabsEnabled(false);
+        }
+
+        if (incompleteLog) {
           // this.coalShiftService.setSelectedShiftRptNo(this.highlightedAction);
-          this.selectedComplComnt = completedLog.COMPL_CMNT;
-          this.selectedComplFlg = completedLog.COMPL_FLG === 'N';
+          this.selectedComplComnt = incompleteLog.COMPL_CMNT;
+          this.selectedComplFlg = incompleteLog.COMPL_FLG === 'N';
           this.selectedFlg = !this.selectedComplFlg;
           this.setTabStatus();
-          this.highlightedAction = +completedLog.SHIFT_RPT_NO || null;
-          // this.tabService.setTabStatus(true, completedLog.COMPL_CMNT);
+          this.highlightedAction = +incompleteLog.SHIFT_RPT_NO || null;
+          // this.tabService.setTabStatus(true, incompleteLog.COMPL_CMNT);
           // this.tabService.setTabsEnabled(false);
           this.addShiftDialogAccess();
           if (this.snackBarRef !== null) {
@@ -443,7 +482,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           }
           // this.snackBar.dismiss();
           // this.snackBarRef = this.snackBar.open(
-          //   `Shift Log: ${this.highlightedAction} have required values that are not saved. Click 'Edit' to save required values in : ${completedLog.COMPL_CMNT} tab(s).`,
+          //   `Shift Log: ${this.highlightedAction} have required values that are not saved. Click 'Edit' to save required values in : ${incompleteLog.COMPL_CMNT} tab(s).`,
           //   'Close',
           //   {
           //     verticalPosition: 'top',
@@ -615,14 +654,15 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     if (this.selectedFlg || this.operation_hide || (!this.selectedFlg && log.action == this.highlightedAction) || (this.rowCount == 2 && +this.simplifiedCoalShiftData[0].SHIFT_RPT_NO == log.action)){
     this.stateService.setIsView(false); // Set isView to false when "Edit" button is clicked
       this.isView = false;
-    this.coalShiftService.setSelectedShiftRptNo(log.action);
+      // this.coalShiftService.setSelectedShiftRptNo(log.action);
+      this.selectedFlg && !this.selectedComplComnt ? this.coalShiftService.setSelectedShiftRptNo(log.action, false) : this.coalShiftService.setSelectedShiftRptNo(log.action, false);
     this.selectedShift();
       console.log('onedit', this.selectedFlg, this.selectedComplComnt);
-      if (!this.selectedFlg && this.selectedComplComnt.includes('Main') || this.selectedFlg)
+      if (this.selectedComplComnt.includes('Main') || this.selectedFlg && !this.selectedComplComnt)
       {this.router.navigate(['/main']);}
-      else if (!this.selectedFlg && this.selectedComplComnt.includes('Coke Plant 2'))
+      else if (this.selectedComplComnt.includes('Coke Plant 2'))
       {this.router.navigate(['/coke-plant-2']);}
-      else if (!this.selectedFlg && this.selectedComplComnt.includes('Coke Plant 3'))
+      else if (this.selectedComplComnt.includes('Coke Plant 3'))
       {this.router.navigate(['/coke-plant-3']);}
     }
     else {
@@ -764,6 +804,13 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           // deliveredOn: item.GEN_EST.toLocaleString(), // Format date and time as per requirement
           operator: item.OP_EMPL_NO
         }));
+
+      // Sort shiftLogs in descending order by shiftDate
+      this.shiftLogs.sort((a, b) => {
+        const dateA = new Date(a.shiftDate).getTime();
+        const dateB = new Date(b.shiftDate).getTime();
+        return dateB - dateA; // Sort in descending order
+      });
 
         this.disableAddShift();
         // this.updatePagedData();
