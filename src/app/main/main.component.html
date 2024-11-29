@@ -181,6 +181,9 @@
       <ng-template #coalUsageDisplay>
         <!-- {{ [1, 2, 3, 4].includes(row.bin) ? row.bin : '' }} -->
         {{ [2, 3, 4, 5].includes(row.bin) ? row.bin : '' }}
+        <mat-error *ngIf="row.bin == '' && !operation_hide" class="error-message">
+          "Bin" field is required
+        </mat-error>
 
       </ng-template>
       </td>
@@ -205,6 +208,9 @@
       </div>
       <ng-template #coalUsageDisplay>
         {{ row.coalFlw }}
+        <mat-error *ngIf="row.coalFlw == '' && !operation_hide && isBinValid" class="error-message">
+          "Coal Flowability" field is required
+        </mat-error>
       </ng-template>
       </td>
       <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> - </td>
@@ -222,6 +228,9 @@
       </div>
       <ng-template #coalUsageDisplay>
         {{ row.comment }}
+        <mat-error *ngIf="row.comment == '' && !operation_hide && isBinValid" class="error-message">
+          "Comment" field is required
+        </mat-error>
       </ng-template>
       </td>
       <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> - </td>

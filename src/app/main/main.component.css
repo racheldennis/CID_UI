@@ -120,3 +120,12 @@ table {
   .full-width {
     width: 100%;
   } */
+
+  /* Add a fixed size for the error message container to avoid layout shifting */
+.error-message {
+  display: block;
+  overflow-y: auto;  /* Allows scroll if the error message is longer than the container */
+  color: red; /* Customize color as needed */
+  font-size: 14px; /* Optional, adjust to ensure the error text fits properly */
+  font-weight: 500;
+}
