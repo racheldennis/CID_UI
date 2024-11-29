@@ -12,8 +12,13 @@
   </ng-container>
 </ng-template>
 <ng-template #ignoreTemplate>
-  <ng-container *ngIf="dialogType === 'incomplete'">
+  <ng-container *ngIf="dialogType === 'incomplete'; else warningsTemplate">
     <ng-container *ngTemplateOutlet="incompleteShiftLogDialog"></ng-container>
+  </ng-container>
+</ng-template>
+<ng-template #warningsTemplate>
+  <ng-container *ngIf="dialogType === 'enableWarn'">
+    <ng-container *ngTemplateOutlet="enableWarnShiftLogDialog"></ng-container>
   </ng-container>
 </ng-template>
 
@@ -53,6 +58,17 @@
 
 <ng-template #incompleteShiftLogDialog>
   <h2 mat-dialog-title>Incomplete Shift Log Warning!</h2>
+  <div mat-dialog-content>
+    <p [innerHTML]="data.message"></p>
+  </div>
+  <mat-dialog-actions class="mat-mdc-dialog-actions">
+    <button mat-button (click)="onConfirm()">{{ data.confirmButton }}</button>
+    <button mat-button (click)="onCancel()">{{ data.cancelButton }}</button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #enableWarnShiftLogDialog>
+  <h2 mat-dialog-title>Would you like to enable Warnings?</h2>
   <div mat-dialog-content>
     <p [innerHTML]="data.message"></p>
   </div>

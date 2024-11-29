@@ -64,11 +64,38 @@ export class ConfirmationDialogComponent {
   }
 
   static async showIncompleteShiftLogWarning(dialog: MatDialog, shiftRptNo: string, warningComnt: string): Promise<boolean> {
+  // static async showIncompleteShiftLogWarning(dialog: MatDialog, shiftRptNo: string, shiftRptCd: string, warningComnt: string): Promise<boolean> {
+  //   //  Build the base message
+  // let message = `Shift: ${shiftRptNo} has required fields that are missing data in the following tab(s): ${warningComnt}<br><br>Are you sure you would like to create a new Shift?`;
+
+  // // Append additional warning only if shiftRptCd === 'D'
+  // if (shiftRptCd === 'D') {
+  //   message += `<br><br>You will no longer receive warnings for missing required data for Shift: ${shiftRptNo}.`;
+  // }
+  // else if (shiftRptCd === 'N') {
+  //   message += `<br><br>You will continue to receive warnings for missing required data for Shift: ${shiftRptNo} however will not recieve warnings for the new Shift`;
+  // }
+    
     const dialogRef = dialog.open(ConfirmationDialogComponent, {
       width: '400px',
       data: {
         dialogType: 'incomplete', // Set the dialog type
+        // message : message,
         message: `Shift: ${shiftRptNo} has required fields that are missing data in the following tab(s): ${warningComnt}<br><br>Are you sure you would like to create a new Shift?<br><br>You will no longer receive warnings for missing required data for Shift: ${shiftRptNo}.`,
+        confirmButton: 'Continue',
+        cancelButton: 'Cancel',
+      },
+    });
+    return dialogRef.afterClosed().toPromise();
+  }
+
+  static async enableWarnings(dialog: MatDialog, nShiftRptNo: string, dShiftRptNo: string, warningComnt: string): Promise<boolean> {
+    const dialogRef = dialog.open(ConfirmationDialogComponent, {
+      width: '400px',
+      data: {
+        dialogType: 'enableWarn', // Set the dialog type
+        message: `The most recent Shift is: ${nShiftRptNo} which is an incomplete shift but you currently have warnings enabled for Shift: ${dShiftRptNo}.
+        Would you like to enable warnings for Shift: ${nShiftRptNo}.<br><br>You will no longer receive warnings for missing required data for Shift: ${dShiftRptNo}.`,
         confirmButton: 'Continue',
         cancelButton: 'Cancel',
       },
