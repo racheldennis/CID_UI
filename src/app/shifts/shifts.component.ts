@@ -195,6 +195,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     }
   }
 
+  // initial values for dialog
   dialogInit(){
     this.newShift = {
       crew: '',
@@ -206,130 +207,72 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     };  
   }
 
+// when there is an input change it is stored in the service so it keeps track when user decides to leave page
   onInputChange(unsavedData?: string): void {
   
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
   }
 
-  // requiredValuesStatus(): void {
-  //   const subNavLinks = [
-  //     { label: 'Main', link: '/main' },
-  //     { label: 'Scraper Log', link: '/scraper-log' },
-  //     { label: 'Coke Plant 2', link: '/coke-plant-2' },
-  //     { label: 'Coke Plant 3', link: '/coke-plant-3' },
-  //   ];
-  
-  //   // Iterate through each link and check for restrictions
-  //   for (const link of subNavLinks) {
-  //     const isTabRestricted = this.tabService.getTabStatus(link.link);
-  
-  //     if (isTabRestricted) {
-  //       this.selectedFlg = true;
-  //       }
-  //     }
-  //   }
-    
-    // Function to prevent dialog opening if getTabStatus returns true
-    // addShiftDialogAccess(): boolean {
-    //   // Define the sub-navigation links
-    //   const subNavLinks = [
-    //     { label: 'Main', link: '/main' },
-    //     { label: 'Scraper Log', link: '/scraper-log' },
-    //     { label: 'Coke Plant 2', link: '/coke-plant-2' },
-    //     { label: 'Coke Plant 3', link: '/coke-plant-3' },
-    //   ];
-    
-    //   // Initialize an array to collect labels of restricted tabs
-    //   let restrictedTabs: string[] = [];
-    
-    //   // Iterate through each link and check for restrictions
-    //   for (const link of subNavLinks) {
-    //     const isTabRestricted = this.tabService.getTabStatus(link.link);
-    
-    //     if (isTabRestricted) {
-    //       if (link.link == '/main'){
-    //         link.label += ' (Coal Usage)';
-    //       }
-    //       restrictedTabs.push(link.label); // Add label to the list if tab is restricted
-    //     }
-    //   }
-    
-    //   // Show snackbar with the list of restricted tabs if any
-    //   if (restrictedTabs.length > 0) {
-    //     const restrictedTabsString = restrictedTabs.join(', ');
-    //     this.snackBar.open(`Cannot Add New Shift: The following tab(s) have required values that are not saved: ${restrictedTabsString}.`, 'Close', {
-    //       verticalPosition: 'top',
-    //       horizontalPosition: 'center',
-    //       duration: 6000
-    //     });
-    //     console.log('addShiftDialogAccess', false)
-    //     return false; // Exit the function if any tab is restricted
-    //   }
-    //   console.log('addShiftDialogAccess', true)
+  // Function to prevent dialog opening if getTabStatus returns true
+  addShiftDialogAccess(): boolean {
+    if (this.highlightedAction) {
+      this.coalShiftService.getShiftCompletedFlag(this.highlightedAction).subscribe({
+        next: (shiftFlag: CoalShiftComplModel) => {
+          console.log('data getshiftcompletedflag', shiftFlag);
+          // Check if COMPL_FLG and COMPL_CMNT are non-object values
+          let complFlag = shiftFlag.COMPL_FLG === 'N';
+          console.log('complFlag', complFlag);
+          let complComnt = typeof shiftFlag.COMPL_CMNT === 'object' ? '' : shiftFlag.COMPL_CMNT;
+          // this.selectedComplFlg = shiftFlag.COMPL_FLG == 'N'? true : false;
+          this.selectedComplComnt = complComnt;
 
-    //   return true;
-    // }
-
-    // Function to prevent dialog opening if getTabStatus returns true
-    addShiftDialogAccess(): boolean {
-      if (this.highlightedAction) {
-        this.coalShiftService.getShiftCompletedFlag(this.highlightedAction).subscribe({
-          next: (shiftFlag: CoalShiftComplModel) => {
-            console.log('data getshiftcompletedflag', shiftFlag);
-            // Check if COMPL_FLG and COMPL_CMNT are non-object values
-            let complFlag = shiftFlag.COMPL_FLG === 'N';
-            console.log('complFlag', complFlag);
-            let complComnt = typeof shiftFlag.COMPL_CMNT === 'object' ? '' : shiftFlag.COMPL_CMNT;
-            // this.selectedComplFlg = shiftFlag.COMPL_FLG == 'N'? true : false;
-            this.selectedComplComnt = complComnt;
-
-            // Show snackbar with the list of restricted tabs if any
-            if (complFlag && !this.operation_hide) {
-              // this.tabService.getTabsEnabled().subscribe({
-              //   next: (value) => {
-              //     if (value){
-              //       this.noAccessSnackBar();
-              //     }
-              //   }});
-              console.log('snackBarRef', this.snackBarRef !== null);
-              // if (this.snackBarRef === null){
-              //   this.noAccessSnackBar();
-              // }
-              this.snackBar.open(
-                `Shift Log: ${this.highlightedAction} have required values that are not saved. Click 'Edit' to save required values in : ${complComnt} tab(s).`,
-                'Close',
-                {
-                  verticalPosition: 'top',
-                  horizontalPosition: 'center',
-                  duration: 24000
-                }
-              );
-              // this.noAccessSnackBar();
-                console.log('addShiftDialogAccess', false);
-                  this.selectedFlg = false;
-                  // if (+this.simplifiedCoalShiftData[1].SHIFT_RPT_NO == this.highlightedAction)
-                  // {
-                  //   this.highlightedAction = 0;
-                  //   this.selectedFlg = true;
-                  // }
-                  return false; // Exit the function if any tab is restricted
-            }
-            this.selectedFlg = true;
-            console.log('addShiftDialogAccess', true);
-            return true;
-          },
-          error: (error) => {
-            console.error('Error fetching shift flag:', error);
-            this.selectedFlg = false;
-            return false; // Exit if there's an error
+          // Show snackbar with the list of restricted tabs if any
+          if (complFlag && !this.operation_hide) {
+            // this.tabService.getTabsEnabled().subscribe({
+            //   next: (value) => {
+            //     if (value){
+            //       this.noAccessSnackBar();
+            //     }
+            //   }});
+            console.log('snackBarRef', this.snackBarRef !== null);
+            // if (this.snackBarRef === null){
+            //   this.noAccessSnackBar();
+            // }
+            this.snackBar.open(
+              `Shift Log: ${this.highlightedAction} have required values that are not saved. Click 'Edit' to save required values in : ${complComnt} tab(s).`,
+              'Close',
+              {
+                verticalPosition: 'top',
+                horizontalPosition: 'center',
+                duration: 24000
+              }
+            );
+            // this.noAccessSnackBar();
+              console.log('addShiftDialogAccess', false);
+                this.selectedFlg = false;
+                // if (+this.simplifiedCoalShiftData[1].SHIFT_RPT_NO == this.highlightedAction)
+                // {
+                //   this.highlightedAction = 0;
+                //   this.selectedFlg = true;
+                // }
+                return false; // Exit the function if any tab is restricted
           }
-        });
-      }
-      return true;
+          this.selectedFlg = true;
+          console.log('addShiftDialogAccess', true);
+          return true;
+        },
+        error: (error) => {
+          console.error('Error fetching shift flag:', error);
+          this.selectedFlg = false;
+          return false; // Exit if there's an error
+        }
+      });
     }
+    return true;
+  }
 
-
+  // open dialog to add new shift log
   async openShiftDialog(log?: any): Promise<void> {
     let confirmed = false;
     if (!this.selectedFlg && this.highlightedAction !== null){
@@ -356,7 +299,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   // }
   }
   
-
+  // close shift dialog
   async closeShiftDialog(): Promise<void> {
     // this.dialogVisible = false;
     // this.dialog.closeAll();
@@ -377,13 +320,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     });
   }
 
-  saveShiftDialog(): void {
-    // Save logic here
-    this.snackBar.open('Shift saved', 'Close', { duration: 2000 });
-    this.dialog.closeAll();  // Closes the dialog
-  }
-  
-
+  // gets employee numbers and names
   getEmployeeData() {
     this.coalShiftService.getEmployees().subscribe({
       next: (data: EmplModel[]) => {
@@ -404,6 +341,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     });
   }
 
+  // get coal shift data for today 
   getCoalShiftDataForToday(): void {
     const today = new Date().toISOString().split('T')[0]; // Format the current date as 'YYYY-MM-DD'
     this.coalShiftService.getTodayCoalShiftData(today).subscribe(
@@ -424,6 +362,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         //   return dateB - dateA; // Newest dates first
         // });
 
+        // used to only allow user to make two shifts per day ( one day and night)
         this.rowCount = data.length;  // Count the number of rows
         console.log(`Number of rows returned: ${this.rowCount}`);
         if (this.rowCount == 1){
@@ -540,6 +479,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   //   });
   // }
 
+  // formats date to iso string
   onDateChange(event: any) {
     console.log(event.value);
     const date = new Date(event.value).toLocaleString('en-CA', {
@@ -555,6 +495,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     this.newShift.rptDate = date;
   }
 
+  // adds new shift log
   addDialog(): void {
     this.newShift.rptDate = new Date().toISOString(); // Outputs "2024-09-04"
     console.log(this.newShift.shiftCd, this.newShift.crew);
@@ -620,6 +561,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
   }
 
+  // checks if shift is within 13 hours
   isWithin13Hours(shiftDate: string): boolean {
     const currentDate = new Date();
     const shiftDateObj = new Date(shiftDate);
@@ -636,6 +578,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     this.router.navigate(['/main']);
   }
 
+  // warns user they cannot access shift
   noAccessSnackBar(){
     if (!this.operation_hide){
       this.snackBar.open(
@@ -650,6 +593,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     }
   }
 
+  // edit mode for shift
   onEditModeClick(log: ShiftLog) {
     if (this.selectedFlg || this.operation_hide || (!this.selectedFlg && log.action == this.highlightedAction) || (this.rowCount == 2 && +this.simplifiedCoalShiftData[0].SHIFT_RPT_NO == log.action)){
     this.stateService.setIsView(false); // Set isView to false when "Edit" button is clicked
@@ -670,6 +614,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     }
   }
 
+  // view mode for shift
   onViewModeClick(log: ShiftLog) {
     if (this.selectedFlg|| this.operation_hide || this.rowCount == 2 && +this.simplifiedCoalShiftData[1].SHIFT_RPT_NO == this.highlightedAction ){
     this.stateService.setIsView(true); // Update the state to true when "View" button is clicked
@@ -683,6 +628,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     }
   }
 
+  // checks selected shift for shifts tab
   selectedShift(): void {
     this.coalShiftService.getSelectedShiftRptNo().subscribe(selectedShift => {
       this.highlightedAction = selectedShift.shiftRptNo;
@@ -713,6 +659,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     });
   }
 
+  // sets status for tabs
   setTabStatus(): void {
       // Define the sub-navigation links
       const subNavLinks = [
@@ -736,6 +683,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       }
   }
 
+  // does not allow operator to add any more shifts
   disableAddShift(): void {
     const today = new Date().toISOString().split('T')[0]; // Format the current date as 'YYYY-MM-DD'
     this.coalShiftService.getTodayCoalShiftData(today).subscribe(
@@ -790,6 +738,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     });
   }
 
+  // gets all shift logs for table
   getShiftComments(): void {
     // Call the service method to get data
     this.coalShiftService.getXCoalShiftHeaders().subscribe({
@@ -831,7 +780,9 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     });
   }
 
+  // delete shift log (only ADMIN)
   async deleteLog(element: ShiftLog) {
+    // warns user if they are sure to delete log
     const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Shift');
 
     if (confirmation){
@@ -891,6 +842,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   //   return comment;
   // }
 
+  // highlights log that is currently selected
   setPageForHighlightedRow() { //fix
     // Find the index of the highlighted row in the data source
     const highlightedIndex = this.dataSource.data.findIndex(log => log.action === this.highlightedAction);
@@ -954,237 +906,3 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
 
 }
-
-/*****************************************************************************
- * 
- *     Shifts Dialog box component
- *      
-  *****************************************************************************/
-
-// @Component({
-//   selector: 'shifts-dialog',
-//   templateUrl: './shifts-dialog.html',
-//   styleUrls: ['./shifts.component.css'],
-//   encapsulation: ViewEncapsulation.None,
-//   providers: [ShiftsComponent]
-// })
-//   export class ShiftsDialog {
-//     crew!: string;
-//     empl2No!: {emplNo: string, emplName: string};
-//     empl3No!: {emplNo: string, emplName: string};
-//     operator!: string;
-//     rptDate!: string;
-//     shiftCd!: string;
-//     employeeNames!: { emplNo: string, emplName: string }[];
-//     todayShiftData!: CoalShiftModel[];
-//     rowCount!: number;
-//     simplifiedCoalShiftData!: { SHIFT_CD: string,
-//       RPT_DATE_EDT: string,
-//       SHIFT_RPT_NO: string}[];
-//     usedShiftCd!: string;
-//     private subscription!: Subscription;
-
-//     constructor(
-//       @Inject(MAT_DIALOG_DATA) public data: ShiftLog,
-//        private dialogRef: MatDialogRef<ShiftsDialog>,
-//        private coalShiftService: CoalShiftService,
-//        private shiftsComponent: ShiftsComponent,
-//        private snackBar: MatSnackBar,
-//        private router: Router,
-//        private stateService: StateService,
-//        private tabService: TabService,
-//        private authService: AuthService
-
-//        ) {}
-
-       
-//        ngOnInit(): void {
-
-//         this.getEmployeeData();
-//         this.getCoalShiftDataForToday();
-//         this.getUser();
-    
-
-       
-//       }
-  
-
-//       getUser(): void {
-//         let opName = '';
-//         this.authService.getUserName().subscribe(
-//           (userData) => {
-//             opName = userData[0].OS_User_Name;
-//             console.log('opName', opName);
-//             this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
-//               (userData) => {
-//                 this.operator = userData.EMPL_NO;
-//                 console.log('operator', this.operator);
-
-//               },
-//               error => {
-//                 console.error('Error fetching current user:', error);
-//               }
-//             );
-//           },
-//           error => {
-//             console.error('Error fetching current user:', error);
-//           }
-//         );
-//       }
-
-//     getEmployeeData() {
-//       this.coalShiftService.getEmployees().subscribe({
-//         next: (data: EmplModel[]) => {
-//           console.log('Employee data:', data);
-//           // Mapping the data array to employeeNames with only emplNo and emplName
-//           this.employeeNames = data.map(employee => ({
-//             emplNo: employee.EMPL_NO,
-//             emplName: employee.NOVL_IDENT_NAME
-//     //         emplName: employee.NOVL_IDENT_NAME !== ' '
-//     // ? employee.NOVL_IDENT_NAME 
-//     // : 
-//           }));
-//           console.log('Employee Names:', this.employeeNames);
-//         },
-//         error: (err) => {
-//           console.error('Error fetching Employee names:', err);
-//         }
-//       });
-//     }
-
-//     getCoalShiftDataForToday(): void {
-//       const today = new Date().toISOString().split('T')[0]; // Format the current date as 'YYYY-MM-DD'
-//       this.coalShiftService.getTodayCoalShiftData(today).subscribe(
-//         (data: CoalShiftModel[]) => {
-//           this.todayShiftData = data;  // Store the data
-//           this.simplifiedCoalShiftData = data.map((shift: CoalShiftModel) => ({
-//             SHIFT_CD: shift.SHIFT_CD,
-//             RPT_DATE_EDT: shift.RPT_DATE_EDT,
-//             SHIFT_RPT_NO: shift.SHIFT_RPT_NO
-//           }));
-//           this.rowCount = data.length;  // Count the number of rows
-//           console.log(`Number of rows returned: ${this.rowCount}`);
-//           if (this.rowCount == 1){
-//             this.usedShiftCd = this.simplifiedCoalShiftData[0].SHIFT_CD;
-//             console.log('usedShiftCd', this.usedShiftCd);
-//           }
-//           // if (this.rowCount == 0){
-//           //   this.snackBar.open('Exceeded number of shift reports for today', 'Close', {
-//           //     duration: 3000,
-//           //     verticalPosition: 'bottom',
-//           //     horizontalPosition: 'center',
-//           //     panelClass: ['error-snackbar']
-//           //   });
-//           //   this.dialogRef.close({ disableButton: true });
-//           // }
-//         },
-//         error => {
-//           console.error('Error fetching coal shift data:', error);
-//         }
-//       );
-//     }
-
-//     filteredEmployees(field: string): any[] {
-//       return this.employeeNames.filter(employee => {
-//         const empNo = employee.emplNo;
-        
-//         // For 'operator', exclude employee 2 and employee 3
-//         // if (field === 'operator') {
-//         //   return empNo !== this.empl2No?.emplNo && empNo !== this.empl3No?.emplNo;
-//         // }
-    
-//         // For 'empl2', exclude operator and employee 3
-//         if (field === 'empl2') {
-//           return empNo !== this.empl3No?.emplNo;
-//         }
-    
-//         // For 'empl3', exclude operator and employee 2
-//         if (field === 'empl3') {
-//           return empNo !== this.empl2No?.emplNo;
-//         }
-    
-//         return true;
-//       });
-//     }
-    
-    
-
-//     onDateChange(event: any) {
-//       console.log(event.value);
-//       const date = new Date(event.value).toLocaleString('en-CA', {
-//         year: 'numeric',
-//         month: '2-digit',
-//         day: '2-digit',
-//         hour: '2-digit',
-//         minute: '2-digit',
-//         second: '2-digit',
-//         hour12: false
-//       }).replace(/,/, ' ').replace(/:/g, ':').replace(/\//g, '-');
-//       console.log('formattedLoadTime: ', date);
-//       this.rptDate = date;
-//     }
-    
-
-//     closeDialog(): void {
-//       this.dialogRef.close();
-//     }
-  
-//     addDialog(): void {
-//       this.rptDate = new Date().toISOString(); // Outputs "2024-09-04"
-//       console.log(this.shiftCd, this.crew);
-//       // this.rptDate = new Date().toISOString().split('T')[0]; // Outputs "2024-09-04"
-//       console.log(this.rptDate);
-
-//       if (this.rowCount != 2){
-
-//         this.coalShiftService.saveData(this.rptDate, this.shiftCd, this.crew, this.empl2No.emplNo, this.empl3No.emplNo, this.operator).subscribe({
-//           next: (result: number) => {
-//             if (result && result != -1) {
-//               console.log(`Data saved successfully with ID: ${result}`);
-//               this.snackBar.open(`Data saved successfully with ID: ${result}`, 'Close', {
-//                 duration: 3000, // Duration in milliseconds
-//                 verticalPosition: 'bottom', // Position of the snackbar
-//                 horizontalPosition: 'center', // Position of the snackbar
-//                 panelClass: ['success-snackbar'] // Optional: Custom CSS class
-//               });
-//               this.closeDialog(); // Optionally close the dialog after saving
-//               this.stateService.setIsView(false); // Set isView to false when "Edit" button is clicked
-//               this.coalShiftService.setSelectedShiftRptNo(result);
-//               this.shiftsComponent.selectedShift();
-//               this.router.navigate(['/main']);
-
-//             } else {
-//               console.error('Failed to save data: unexpected result', result);
-//               this.snackBar.open('Failed to save data', 'Close', {
-//                 duration: 3000, // Duration in milliseconds
-//                 verticalPosition: 'bottom', // Position of the snackbar
-//                 horizontalPosition: 'center', // Position of the snackbar
-//                 panelClass: ['error-snackbar'] // Optional: Custom CSS class
-//               });
-//             }
-//           },
-//           error: (error) => {
-//             console.error('Error while saving data:', error);
-//             this.snackBar.open('Error while saving data', 'Close', {
-//               duration: 3000, // Duration in milliseconds
-//               verticalPosition: 'bottom', // Position of the snackbar
-//               horizontalPosition: 'center', // Position of the snackbar
-//               panelClass: ['error-snackbar'] // Optional: Custom CSS class
-//             });
-//           },
-//         });
-//     }      
-//     else {
-//       this.snackBar.open('Exceeded number of shift reports for today', 'Close', {
-//         duration: 3000,
-//         verticalPosition: 'bottom',
-//         horizontalPosition: 'center',
-//         panelClass: ['error-snackbar']
-//       });
-//       this.dialogRef.close({ disableButton: true });
-//     }
-//   }
-// }
-  
-    
-  

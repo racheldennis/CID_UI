@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { ShiftLog } from './shifts.component';
-import { CoalHandlingModel } from '../models/CID_API.model';
-import { ShiftCommentsService } from '../services/CID_API/shift-comments.service';
+import { ShiftLog } from '../../shifts/shifts.component';
+import { CoalHandlingModel } from '../../models/CID_API.model';
+import { ShiftCommentsService } from './shift-comments.service';
 
 @Injectable({
   providedIn: 'root'

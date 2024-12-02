@@ -76,7 +76,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.comment = null;
     this.selectedFilterPlant = '0';
-    this.getLastTenRecords();
+    this.getLastTenRecords(); // default displays last ten logs for historical data
     this.getUser();
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
@@ -102,15 +102,18 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    this.dataSource.sort = this.sort;
+    this.dataSource.sort = this.sort; // sorts data in table
   }
 
+  
+// when there is an input change it is stored in the service so it keeps track when user decides to leave page
   onInputChange(unsavedData?: string): void {
     
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     // console.log('Unsavedchanges true' + unsavedData);
   }
 
+  // makes sure that startDate is before endDate
   validateDates(unsavedData?: string) {
     console.log('validateDates startDate endDate', this.startDate, this.endDate);
     if (this.startDate && this.endDate) {
@@ -125,6 +128,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
   }
 
+  
   formatDate(date: string): string {
     // Decode the URL-encoded date string if needed
     let loadTimeString = decodeURIComponent(date);
@@ -152,11 +156,13 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     );
   }
 
+  // make sure it is one decimal place
   isValidOneDecimalPlace(value: number): boolean {
     const regex = /^([0-9]|10)(\.\d{1})?$/;
     return regex.test(value.toString());
   }
 
+  // gets last ten logs of historical data
   getLastTenRecords(): void {
     this.coalBulkMoistService.getLastTenRecords(+this.selectedFilterPlant)
       .subscribe(
@@ -182,7 +188,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       );
   }
   
-
+// saves data for historical data
   saveData(): void {
 
     const waterOnValue = this.waterOn === 'On' ? 'Y' : 'N';
@@ -237,6 +243,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       );
   }
 
+  // gets data for historical data 
   requeryData(): void {
     
     if (!this.dateError) {
@@ -248,6 +255,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
         let params: { [param: string]: any } = { COKE_PLANT_NO: plantNo.toString() };
         this.startDate = new Date(this.startDate).toISOString();
 
+        // gets data from startDate to endDate
         if (this.endDate) {
           this.endDate = new Date(this.endDate).toISOString();
           console.log('has endDate', params['END_EDT']);
@@ -272,6 +280,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
           );
         }
         else {
+          // gets data from startDate to current date
           this.coalBulkMoistService.getDataFromStart(plantNo, this.startDate).subscribe(
             (data: CoalBulkMoistModel[]) => {
               this.dataSource.data = data.map(record => ({
@@ -300,6 +309,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
   }
 
+  // delete log from historical data
   async deleteRow(element: HistoricalData): Promise<void> {
     const confirmed = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Coal Bulk Moisture');
     // const confirmation = confirm('Do you want to proceed with deleting this Coal Bulk Moisture Log?');
@@ -342,6 +352,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   //   return comment;
   // }
 
+  // redirects to coal handling page
   redirectToCPCoalHandling() {
     this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
       if (unsavedChanges) {  // If there are unsaved changes
@@ -398,6 +409,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   //   this.pageSizeOptions = baseOptions.concat(calculatedOptions);
   // }
 
+  // resets data to initial values
   resetForm(): void {
     // Reset all the input fields to their default values
     this.selectedDate = '';
@@ -410,6 +422,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     this.selectedFilterPlant = '0'; // Reset to default
   }
 
+  // helper function to convert to csv
   convertToCSV(data: HistoricalData[]): string {
     const header = 'Date,Plant #,Oil Flow,Water On,Bulk Density,Moisture,User,Comment\n';
     const rows = data.map(row => 
@@ -418,6 +431,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     return header + rows;
   }
 
+  // downloads csv (helper function for exportData)
   downloadCSV(csv: string, filename: string): void {
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
@@ -430,6 +444,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     window.URL.revokeObjectURL(url);
   }
 
+  // exports historical data into csv file
   exportData(): void {
     if (!this.dateError) {
       try {

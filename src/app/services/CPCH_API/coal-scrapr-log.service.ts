@@ -1,3 +1,4 @@
+// used for Scraper Log page
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, catchError, forkJoin, map, of } from 'rxjs';

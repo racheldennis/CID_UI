@@ -1,3 +1,4 @@
+// component to handle all dialog popups for warnings
 import { Component, Inject } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 

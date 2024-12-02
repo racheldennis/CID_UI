@@ -1,5 +1,5 @@
 // state.service.ts
-
+// keeps track if shift is currently on isView mode or isEdit mode
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 

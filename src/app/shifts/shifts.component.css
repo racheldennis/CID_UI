@@ -35,16 +35,6 @@
   background-color: mistyrose  ; /* Light blue background color */
 }
   
-/*   
-  .button-container button {
-    margin-right: 8px;
-  }
-  
-  .button-container button:last-child {
-    margin-right: 0;
-  } */
-
-
   ::ng-deep .mat-datepicker-content {
     box-shadow: 0 2px 4px -1px #0003, 0 4px 5px #00000024, 0 1px 10px #0000001f;
     background-color: #fff; 

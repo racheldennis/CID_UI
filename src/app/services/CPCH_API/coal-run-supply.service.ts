@@ -1,10 +1,10 @@
+// used for Coke Plant 2/3 page and Main page (Coal Run)
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, BehaviorSubject, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { CoalScraprLogModel, CoalRunSupplyModel, CoalRunSummaryModel } from '../../models/CPCH_API.model';
 import { CoalScraprLogService } from './coal-scrapr-log.service';
-import { selectedGuard } from '../../../guards/selected.guard';
 import { BaseApiUrl } from '../../base-api-url';
 
 // export interface CoalRunSupply {

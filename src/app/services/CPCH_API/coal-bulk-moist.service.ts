@@ -1,3 +1,4 @@
+// used for Coal KPI's
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, catchError, of } from 'rxjs';

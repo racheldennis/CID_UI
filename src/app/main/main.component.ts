@@ -262,11 +262,28 @@ selectedCokePlantNo: number = 0;
     });
   }
 
-  onCancel(): void {
-    // Logic for Cancel action
+    // when user clicks cancel when adding new employee for operators table
+  onOpCancel(): void {
+    this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
+      if (unsavedChanges) { 
+      const confirmed = await ConfirmationDialogComponent.showCancelWarning(this.dialog);
+        if (confirmed) {
+          this.dialog.closeAll(); // Proceed with closing the dialog
+          this.saveChangesService.setUnsavedChanges(false);
+          this.addEmployee = {
+            employee: {emplNo: null, emplName: null},
+            }        }
+      }
+      else{
     this.dialog.closeAll();
+        this.saveChangesService.setUnsavedChanges(false);
+        this.addEmployee = {
+          employee: {emplNo: null, emplName: null},
+          }      }
+    });
   }
 
+  // add new employee to Operators table
   addOpEmployee(): void {
     // Call the service method with the inputted data
     console.log('addEmployee', this.addEmployee);
@@ -296,7 +313,9 @@ selectedCokePlantNo: number = 0;
     
   }
 
+  // delete employee from Operators table
   async deleteOpEmployee(element: Operator) {
+    // warns user if they are sure to delete log
     const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Operator');
 
     if (confirmation && this.shiftRptNo !== null){
@@ -320,117 +339,6 @@ selectedCokePlantNo: number = 0;
       }
   }
 
-  // saveOpEmployee(): void { 
-  //   if (this.shiftRptNo) { // Ensures shiftRptNo is not null
-  //     this.opLogs.forEach((employee) => {
-  //       console.log('saveOpEmployee employee', employee);
-  //       this.coalShiftCrewService
-  //         .updateData(this.shiftRptNo!, +employee.employee.emplNo) // Use non-null assertion (!)
-  //         .subscribe({
-  //           next: (result: boolean) => {
-  //             if (result) {
-  //               console.log(`Data for ${employee.employee.emplName}, ${employee.employee.emplNo} added successfully`);
-  //             } else {
-  //               console.error(`Failed to update data for ${employee.employee.emplName}, ${employee.employee.emplNo}`);
-  //               this.snackBar.open(`Failed to update data for ${employee.employee.emplName}`, 'Close', { duration: 3000 });
-  //               this.getOperators();
-  //               return;
-  //             }
-  //           },
-  //           error: (error) => {
-  //             console.error(`Error updating data for ${employee.employee.emplNo}:`, error);
-  //             this.snackBar.open(`Error updating data for ${employee.employee.emplName}`, 'Close', { duration: 3000 });
-  //           }
-  //         });
-  //     });
-  //     // Optional: Refresh operator list after updating all data
-  //     this.snackBar.open('Operators updated successfully!', 'Close', { duration: 3000 });
-  //     this.saveChangesService.setUnsavedChanges(false);
-  //     console.log('Unsavedchanges false')
-  //     this.getOperators();
-  
-  //   }
-  // }  
-
-
-
-  // checkIfButtonsDisabled() {
-  //   let disabledButtons: string[] = [];
-  //   let disabledUsageIndexes: number[] = []; // Array to store all row indexes
-
-
-
-  //   if (!this.isView){
-
-
-  //   // Check 'Save Ops' button
-  //   if (this.isOpWorkHoursInvalid()) {
-  //     disabledButtons.push('Save Ops');
-  //   }
-
-  //   // // Check 'Save Comment' button
-  //   // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
-  //   //   disabledButtons.push('Save Comment');
-  //   // }
-
-  //   // // Check 'Save Hammer Mill' button
-  //   // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
-  //   //   disabledButtons.push('Save Hammer Mill');
-  //   // }
-
-  //   // // Check 'Save Coal Build Up' button
-  //   // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
-  //   //   disabledButtons.push('Save Coal Build Up');
-  //   // }
-
-  //   // // Check 'Save Conveyor Belts' button
-  //   // if (this.isView || this.operation_hide || this.shiftRptNo == null) {
-  //   //   disabledButtons.push('Save Conveyor Belts');
-  //   // }
-
-  //   // Check 'Save' buttons in 'Action' column of 'Coal Usage' table
-  //   console.log('checkIfButtonsDisabled', this.coalUsage);
-  //   this.coalUsage.forEach((row, index) => {
-  //     console.log('Row:', row); // Log the entire row to see its structure
-  //     const isDisabled = !row.bin || !row.coalFlw || !row.comment;
-      
-      
-  //     console.log('isDisabled:', isDisabled, 'bin:', row.bin, 'coalFlw:', row.coalFlw, 'comment:', row.comment);
-      
-  //     if (isDisabled) {
-  //       if (row.coal && row.coal.coalName) {
-  //         disabledUsageIndexes.push(index + 1);
-  //       }
-        
-  //     }
-  //   });
-    
-  //   // disabledButtons.push(`Save Coal Usage for rows ${disabledUsageIndexes}`);
-
-  //   // If there are disabled indexes, format the message
-  //   if (disabledUsageIndexes.length > 0) {
-  //     disabledButtons.push(`Save Coal Usage ${disabledUsageIndexes.join(', ')}`);
-  //     this.saveChangesService.initializeState(true);
-  //   }
-  //   else{
-  //     this.saveChangesService.initializeState(false);
-  //   }
-
-  //   // If any buttons are disabled, show the snackbar with the list
-  //   if (disabledButtons.length > 0) {
-  //     this.snackBar.open(
-  //       `Fill in required values and save data for: ${disabledButtons.join(', ')}`,
-  //       'Close',
-  //       {
-  //         duration: 5000,
-  //         verticalPosition: 'bottom',
-  //         horizontalPosition: 'center',
-  //       }
-  //     );
-  //   }
-  // }
-  // }
-
   getEmployeeNames(){
       this.coalShiftService.getEmployees().subscribe({
         next: (data: EmplModel[]) => {
@@ -451,6 +359,7 @@ selectedCokePlantNo: number = 0;
       });
   }
 
+  // keeps track of changes to employee and saves employee number according to employee name
   onEmployeeChange(element: any, unsavedData?: string) {
     const selectedEmployee = this.employeeNames.find(employee => employee.emplName === element.employee.emplName);
     console.log('selectedEmployee', selectedEmployee);
@@ -464,6 +373,7 @@ selectedCokePlantNo: number = 0;
   
   }
   
+// when there is an input change it is stored in the service so it keeps track when user decides to leave page
   onInputChange(unsavedData?: string): void {
   
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
@@ -501,6 +411,7 @@ selectedCokePlantNo: number = 0;
     this.selectedFlowability = flowability;
   }
 
+  // for coal usage calculates total values for the last rows of table
   calculateCoalUsageTotals(): void {
     this.totalBlend2cp = this.coalUsage.reduce((acc, row) => acc + row.blend2cp.blendPct, 0);
     this.totalBlend3cp = this.coalUsage.reduce((acc, row) => acc + row.blend3cp.blendPct, 0);
@@ -510,6 +421,7 @@ selectedCokePlantNo: number = 0;
     }
   }
 
+  // checks if all required values are saved for Coal Usage
   get isBinValid(): boolean {
     if (this.binSaved){
       return (this.coalUsage.every(row => row.coalFlw)) && (this.coalUsage.every(row => row.comment))
@@ -518,7 +430,8 @@ selectedCokePlantNo: number = 0;
       return this.coalUsage.every(row => row.bin);
     }
   }
-    
+  
+  // updates coal Usage log according to new input changes
   updateUsageLog(element: CoalUsage) {
     console.log('update element data', element);
     console.log('coalflw', element.coalFlw);
@@ -566,6 +479,7 @@ selectedCokePlantNo: number = 0;
 
   }
   
+  // converts coalUsage data from api service call to coalusagemodel for table
   convertCoalUsageToModel(coalUsageArray: CoalUsage[], shiftRptNo: number): CoalUsageModel[] {
     return coalUsageArray.map(usage => ({
       COAL_USAGE_ID: usage.coal.coalId.toString(), // Replace with actual ID generation logic
@@ -582,6 +496,7 @@ selectedCokePlantNo: number = 0;
     }));
   }
 
+  // updates all coal Usage logs (entire coal usage table) according to new input changes
   updateCoalUsage() {
     if (this.shiftRptNo !== null) {
       const updateCoalUsage = this.convertCoalUsageToModel(this.coalUsage, this.shiftRptNo);
@@ -616,7 +531,9 @@ selectedCokePlantNo: number = 0;
 
   }
   
+  // deletes coal usage log
   async deleteUsageLog(element: CoalUsage) {
+    // warns user if they are sure to delete log
     const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Coal Usage');
     // const confirmation = confirm('Do you want to proceed with deleting this Coal Usage Log?');
 
@@ -654,12 +571,13 @@ console.log('Deleting log:', element);  }
 
   // dataSource = new MatTableDataSource(COALTREATMENT_CHANGE_DATA);
 
-
+  
   onOilUsedChange(treatment: CoalTreatment): void {
     // Perform any action you want when the oil Flow value changes
     console.log('Oil Flow changed:', treatment.oilFlow);
   }
   
+  // make sure oilUsed is in proper format
   validateOilUsed(oilFlow: string): boolean {
     // Validate if the oil Flow value is between 0 and 10 with at most 1 decimal place
     const oilFlowRegex = /^\d+(\.\d{1})?$/; // Regex to match numbers with at most one decimal place
@@ -697,6 +615,7 @@ console.log('Deleting log:', element);  }
   //   { reportDate: '02/11/2024 17:36', cmmsNo: 120394, description: 'A#2OP 2 LC CS DROP SLEEVE HITTING LID LIFTER', comment: 'Frame for jumper pipe hanging pretty bad on North side causing drop sleeve to sit high on the south side thus hiding the lid lifter as it raises and lowers. Lifted jumper pipe as high as I could with the adjustment rod but was still not enough. Lifted lid lifter from D lug at back putting slack in chain but was not to keen on cutting out a link so I shoved a couple bolts between links on chain for time being so drop sleeve will now clear lid litter. Follow up required for propper fix.' }
   // ];
 
+  // maps operator and helper value for operator table according to isOperator value
   toggleRole(row: Operator, role: string): void {
     if (role === 'operator' && row.isOperator) {
       row.isOperator = true;
@@ -705,6 +624,7 @@ console.log('Deleting log:', element);  }
     }
   }
 
+  
   getTotal(column: string): number {
     return this.coalUsage.reduce((total, item) => {
       let value = item[column as keyof CoalUsage] as unknown as number;
@@ -733,6 +653,7 @@ console.log('Deleting log:', element);  }
     
   }
 
+    // updates employee name according to employee number
     private updateName(opLog: Operator, emplNo?: string, ): void {
       if (emplNo){
       this.coalShiftService.getEmployeeData(emplNo).subscribe({
@@ -760,10 +681,12 @@ console.log('Deleting log:', element);  }
       
     }
 
+    // checks if work hours for operators table is valid
     isOpWorkHoursInvalid(): boolean {
       return this.opLogs.some(log => !log.workHours || +log.workHours < 0 || +log.workHours > 12);
     }
 
+    // gets operator logs for operators table
     getOperators(): void {
       if (this.shiftRptNo !== null) {
         this.coalShiftCrewService.getData(this.shiftRptNo).pipe(
@@ -807,159 +730,18 @@ console.log('Deleting log:', element);  }
         });
       }
     }
-    
-
-    // getOperators(): void {
-      // if (this.shiftRptNo !== null) {
-      //   this.coalShiftService.getCoalShiftData(this.shiftRptNo).subscribe({
-      //     next: (data: CoalShiftModel) => {
-      //       console.log('Operator data:', data);
-    
-      //       const operators: Operator[] = [];
-      //       this.shiftRptDate = data.RPT_DATE_EDT.split('T')[0];
-
-      //       // Handle each employee number and hours
-      //       if (data.EMPL_1_NO) {
-      //         operators.push({
-      //           isOperator: data.EMPL_1_POS_FLG === "Y", // or false depending on your logic
-      //           employee: {emplNo: data.EMPL_1_NO, emplName: ''},
-      //           workHours: data.EMPL_1_NO_HRS || '',
-      //           operator: data.OP_EMPL_NO || '',
-      //           deliveredOn: data.RPT_DATE_EDT || ''
-      //         });
-
-      //       }
-    
-      //       if (data.EMPL_2_NO) {
-      //         operators.push({
-      //           isOperator: data.EMPL_2_POS_FLG === "Y", // or false depending on your logic
-      //           employee: {emplNo: data.EMPL_2_NO, emplName: ''},
-      //           workHours: data.EMPL_2_NO_HRS || '',
-      //           operator: data.OP_EMPL_NO || '',
-      //           deliveredOn: data.RPT_DATE_EDT || ''
-      //         });
-      //       }
-    
-      //       if (data.EMPL_3_NO) {
-      //         operators.push({
-      //           isOperator: data.EMPL_3_POS_FLG === "Y", // or false depending on your logic
-      //           employee: {emplNo: data.EMPL_3_NO, emplName: ''},
-      //           workHours: data.EMPL_3_NO_HRS || '',
-      //           operator: data.OP_EMPL_NO || '',
-      //           deliveredOn: data.RPT_DATE_EDT || ''
-      //         });
-      //       }
-    
-      //       this.opLogs = operators;
-
-      //       this.opLogs.forEach(opLog => {
-      //         this.updateName(opLog.employee.emplNo as unknown as number, opLog, 'empl'); // Assuming operator is initially an employee number
-      //       });
-      //       this.opLogs.forEach(opLog => {
-      //         this.updateName(opLog.operator as unknown as number, opLog, 'op'); // Assuming operator is initially an employee number
-      //       });
-
-      //       console.log('Mapped Operators data:', this.opLogs);
-      //       this.getMaintData();
-
-      //     },
-      //     error: error => {
-      //       console.error('Error fetching coal shift data:', error);
-      //     },
-      //     complete: () => {
-      //       console.log('Fetch coal shift data completed');
-      //       console.log('opLogs:', this.opLogs);
-      //     }
-      //   });
-      // } else {
-      //   console.warn('shiftRptNo is null. Unable to fetch Coal Crew.');
-      // }
-    // }
-
-  //  saveOps(): void {
-      // if (this.shiftRptNo !== null) {
-      //   // Extract relevant data for saving operations
-      //   const empl1No = this.opLogs[0]?.employee.emplNo; // Assuming first operator data is for empl1
-      //   const empl2No = this.opLogs[1]?.employee.emplNo; // Assuming second operator data is for empl2
-      //   const empl3No = this.opLogs[2]?.employee.emplNo; // Assuming third operator data is for empl3
-      //   const empl1NoHrs = this.opLogs[0]?.workHours; // Assuming first operator data is for empl1
-      //   const empl2NoHrs = this.opLogs[1]?.workHours; // Assuming second operator data is for empl2
-      //   const empl3NoHrs = this.opLogs[2]?.workHours; // Assuming third operator data is for empl3
-
-      //   const empl1PosFlg = this.opLogs[0]?.isOperator ? 'Y' : 'N'; // Assuming first operator data is for empl1
-      //   const empl2PosFlg = this.opLogs[1]?.isOperator ? 'Y' : 'N'; // Assuming second operator data is for empl2
-      //   const empl3PosFlg = this.opLogs[2]?.isOperator ? 'Y' : 'N'; // Assuming third operator data is for empl3
-    
-      //   console.log(empl1No, empl1NoHrs, empl2No, empl2NoHrs, empl3No, empl3NoHrs);
-
-      //   // Validate extracted data
-      //   if (empl1No === undefined || empl2No === undefined || empl3No === undefined) {
-      //     console.error('Missing employee data. Ensure all required fields are filled.');
-      //     this.snackBar.open('Failed to save operations. Missing employee data.', 'Close', { duration: 3000 });
-      //     return;
-      //   }
-    
-      //   console.log('updateEmployees', this.shiftRptNo, empl1No, empl2No, empl3No, empl1NoHrs, empl2NoHrs, empl3NoHrs, empl1PosFlg, empl2PosFlg, empl3PosFlg);
-      //   // Make the service call to update employee data
-      //   this.coalShiftService.updateEmployees(this.shiftRptNo, empl1No, empl2No, empl3No, empl1NoHrs, empl2NoHrs, empl3NoHrs, empl1PosFlg, empl2PosFlg, empl3PosFlg)
-      //     .subscribe(
-      //       (response: boolean) => {
-      //         if (response) {
-      //           // Handle successful update
-      //           console.log('Operations updated successfully');
-      //           this.snackBar.open('Operations saved successfully!', 'Close', { duration: 3000 });
-      //         } else {
-      //           // Handle failure scenario
-      //           console.error('Failed to update operations');
-      //           this.snackBar.open('Failed to save operations. Please try again.', 'Close', { duration: 3000 });
-      //         }
-      //         this.saveChangesService.setUnsavedChanges(false);
-      //         console.log('Unsavedchanges false')
-
-      //       },
-      //       (error) => {
-      //         // Handle error response
-      //         console.error('Error updating operations:', error);
-      //         this.snackBar.open('An error occurred while saving operations.', 'Close', { duration: 3000 });
-      //       }
-      //     );
-      // } else {
-      //   console.warn('shiftRptNo is null. Unable to save operations.');
-      //   this.snackBar.open('Shift report number is missing. Unable to save operations.', 'Close', { duration: 3000 });
-      // }
-      
-    //}
-
-    // filteredEmployeeNamesForOpLogs(): string[] {
-    //   // Collect the employee numbers already selected in the opLogs
-    //   const selectedEmplNos = this.opLogs
-    //     .map(opLog => opLog.employee.emplNo)
-    //     .filter(emplNo => !!emplNo); // Filter out null or undefined values
-      
-    //   // Filter out the employees whose emplNo is already selected in the opLogs
-    //   return this.employeeNames.filter(employeeName => {
-    //     const employee = this.employeeList.find(emp => emp.emplName === employeeName); // Assuming you have employeeList with both names and numbers
-    //     return employee && !selectedEmplNos.includes(employee.emplNo);
-    //   });
-    // }
-
-    // filteredEmployeeNames(): string[] {
-    //   // Collect currently selected employee numbers from opLogs
-    //   const selectedEmployeeNumbers = this.opLogs.map(log => log.employee.emplNo);
-    
-    //   // Filter the employeeNames to exclude those that are currently selected
-    //   return this.employeeNames.filter(emp => !selectedEmployeeNumbers.includes(emp.emplName));
-    // }
 
       // Check if build-up condition is required based on checkboxes
     get isBuildUpConditionRequired(): boolean {
       return (this.hammerMill.chuteCleaning || this.hammerMill.pantLegChuteCleaning) && !this.hammerMill.buildUpCondition;
     }
 
+    // Check if Vac Truck condition is required based on checkboxes
     get isVacTruckConditionRequired(): boolean {
       return (this.coalBuildUp.vacTruckUsed) && !this.coalBuildUp.areasCleaned;
     }
 
+    // gets all comments for shift report (omit h&s and shift comments)
     getComment(): void {
       if (this.shiftRptNo !== null) {
 
@@ -1010,6 +792,7 @@ console.log('Deleting log:', element);  }
     }
     }
 
+    // saves h&s and shift comments
     saveComment() {
       if (this.shiftRptNo !== null) {
         this.coalShiftService.updateComments(this.shiftRptNo, this.comment.hAndS, this.comment.shift)
@@ -1042,6 +825,7 @@ console.log('Deleting log:', element);  }
       }
     }
 
+    // save hammerMill values
     saveHammerMill() {
       if (this.shiftRptNo !== null) {
         // Convert boolean values to 'Y' or 'N'
@@ -1086,7 +870,7 @@ console.log('Deleting log:', element);  }
       }
     }
     
-
+    // save coal build-up values
     saveCoalBuildUp() {
       if (this.shiftRptNo !== null) {
         // Convert boolean values to 'Y' or 'N'
@@ -1126,7 +910,7 @@ console.log('Deleting log:', element);  }
       }
     }
     
-
+    // save conveyor belts values
     saveConveyorBelts() {
       if (this.shiftRptNo !== null) {
         // Convert boolean values to 'Y' or 'N'
@@ -1183,7 +967,7 @@ console.log('Deleting log:', element);  }
     // }
   
   
-  // Fetch coal treatment data
+  // Fetch coal treatment data for table
   getCoalTreatment(): void {
     if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
     this.coalBulkMoistService.getLast().subscribe({
@@ -1213,6 +997,7 @@ console.log('Deleting log:', element);  }
   }
   }
 
+// gets coal run data for table
 getCoalRun(): void {
   // Fetch data for both cp2 and cp3
   if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
@@ -1256,7 +1041,7 @@ getCoalRun(): void {
 }
 }
 
-
+// gets coal usage data for table
 getCoalUsage(): void {
   if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
     this.coalUsageService.getData(this.shiftRptNo).subscribe({
@@ -1340,6 +1125,7 @@ getCoalUsage(): void {
   }
 }
 
+  // updates COMPL_FLG for Coal shift table if there is still required values needed for this tab
 onDataChange(isDataIncomplete: boolean) {
   // Update the tab status based on the isDataIncomplete value
   this.tabService.setTabStatus(isDataIncomplete, '/main');
@@ -1407,7 +1193,7 @@ onDataChange(isDataIncomplete: boolean) {
   }
 }
 
-
+// changes data according to what tab is selected
 maintTabChange(event: MatTabChangeEvent) {
   // Switch the dataSource based on the selected tab
   if (event.index === 0) {
@@ -1420,6 +1206,7 @@ maintTabChange(event: MatTabChangeEvent) {
   this.dataSource.paginator = this.paginator;
 }
 
+// gets all maintenance calls data
 getMaintData() {
     if (this.shiftRptNo !== null) {
       const plant2Calls$ = this.maintService.getCalls(2, this.shiftRptDate);

@@ -71,29 +71,6 @@ export class HeaderComponent implements OnInit {
     private stateService: StateService
 
   ) {
-    // Initialize navigation links for the header tabs
-    // this.mainNavLinks = [
-    //   { label: 'Shifts', link: '/shifts' },
-    //   { label: 'Main', link: '/main', disabled: !this.highlightedAction },
-    //   { label: 'Scraper Log', link: '/scraper-log', disabled: !this.highlightedAction },
-    //   { label: 'Coke Plant 2', link: '/coke-plant-2', disabled: !this.highlightedAction },
-    //   { label: 'Coke Plant 3', link: '/coke-plant-3', disabled: !this.highlightedAction },
-    //   { label: 'Coal KPI\'s', link: '/coal-kpis' },
-    //   { label: 'Blend Change', link: '/blend-change' },
-    // ];
-
-
-
-    // this.navLinks = [
-    //   { label: 'Shifts', link: '/shifts' },
-    //   { label: 'Main', link: '/main', disabled: !this.highlightedAction },
-    //   { label: 'Scraper Log', link: '/scraper-log', disabled: !this.highlightedAction },
-    //   { label: 'Coke Plant 2', link: '/coke-plant-2', disabled: !this.highlightedAction },
-    //   { label: 'Coke Plant 3', link: '/coke-plant-3', disabled: !this.highlightedAction },
-    //   { label: 'Coal KPI\'s', link: '/coal-kpis' },
-    //   { label: 'Blend Change', link: '/blend-change' },
-    // ];
-
 
     //  Initialize the Main Navigation Links and sub tab links
      this.mainNavLinks = [
@@ -161,12 +138,13 @@ export class HeaderComponent implements OnInit {
     //   (error) => { console.log('Cant get getUserADGroups()', error); }
     // );
 
+    // checks what access the user has
     this.adminAccess = this.authService.getAdminAccess();
     this.opAccess = this.authService.getOpAccess();
     this.userAccess = this.authService.getUserAccess();
     console.log('ACCESS: ADMIN, OP, USER:', this.adminAccess, this.opAccess, this.userAccess);
 
-    this.authService.setOperationHide(!(this.adminAccess || this.opAccess));
+    this.authService.setOperationHide(!(this.adminAccess || this.opAccess)); // only if user does not have either admin or op access it will be user mode
     // this.authService.setOperationHide(this.userAccess); // test user access
 
     // Subscribe to tab enabling state from tabService
@@ -203,6 +181,7 @@ export class HeaderComponent implements OnInit {
     // });
   }
 
+  // if user has changes but reloads page it will warn user before exiting page
   @HostListener('window:beforeunload', ['$event'])
   async handleBeforeUnload(event: BeforeUnloadEvent): Promise<void> {
     this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
@@ -251,13 +230,14 @@ export class HeaderComponent implements OnInit {
     return isShiftRoute && this.highlightedAction;
   }
 
+  // gets current selected shift for Shifts and shift-related tabs
   getSelectedShift(){
     this.coalShiftService.getSelectedShiftRptNo().subscribe(selectedShift => {
-      this.selectedShift = selectedShift.shiftRptNo;
-      this.warn = selectedShift.warn;  
+      this.selectedShift = selectedShift.shiftRptNo; // shift report no
+      this.warn = selectedShift.warn;  // if user needs to get warnings regarding shift tab
       // Check if selectedShift is 0 or null
       if (!this.operation_hide && (this.selectedShift === null || this.selectedShift === 0)) {
-        this.highlightedAction = false;
+        this.highlightedAction = false; // if a shift log is currently selected
         // this.tabAsterick = false;
         // this.tabService.setTabStatus(false);
       } else {
@@ -266,6 +246,7 @@ export class HeaderComponent implements OnInit {
     });
   }
 
+  // if shift related tab has required values that are not saved it will have an asterick added to link label
   updateSubNavLinkLabels() {
     console.log('updateSubNav ophide', this.operation_hide);
     if (!this.userAccess){
@@ -289,7 +270,7 @@ export class HeaderComponent implements OnInit {
   }
   }
   
-
+  // every tab change this function runs
   onTabChange(newTab: string): void {
       this.confirmed = false;
     // if (this.saveChangesService.requiredNeeded == true){
@@ -304,9 +285,10 @@ export class HeaderComponent implements OnInit {
     //     }
     //   );
     // }
+    // checks if there is any unsaved changes in one of the tabs
     this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
       if (unsavedChanges) {
-        // Show the dialog and wait for the user's response
+        // Show the dialog and wait for the user's response (warns user there are unsaved changes and will disappear once switch tabs)
         this.confirmed = await ConfirmationDialogComponent.showUnsavedChangesWarning(this.dialog, unsavedData);
         console.log('header confirmed', this.confirmed);
         
@@ -335,83 +317,6 @@ export class HeaderComponent implements OnInit {
 
 
   }
-
-  // onTabChange(newTab: string): void {
-  //   this.updateSubNavLinkLabels();
-  //   if (this.saveChangesService.requiredNeeded == true){
-  //     this.snackBar.open(
-  //       'You have required fields that are not saved or initialized. Please fill out the following fields and save before switching tabs.',
-  //       'Close',
-  //       {
-  //         duration: 5000, // Duration in milliseconds (5 seconds in this case)
-  //         verticalPosition: 'bottom', // You can adjust the position as needed
-  //         horizontalPosition: 'center',
-  //         panelClass: ['warning-snackbar'], // Optional: Add a warning class for styling
-  //       }
-  //     );
-  //   }
-  //   this.saveChangesService.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
-  //     if (unsavedChanges) {  // If there are unsaved changes
-  //       // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and switch tabs.`);
-  //       const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
-  //       console.log('confirmed', confirmed);
-  //       if (confirmed) {
-  //         // User clicked "OK" to save changes
-  //         this.currentTab = newTab;
-  //         this.router.navigate([newTab]);
-  //         this.saveChangesService.setUnsavedChanges(false);
-  //       } else {
-  //         // User clicked "Cancel" to disregard changes and switch tabs
-  //         this.router.navigate([this.currentTab]);
-
-  //       }
-  
-  //     } else {
-  //       // No unsaved changes, proceed to switch tabs
-  //       this.currentTab = newTab;
-  //       this.router.navigate([newTab]);
-  //       this.saveChangesService.setUnsavedChanges(false);
-  //     }
-  //   });
-  // }
-
-  // onTabChange(newTab: string): void {
-  //   this.saveChanges.getUnsavedChanges().subscribe(({ unsavedChanges, unsavedData }) => {
-  //     if (unsavedChanges) {
-  //       const snackBarRef = this.snackBar.open(
-  //         `You have unsaved changes: "${unsavedData}". Please ensure you save your changes, or they will be discarded.`,
-  //         'Disregard',
-  //         {
-  //           duration: 5000,
-  //           horizontalPosition: 'center',
-  //           verticalPosition: 'bottom',
-  //         }
-  //       );
-
-  //       this.currentTab = this.router.url;  
-  //       // snackBarRef.onAction().subscribe(() => {
-  //       //   // User clicked "Disregard"
-  //       //   this.currentTab = newTab;
-  //       //   this.router.navigate([newTab]);
-  //       // });
-  
-  //       // // Prevent switching tabs if "Disregard" is not clicked
-  //       // snackBarRef.afterDismissed().subscribe(() => {
-  //       //   if (this.currentTab !== newTab) {
-  //       //     // User didn't click "Disregard", so stay on the current tab
-  //       //     this.currentTab = this.router.url;
-  //       //   }
-  //       // });
-  //     } 
-  //     // else {
-  //     //   // No unsaved changes, proceed to switch tabs
-  //     //   this.currentTab = newTab;
-  //     //   this.router.navigate([newTab]);
-  //     // }
-  //   });
-  // }
-  
-
 
   // Update the currently active tab based on the router URL
   updateActiveLink() {

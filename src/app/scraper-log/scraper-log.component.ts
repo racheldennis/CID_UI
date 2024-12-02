@@ -24,21 +24,6 @@ export interface ScraperLog {
   operator: string;
 }
 
-
-// const SCRAPER_LOG_DATA: ScraperLog[] = [
-//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer', coalT: '' },
-//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
-//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
-//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
-//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
-//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
-//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
-//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
-//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
-//   { coalType: '2023 Teck', loadTime: new Date('2023-12-06T12:15:05'), equipment: '262', deliveredOn: new Date('2023-12-06T12:15:00'), operator: 'cchalmer' , coalT: '' },
-//   // Add more sample data as needed
-// ];
-
 @Component({
   selector: 'app-scraper-log',
   templateUrl: './scraper-log.component.html',
@@ -57,49 +42,6 @@ export class ScraperLogComponent implements OnInit {
   equipments : CoalEquipNamesModel[] = [];
     isView = false;
   employeeNames!: { emplNo: string, emplName: string }[];
-
-  // coalTypes = [
-  //   '2023 Logan County B',
-  //   '2022 Carmen',
-  //   '2024 Leer HV\'A\'',
-  //   '2024 Affinity LV',
-  //   '2022 Affinity',
-  //   '2022 Wentz HV\'C\'',
-  //   '2023 Wentz HV\'C\'',
-  //   '2024 Clintwood HV\'A\'',
-  //   '2023 Teck',
-  //   '2024 Affinity',
-  //   '2021 Coal Bank 30',
-  //   '2024 Teck MV',
-  //   '2023 Itmann',
-  //   '2023 Affinity',
-  //   '2024 Logan County B',
-  //   '2022 Teck',
-  //   '2022 Leer HV \'A\'',
-  //   '2022 Logan County B',
-  //   '2021 Leer',
-  //   '2021 Carmen',
-  //   '2023 Leer',
-  //   '2023 Teck MV',
-  //   'Coal Scraper - 263',
-  //   'Coal Scraper - 476',
-  //   'Affinity LV 24',
-  //   'Leer HV \'A\' 24',
-  //   'Teck MV 23',
-  //   'Logan County HV \'B\' 24'
-
-  // ]
-
-  // equipments = [
-  //   '305',
-  //   '476',
-  //   '958',
-  //   '303',
-  //   '959',
-  //   '262',
-  //   '1',
-  //   '2'
-  // ]
 
   private subscription!: Subscription;
     private viewsubscription!: Subscription;
@@ -183,49 +125,12 @@ export class ScraperLogComponent implements OnInit {
     // this.sort.sortChange.emit();      // Trigger the sorting change
   }
 
+// when there is an input change it is stored in the service so it keeps track when user decides to leave page
   onInputChange(unsavedData?: string): void {
   
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
   }
-
-  // private getScrapper(): void {
-  //   if (this.shiftRptNo !== null) { // Check if this.shiftRptNo is not null
-  //     this.shiftCommentsService.getScrapperLog(this.shiftRptNo).subscribe({
-  //       next: (data: ScrapperLogModel[]) => {
-  //         // Process coal treatment data as needed
-  //         console.log('Scrapper log data:', data);
-  //         this.scraprLog = data.map(item => ({
-  //           coalType: item.SHORT_DESC,
-  //           loadTime: item.LOAD_EST,
-  //           equipment: item.EQUIP_CD,
-  //           // deliveredOn: item.GEN_EST,
-  //           operator: item.GEN_USER_NAME
-  //         }));
-  //       },
-  //       error: error => {
-  //         console.error('Error fetching shift comment (coalTreatment):', error);
-  //       },
-  //       complete: () => {
-  //         console.log('Fetch shift comment completed (coalTreatment)');
-  //       }
-  //     });
-  //   } else {
-  //     console.warn('shiftRptNo is null. Unable to fetch Scrapper Log.');
-  //     // Optionally handle the case where shiftRptNo is null
-  //   }
-  // }
-
-  // getCoalEquipName(coalNo:number): Observable<string>{
-  //     this.coalShiftService.getCoalEquipName(coalNo.toString()).subscribe({
-  //       next: (name: string) => {
-  //         console.log('Coal Equipment Name:', this.coalEquipName);
-  //         return name;
-  //       },
-  //       catchError: ((error) => {
-  //         return of('');   
-  //     }));
-  //   }
 
   getUser(): void {
     let opName = this.authService.username;
@@ -261,6 +166,7 @@ export class ScraperLogComponent implements OnInit {
   });
 }
 
+  // gets all coal types for dropdown
   getCoalTypes(){
     this.coalBlendsService.getCoals().subscribe({
       next: (coalNames: CoalNamesModel[]) => {
@@ -273,6 +179,7 @@ export class ScraperLogComponent implements OnInit {
     });
   }
 
+  // gets all equipment names for dropdown
   getEquipNames(){
     this.coalScraprLogService.getCoalEquip().subscribe({
       next: (equipNames: CoalEquipNamesModel[]) => {
@@ -285,6 +192,7 @@ export class ScraperLogComponent implements OnInit {
     });
   }
 
+  // get coal equipment name according to equip id
   private updateEquipName(equipCd: string, scrapLog: ScraperLog): void {
     this.coalScraprLogService.getCoalEquipName(equipCd).subscribe({
         next: (equipment: string) => {
@@ -298,6 +206,7 @@ export class ScraperLogComponent implements OnInit {
     });
 }
 
+// when coal type changes it keeps track of changes and stores the new coal type id
 onCoalTypeChange(element: any, unsavedData?: string) {
   const selectedCoalType = this.coalTypes.find(type => type.COAL_NAME === element.coal.COAL_NAME);
   if (selectedCoalType) {
@@ -309,6 +218,7 @@ onCoalTypeChange(element: any, unsavedData?: string) {
 
 }
 
+// when equipment changes it keeps track of changes and stores the new equipment id
 onEquipChange(element: any, unsavedData?: string) {
   const selectedEquip = this.equipments.find(equip => equip.COAL_EQUIP_NAME === element.equip.COAL_EQUIP_NAME);
   if (selectedEquip) {
@@ -339,6 +249,7 @@ updateOpName(emplNo: string, scraprLog: ScraperLog): void {
   });
 }
   
+// gets all scrapper logs for table
 private getScrapper(): void {
   if (this.shiftRptNo !== null) {
     this.coalScraprLogService.getScraprData(this.shiftRptNo).subscribe({
@@ -428,6 +339,7 @@ formatDate(date: string): string {
 
   // }
 
+  // open add new Scrapper Log dialog
 openAddLogDialog(dialogTemplate: TemplateRef<any>): void {
   this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
     if (unsavedChanges) {  // If there are unsaved changes
@@ -453,6 +365,7 @@ openAddLogDialog(dialogTemplate: TemplateRef<any>): void {
   });
 }
 
+// add new Scrapper Log from dialog
 addNewLog(): void {
   this.newLog.operator = this.operator;
   console.log(this.newLog);
@@ -515,50 +428,7 @@ addNewLog(): void {
   // };
 }
 
-
-
-  
-  // addNewLog() {
-
-    
-  //   const lastBlend = this.scraprLog[this.scraprLog.length - 1];
-
-  //   const newLog: ScraperLog = {
-  //     scraperId: lastBlend.scraperId+1,
-  //     coal: {COAL_TYPE_CD: '', COAL_NAME: ''}, // Default value or replace with your default
-  //     loadTime: '', // Default value or replace with your default
-  //     equip: {COAL_EQUIP_CD: '', COAL_EQUIP_NAME: ''}, // Default value or replace with your default
-  //     operator: this.currentuser // Default value or replace with your default
-  //   };
-
-  //   // Add new log entry to the data source
-  //   this.scraprLog = [newLog, ...this.scraprLog];
-  // }
-
-  // saveLog(element: ScraperLog) {
-
-  //   const formattedLoadTime = new Date(element.loadTime).toISOString().slice(0, 19);
-  //   console.log('formattedLoadTime: ', formattedLoadTime);
-
-  //   if (this.shiftRptNo !== null){
-  //   this.coalScraprLogService.addScraprLog(this.shiftRptNo, element.coal.COAL_TYPE_CD, formattedLoadTime, element.equip.COAL_EQUIP_CD, element.operator).subscribe(
-  //       response => {
-  //         if (response) {
-  //           this.scraprLog = [element, ...this.scraprLog];
-  //         } else {
-  //           console.error('Failed to save data');
-  //         }
-  //       },
-  //       error => {
-  //         console.error('Error saving data:', error);
-  //       }
-  //     );
-  //   }
-  //   // Implement logic to save the log
-  //   console.log('Saving log:', element);
-  //   this.getScrapper();
-  // }
-
+// updates scrapper log according to the new changes
   saveLog(element: ScraperLog) {
 
     if (this.shiftRptNo !== null) {
@@ -598,6 +468,7 @@ addNewLog(): void {
     this.getScrapper();
   }
 
+  // converts scraper data from service to model for table
   convertScraprLogToModel(scraprLogArray: ScraperLog[], shiftRptNo: number): CoalScraprLogModel[] {
     return scraprLogArray.map(scrapr => ({
       SCRAPR_LOG_ID: scrapr.scraperId.toString(),
@@ -611,6 +482,7 @@ addNewLog(): void {
     }));
   }
 
+  // save all scraper logs (entire table) according to new changes
   saveScraprLog() {
     if (this.shiftRptNo !== null) {
       const updateScraprLog = this.convertScraprLogToModel(this.scraprLog, this.shiftRptNo);
@@ -644,6 +516,7 @@ addNewLog(): void {
     console.log('Saving log:', this.scraprLog);
   }
 
+  // initial values for dialog
   dialogInit(){
     this.newLog = {
       scraperId: 0,
@@ -654,6 +527,7 @@ addNewLog(): void {
     };
   }
   
+    // when user clicks cancel when adding new scraper log
   async onCancelClick(): Promise<void> {
     this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
       if (unsavedChanges) { 
@@ -672,7 +546,9 @@ addNewLog(): void {
     });
   }
   
+  // deletes scrapper log
   async deleteLog(element: ScraperLog) {
+    // warns user if they are sure to delete log
     const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Scraper Log');
 
     if (confirmation && this.shiftRptNo !== null){

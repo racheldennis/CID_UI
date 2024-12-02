@@ -32,7 +32,6 @@ import { MatMenuTrigger } from '@angular/material/menu';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBar, MatProgressBarModule} from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { ContentFetchService } from './services/content-fetch.service';
 import { FooterComponent } from './footer/footer.component';
 import { MatNativeDateModule } from '@angular/material/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -104,7 +103,6 @@ import { redirectOnRefresh } from '../app-initializer';
         MatSortModule], providers: [
         BaseApiUrl,
         AuthService,
-        ContentFetchService,
         ShiftsComponent,
         { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptorService, multi: true },
         {

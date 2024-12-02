@@ -1,11 +1,4 @@
 <div class="mainContainer">
-  <!-- <div class="data">
-  <img src="assets/images/sample/blend-change.jpg" width="50%">
-  </div> -->
-
-  <!-- <mat-card> -->
-
-  <!-- <button mat-raised-button color="accent" class="add-blend-button" style="float: right;" [disabled]="operation_hide">Add New Blend</button> -->
   <button mat-raised-button color="primary" class="add-button" style="float: right; margin: 10px;" (click)="exportData()"
   >Export</button> 
   <button mat-raised-button color="accent" class="add-button" style="float: right; margin: 10px;" 
@@ -78,29 +71,6 @@
         </div>
       </td>
     </ng-container>
-
-    <!-- New Blend Column -->
-    <!-- <ng-container matColumnDef="newBlend">
-      <th mat-header-cell *matHeaderCellDef> New Blend </th>
-      <td mat-cell *matCellDef="let element; let i = index">
-        <div *ngFor="let blend of element.newBlend | keyvalue" class="blend-container">
-          <div class="blend-item">
-            <span *ngIf="!operation_hide">
-              <mat-form-field appearance="fill" class="form-field">
-                <mat-select [(ngModel)]="blend.key" placeholder="Select coal type">
-                  <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal == '[object Object]' ? '' : coal}}</mat-option>
-                </mat-select>
-              </mat-form-field>
-              <mat-form-field appearance="fill" class="form-field">
-                <input matInput [(ngModel)]="blend.value" placeholder="Enter percent" type="text" pattern="[0-9]*" min="0" max="100">
-                <span matSuffix>%</span>
-              </mat-form-field>
-            </span>
-            <span *ngIf="operation_hide">{{ blend.key + ': ' + blend.value }}%</span>
-          </div>
-        </div>
-      </td>
-    </ng-container> -->
 
     <!-- New Blend Column -->
 <ng-container matColumnDef="newBlend">
@@ -310,12 +280,6 @@
       <td mat-cell *matCellDef="let element; let i = index"> {{ element.operator }} </td>
     </ng-container>
 
-    <!-- Change No. Column -->
-    <!-- <ng-container matColumnDef="changeNo">
-      <th mat-header-cell *matHeaderCellDef> Change No. </th>
-      <td mat-cell *matCellDef="let element; let i = index"> {{ element.changeNo }} </td>
-    </ng-container> -->
-
     <!-- Action Column -->
     <ng-container matColumnDef="action">
       <th mat-header-cell *matHeaderCellDef> Action </th>
@@ -347,8 +311,6 @@
   </mat-paginator> -->
   <!-- </mat-card> -->
 </div>
-
-
 
 <ng-template #addBlendDialog>
   <h2 mat-dialog-title style="text-align: center;">Add New Blend</h2>

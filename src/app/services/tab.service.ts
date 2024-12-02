@@ -1,3 +1,4 @@
+// keeps track of tab status if required values are needed or if access is permitted
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { SaveChangesService } from './save-changes.service';

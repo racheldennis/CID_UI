@@ -52,6 +52,7 @@ export class FooterComponent implements OnInit, OnDestroy {
     }
   }
 
+  // when user clicks contact us it will generate email to send
   onEmailClick() {
     this.authService.getUserName().subscribe((WindowsAuthenticationData) => {
       this.WindowsAuthentication = WindowsAuthenticationData;
