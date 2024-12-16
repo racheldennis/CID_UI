@@ -424,7 +424,8 @@ selectedCokePlantNo: number = 0;
   // checks if all required values are saved for Coal Usage
   get isBinValid(): boolean {
     if (this.binSaved){
-      return (this.coalUsage.every(row => row.coalFlw)) && (this.coalUsage.every(row => row.comment))
+      return (this.coalUsage.every(row => row.coalFlw))
+      //  && (this.coalUsage.every(row => row.comment))
     }
     else {
       return this.coalUsage.every(row => row.bin);
@@ -1070,7 +1071,7 @@ getCoalUsage(): void {
           this.calculateCoalUsageTotals();
 
           // Check if any coalFlw or comment is an empty string
-          const hasEmpty = this.coalUsage.some(item => (item.coalFlw === '' || item.comment === '' || item.bin === ''));
+          const hasEmpty = this.coalUsage.some(item => (item.coalFlw === ''|| item.bin === ''));
 
           if (!this.operation_hide && !this.isView){
           // Pass the result to setTabStatus
@@ -1080,7 +1081,7 @@ getCoalUsage(): void {
 
           if (this.coalUsage.some(item => item.bin === '')){
             this.onDataChange(true);
-            this.snackBar.open(`Coal Usage requires values for Bin and at the end of the shift Coal Flowability and Comment are required.`, 'Close', {
+            this.snackBar.open(`Coal Usage requires values for Bin and at the end of the shift Coal Flowability is required.`, 'Close', {
               verticalPosition: 'top',
               horizontalPosition: 'center',
               duration: 6000
@@ -1089,7 +1090,7 @@ getCoalUsage(): void {
           else{
             if (hasEmpty){
               this.onDataChange(true);
-              this.snackBar.open(`Coal Usage requires values for Coal Flowability and Comment.`, 'Close', {
+              this.snackBar.open(`Coal Usage requires values for Coal Flowability.`, 'Close', {
                 verticalPosition: 'top',
                 horizontalPosition: 'center',
                 duration: 6000
