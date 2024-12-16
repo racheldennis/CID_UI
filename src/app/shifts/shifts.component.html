@@ -94,13 +94,27 @@
     <form style="width: 100%; max-width: 500px;">
       
         <!-- Shift Code (Radio Buttons) -->
-        <mat-label>Shift Code:</mat-label>
+        <!-- <div> -->
+          <mat-label>Shift Code:</mat-label>
+          <!-- <span style="margin-left: 8px;">
+            <span *ngIf="usedShiftCd === 'D'; else nightShiftCode" style="font-weight: bold;">
+              Day
+            </span>
+            <ng-template #nightShiftCode>
+              <span style="font-weight: bold;">Night</span>
+            </ng-template>
+          </span>
+        </div> -->
+        
+
         <div>
           <mat-radio-group [(ngModel)]="newShift.shiftCd" name="shift" required (input)="onInputChange()">
-                    <mat-radio-button [value]="'D'" [disabled]="usedShiftCd === 'D'">
-                Day</mat-radio-button>
-                <mat-radio-button [value]="'N'" [disabled]="usedShiftCd === 'N'">
-                  Night</mat-radio-button>
+            <mat-radio-button [value]="'D'" disabled>
+              Day
+            </mat-radio-button>
+            <mat-radio-button [value]="'N'" disabled>
+              Night
+            </mat-radio-button>
           </mat-radio-group>
         </div>
   

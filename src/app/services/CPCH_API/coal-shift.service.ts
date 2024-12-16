@@ -92,8 +92,8 @@ export class CoalShiftService {
     const params = new HttpParams()
     .set('EMPL_NO', emplNo);
 
-    console.log('Making GET request to:', this.apiUrl + 'GetEmployeeData');
-    console.log('With parameters:', params.toString());
+    // console.log('Making GET request to:', this.apiUrl + 'GetEmployeeData');
+    // console.log('With parameters:', params.toString());
 
 
     return this.http.get<EmplModel>(this.apiUrl + 'GetEmployeeData', { params });

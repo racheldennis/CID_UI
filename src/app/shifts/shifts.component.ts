@@ -1,5 +1,5 @@
 import { Component, Inject, OnInit, OnDestroy, ViewChild, TemplateRef, ViewEncapsulation } from '@angular/core';
-import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
+import { BehaviorSubject, Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { StateService } from '../services/state.service';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -64,7 +64,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     // empl2No: {emplNo: '', emplName: ''},
     // empl3No: {emplNo: '', emplName: ''},
     operator: this.currentuser,
-    rptDate: new Date().toISOString(),
+    rptDate: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
+
     shiftCd: ''
   };
 
@@ -94,7 +95,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   usedShiftCd!: string;
   selectedFlg: boolean = true;
   selectedComplFlg!: boolean;
-  selectedComplComnt!: string;
+  selectedComplComnt: string = '';
   isView!: boolean;
   private snackBarRef: MatSnackBarRef<any> | null = null;
   private adGroupsLoadedSubscription!: Subscription;
@@ -109,7 +110,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     private http: HttpClient,
     private snackBar: MatSnackBar,
     private tabService: TabService,
-    private saveChangesService: SaveChangesService
+    private saveChangesService: SaveChangesService,
     ) { }
 
   ngOnInit(): void {
@@ -202,8 +203,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       // empl2No: {emplNo: '', emplName: ''},
       // empl3No: {emplNo: '', emplName: ''},
       operator: this.currentuser,
-      rptDate: new Date().toISOString(),
-      shiftCd: ''
+      rptDate: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
+      shiftCd: this.newShift.shiftCd
     };  
   }
 
@@ -343,7 +344,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
   // get coal shift data for today 
   getCoalShiftDataForToday(): void {
-    const today = new Date().toISOString().split('T')[0]; // Format the current date as 'YYYY-MM-DD'
+    const today = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).split('T')[0]; // Format the current date as 'YYYY-MM-DD'
+    console.log('getCoalShiftDataForToday', today);
     this.coalShiftService.getTodayCoalShiftData(today).subscribe(
       async (data: CoalShiftModel[]) => {
         this.todayShiftData = data;  // Store the data
@@ -352,25 +354,27 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           RPT_DATE_EDT: shift.RPT_DATE_EDT,
           SHIFT_RPT_NO: shift.SHIFT_RPT_NO,
           COMPL_FLG: typeof shift.COMPL_FLG === 'object' ? 'N' : shift.COMPL_FLG,
-          COMPL_CMNT: shift.COMPL_CMNT
+          COMPL_CMNT: typeof shift.COMPL_CMNT === 'object' ? 'N' : shift.COMPL_CMNT,
         }));
 
           // Sort by RPT_DATE_EDT in descending order
-        // this.simplifiedCoalShiftData.sort((a, b) => {
-        //   const dateA = new Date(a.RPT_DATE_EDT).getTime();
-        //   const dateB = new Date(b.RPT_DATE_EDT).getTime();
-        //   return dateB - dateA; // Newest dates first
-        // });
+        this.simplifiedCoalShiftData.sort((a, b) => {
+          const dateA = new Date(a.RPT_DATE_EDT).getTime();
+          const dateB = new Date(b.RPT_DATE_EDT).getTime();
+          return dateB - dateA; // Newest dates first
+        });
 
         // used to only allow user to make two shifts per day ( one day and night)
         this.rowCount = data.length;  // Count the number of rows
         console.log(`Number of rows returned: ${this.rowCount}`);
         if (this.rowCount == 1){
           this.usedShiftCd = this.simplifiedCoalShiftData[0].SHIFT_CD;
+          this.newShift.shiftCd = this.simplifiedCoalShiftData[0].SHIFT_CD == 'D' ? 'N' : 'D'; //if admin deletes day shift when night shift exists
           console.log('usedShiftCd', this.usedShiftCd);
         }
         else {
           this.usedShiftCd = '';
+          this.newShift.shiftCd = 'D';
         }
 
         // console.log('simplifeddata', this.simplifiedCoalShiftData);
@@ -392,12 +396,12 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         }
 
         console.log('simplifiedshiftdata', this.simplifiedCoalShiftData);
-        const incompleteLog = this.simplifiedCoalShiftData?.[0]?.COMPL_FLG === 'N' ? this.simplifiedCoalShiftData[0] : '';
+        const incompleteLog = this.simplifiedCoalShiftData?.[0]?.COMPL_FLG !== 'Y' && this.simplifiedCoalShiftData?.[0]?.COMPL_CMNT !== 'COMPLETE' ? this.simplifiedCoalShiftData[0] : '';
         // const incompleteLog = this.simplifiedCoalShiftData?.[0]?.COMPL_FLG === 'N' ? this.simplifiedCoalShiftData[0] : (this.simplifiedCoalShiftData?.[1]?.COMPL_FLG === 'N' ? this.simplifiedCoalShiftData[1] : '');
         // const incompleteLog = this.simplifiedCoalShiftData.find(log => log.COMPL_FLG == 'N');
         console.log('incompleteLog', incompleteLog);
 
-        if (this.simplifiedCoalShiftData?.[1]?.COMPL_FLG === 'N' && !incompleteLog){
+        if (this.simplifiedCoalShiftData?.[1]?.COMPL_FLG !== 'Y' && this.simplifiedCoalShiftData?.[1]?.COMPL_CMNT !== 'COMPLETE' && !incompleteLog){
           this.selectedComplComnt = this.simplifiedCoalShiftData[1].COMPL_CMNT;
         //   this.highlightedAction == null;
         //   // this.selectedComplFlg = this.simplifiedCoalShiftData[1].COMPL_FLG === 'N';
@@ -499,11 +503,54 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   addDialog(): void {
     this.newShift.rptDate = new Date().toISOString(); // Outputs "2024-09-04"
     console.log(this.newShift.shiftCd, this.newShift.crew);
-    // this.newShift.rptDate = new Date().toISOString().split('T')[0]; // Outputs "2024-09-04"
+    // this.newShift.rptDate = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).split('T')[0]; // Outputs "2024-09-04"
     console.log(this.newShift.rptDate);
     this.newShift.operator = this.currentuser;
 
+    let todayTime = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
+
+    // Function to format date to New York timezone with specified hours and minutes
+    function setTimeForToday(baseDate: Date, hours: number, minutes: number): string {
+      const newDate = new Date(baseDate);
+      newDate.setHours(hours, minutes, 0, 0); // Set the desired time (hours, minutes)
+      return newDate.toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'); // Localize and format
+    }
+
+    // Set todayDayTime to 5:30 AM in the New York timezone
+    let todayDayTime = setTimeForToday(new Date(todayTime), 5, 30);
+
+    // Set todayNightTime to 5:30 PM in the New York timezone
+    let todayNightTime = setTimeForToday(new Date(todayTime), 17, 30);
+
+    // Set tomorrowDayTime to 5:30 AM on the next day in the New York timezone
+    let tomorrowDayTime = setTimeForToday(new Date(new Date(todayTime).getTime() + 24 * 60 * 60 * 1000), 5, 30); // Add 24 hours
+
+
+    console.log('todayTime', todayTime);
+    console.log('todayDayTime', todayDayTime);
+    console.log('todayNightTime', todayNightTime);
+    console.log('tomorrowDayTime', tomorrowDayTime);
+
+    // console.log('todayTime, todayDayTime, todayNightTime, tomorrowDayTime', todayTime, todayDayTime, todayNightTime, tomorrowDayTime);
+
+    console.log('todayDayTime < todayNightTime, todayNightTime < tomorrowDayTime', todayDayTime < todayNightTime, todayNightTime < tomorrowDayTime)
+ 
     if (this.rowCount != 2){
+
+      if ((this.rowCount == 0 && todayTime > todayNightTime) || (this.rowCount == 1 && todayTime < tomorrowDayTime)){
+        this.newShift.rptDate = todayNightTime;
+        this.newShift.shiftCd = 'N';
+        console.log('Night Shift created', (this.rowCount == 0 && todayTime > todayNightTime) , (this.rowCount == 1 && todayTime < tomorrowDayTime))
+
+      }
+      else if ((this.rowCount == 0 && todayTime < todayNightTime) || (this.rowCount == 1 && todayTime > todayDayTime)){
+        (this.rowCount == 1 && this.simplifiedCoalShiftData[0].SHIFT_CD == 'D') ? this.newShift.rptDate = tomorrowDayTime : this.newShift.rptDate = todayDayTime; 
+        this.newShift.shiftCd = 'D';
+        console.log('Day Shift created', (this.rowCount == 0 && todayTime < todayNightTime) , (this.rowCount == 1 && todayTime > todayDayTime))
+      }
+      else {
+        console.error('No Shift Created');
+      }
 
       this.coalShiftService.saveData(this.newShift.rptDate, this.newShift.shiftCd, this.newShift.crew, this.newShift.operator).subscribe({
         next: (result: number) => {
@@ -561,17 +608,32 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
   }
 
-  // checks if shift is within 13 hours
-  isWithin13Hours(shiftDate: string): boolean {
+  // checks if shift is within 16 hours
+  isWithin16Hours(shiftDate: string): boolean {
     const currentDate = new Date();
     const shiftDateObj = new Date(shiftDate);
 
     // Calculate the difference in milliseconds
-    const differenceInMilliseconds = Math.abs(currentDate.getTime() - shiftDateObj.getTime());
+    const differenceInMilliseconds = currentDate.getTime() - shiftDateObj.getTime();
     const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60); // Convert milliseconds to hours
 
+    // shiftDate == '2024-12-06T17:30:00' && differenceInHours > 16 ? console.log('isWithin16Hours: 2024-12-06T17:30:00 more than 16 hours and noeditaccess: ', differenceInHours, new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' })) : '';
+    // shiftDate == '2024-12-07T05:30:00' && differenceInHours > 16 ? console.log('isWithin16Hours: 2024-12-07T05:30:00 more than 16 hours and noeditaccess: ', differenceInHours, new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' })) : '';
+    // shiftDate == '2024-12-07T17:30:00' && differenceInHours > 16 ? console.log('isWithin16Hours: 2024-12-07T17:30:00 more than 16 hours and noeditaccess: ', differenceInHours, new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' })) : '';
+
     // Check if the difference is within 13 hours
-    return differenceInHours <= 13;
+    return differenceInHours <= 16;
+
+    // // Calculate the difference in milliseconds
+    // // const differenceInMilliseconds = Math.abs(currentDate.getTime() - shiftDateObj.getTime());
+    // const differenceInMilliseconds = currentDate.getTime() - shiftDateObj.getTime();
+    // const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60); // Convert milliseconds to hours
+
+    // shiftDate == this.todayShiftData[0].RPT_DATE_EDT ? console.log('differenceInHours [1]', differenceInHours) : '';
+    // shiftDate == this.todayShiftData[1].RPT_DATE_EDT ? console.log('differenceInHours [1]', differenceInHours) : '';
+
+    // // Check if the difference is within 16 hours
+    // return differenceInHours <= 16 && differenceInHours >= 0;
   }
 
   redirectToMainTab() {
@@ -599,11 +661,13 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     this.stateService.setIsView(false); // Set isView to false when "Edit" button is clicked
       this.isView = false;
       // this.coalShiftService.setSelectedShiftRptNo(log.action);
-      this.selectedFlg && !this.selectedComplComnt ? this.coalShiftService.setSelectedShiftRptNo(log.action, false) : this.coalShiftService.setSelectedShiftRptNo(log.action, false);
-    this.selectedShift();
-      console.log('onedit', this.selectedFlg, this.selectedComplComnt);
-      if (this.selectedComplComnt.includes('Main') || this.selectedFlg && !this.selectedComplComnt)
-      {this.router.navigate(['/main']);}
+      this.selectedFlg && !this.selectedComplComnt ? this.coalShiftService.setSelectedShiftRptNo(log.action, false) : this.coalShiftService.setSelectedShiftRptNo(log.action, true);
+      this.selectedShift();
+      console.log('onedit', this.selectedFlg, this.selectedComplComnt, this.selectedFlg && !this.selectedComplComnt);
+      if (this.selectedComplComnt.includes('Main') || (this.selectedFlg && !this.selectedComplComnt))
+      {
+        console.log('routing to main');
+        this.router.navigate(['/main']);}
       else if (this.selectedComplComnt.includes('Coke Plant 2'))
       {this.router.navigate(['/coke-plant-2']);}
       else if (this.selectedComplComnt.includes('Coke Plant 3'))
@@ -685,11 +749,16 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
   // does not allow operator to add any more shifts
   disableAddShift(): void {
-    const today = new Date().toISOString().split('T')[0]; // Format the current date as 'YYYY-MM-DD'
+    const today = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).split('T')[0]; // Format the current date as 'YYYY-MM-DD'
     this.coalShiftService.getTodayCoalShiftData(today).subscribe(
       (data: CoalShiftModel[]) => {
         const rowCount = data.length;  // Count the number of rows
         this.disableShiftButton = rowCount === 2; // Disable the button if two shifts already exist
+
+        // this.disableShiftButton = rowCount === 2 && (this.isWithin16Hours(data[0].GEN_EST) && this.isWithin16Hours(data[1].GEN_EST)); // Disable the button if two shifts already exist
+        // console.log('differenceInHours[0]', this.isWithin16Hours(this.todayShiftData[0].RPT_DATE_EDT));
+        // console.log('differenceInHours[1]', this.isWithin16Hours(this.todayShiftData[1].RPT_DATE_EDT));
+    
       },
       error => {
         console.error('Error fetching coal shift data:', error);
@@ -790,7 +859,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       .subscribe((success) => {
         if (success) {
           this.snackBar.open('Data deleted successfully', 'Close', {
-            duration: 2000,
+            duration: 4000,
             horizontalPosition: 'center',
             verticalPosition: 'bottom'
           });
@@ -808,7 +877,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
         } else {
           this.snackBar.open('Failed to delete data', 'Close', {
-            duration: 2000,
+            duration: 4000,
             horizontalPosition: 'center',
             verticalPosition: 'bottom'
           });
@@ -816,7 +885,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       }, (error) => {
         console.error('Error deleting data:', error);
         this.snackBar.open('An error occurred while deleting data', 'Close', {
-          duration: 2000,
+          duration: 4000,
           horizontalPosition: 'center',
           verticalPosition: 'bottom'
         });
