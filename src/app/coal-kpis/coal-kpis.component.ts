@@ -195,7 +195,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     const date = this.formatDate(new Date().toISOString());
 
     const newData: HistoricalData = {
-      date: new Date().toISOString(),
+      date: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
       plant: this.selectedPlant,
       oilFlow: this.oilFlow,
       waterOn: this.waterOn,
@@ -213,7 +213,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
         response => {
           if (response) {
             this.snackBar.open('Entry saved successfully!', 'Close', {
-              duration: 2000,
+              duration: 4000,
               verticalPosition: 'bottom',
               horizontalPosition: 'center',
             });
@@ -225,13 +225,13 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             this.bulkDensity = '';
             this.moisture = '';
             this.comment = null;
-            this.selectedFilterPlant = newData.plant;
+            this.selectedFilterPlant = '0';
             this.getLastTenRecords();
             this.saveChangesService.setUnsavedChanges(false);
           } else {
             console.error('Failed to save data');
             this.snackBar.open('Failed to save entry.', 'Close', {
-              duration: 2000,
+              duration: 4000,
               verticalPosition: 'bottom',
               horizontalPosition: 'center',
             });
@@ -319,14 +319,14 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       .subscribe((success) => {
         if (success) {
           this.snackBar.open('Data deleted successfully', 'Close', {
-            duration: 2000,
+            duration: 4000,
             horizontalPosition: 'center',
             verticalPosition: 'bottom'
           });
           this.dataSource.data = this.dataSource.data.filter(data => data !== element);
         } else {
           this.snackBar.open('Failed to delete data', 'Close', {
-            duration: 2000,
+            duration: 4000,
             horizontalPosition: 'center',
             verticalPosition: 'bottom'
           });
@@ -334,7 +334,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       }, (error) => {
         console.error('Error deleting data:', error);
         this.snackBar.open('An error occurred while deleting data', 'Close', {
-          duration: 2000,
+          duration: 4000,
           horizontalPosition: 'center',
           verticalPosition: 'bottom'
         });
