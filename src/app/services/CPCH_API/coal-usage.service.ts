@@ -56,6 +56,16 @@ export class CoalUsageService {
     return this.http.get<CoalUsageModel[]>(this.apiUrl + 'getdata', { params });
   }
 
+  getCoalName(coalCd: string): Observable<string> {
+    const params = new HttpParams()
+    .set('coal_cd', coalCd);
+
+    console.log('Making GET request to:', this.apiUrl + 'getcoalname', { params });
+    console.log('With parameters:', params.toString());
+
+    return this.http.get<string>(this.apiUrl + 'getcoalname', { params, responseType: 'text' as 'json' });
+  }
+
   updateData(
     coalUsageId: number,
     shiftRptNo: number,

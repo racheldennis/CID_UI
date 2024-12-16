@@ -111,3 +111,18 @@ table {
   font-size: 14px; /* Optional, adjust to ensure the error text fits properly */
   font-weight: 500;
 }
+
+.red-card {
+  background-color: mistyrose; /* Light red */
+  border: 1px solid red;
+}
+
+/* .button_field {
+  background-color: limegreen;
+  color: white;
+}
+
+.button_field.mat-button-disabled {
+  background-color: lightgray !important; 
+  color: darkgray !important;
+} */

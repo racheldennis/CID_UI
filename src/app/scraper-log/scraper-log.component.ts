@@ -1,9 +1,9 @@
-import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, ComponentRef, OnInit, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { Subscription, catchError, of } from 'rxjs';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { CoalScraprLogService } from '../services/CPCH_API/coal-scrapr-log.service';
-import { CoalScraprLogModel, CoalEquipNamesModel, CoalNamesModel, EmplModel } from '../models/CPCH_API.model';
+import { CoalScraprLogModel, CoalEquipNamesModel, EmplModel, CoalsModel } from '../models/CPCH_API.model';
 import { CoalBlendsService } from '../services/CPCH_API/coal-blends.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
@@ -13,11 +13,13 @@ import { SaveChangesService } from '../services/save-changes.service';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 import moment from 'moment';
 import { MatSort } from '@angular/material/sort';
+import { CoalUsageService } from '../services/CPCH_API/coal-usage.service';
+import { Router } from '@angular/router';
 
 
 export interface ScraperLog {
   scraperId: number;
-  coal: CoalNamesModel;
+  coal: CoalsModel;
   loadTime: string;
   equip: CoalEquipNamesModel;
   // deliveredOn: string;
@@ -38,7 +40,7 @@ export class ScraperLogComponent implements OnInit {
   dataSource = new MatTableDataSource<ScraperLog>();
   scraprLog : ScraperLog[] = []
   shiftRptNo : number | null = null;
-  coalTypes : CoalNamesModel[] = [];
+  coalTypes : CoalsModel[] = [];
   equipments : CoalEquipNamesModel[] = [];
     isView = false;
   employeeNames!: { emplNo: string, emplName: string }[];
@@ -52,7 +54,7 @@ export class ScraperLogComponent implements OnInit {
 
   newLog: ScraperLog = {
     scraperId: 0,
-    coal: { COAL_TYPE_CD: '', COAL_NAME: '' },
+    coal: { COAL_CD: '', SHORT_DESC: '' },
     loadTime: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
     equip: { COAL_EQUIP_CD: '', COAL_EQUIP_NAME: '' },
     operator: ''
@@ -68,7 +70,10 @@ export class ScraperLogComponent implements OnInit {
     private snackBar: MatSnackBar,
     private stateService: StateService,
     private dialog: MatDialog,
-    private saveChangesService: SaveChangesService
+    private saveChangesService: SaveChangesService,
+    private coalUsageService: CoalUsageService,
+    private router: Router,
+
     ) {}
 
   ngOnInit(): void {
@@ -133,17 +138,18 @@ export class ScraperLogComponent implements OnInit {
   }
 
   getUser(): void {
-    let opName = this.authService.username;
-        this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
-          (userData) => {
-            this.operator = userData.EMPL_NO;
-            console.log('operator', this.operator);
+    let opName = this.authService.username.toUpperCase();
+    this.operator = opName;
+        // this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
+        //   (userData) => {
+        //     this.operator = userData.EMPL_NO;
+        //     console.log('operator', this.operator);
 
-          },
-          error => {
-            console.error('Error fetching current user:', error);
-          }
-        );
+        //   },
+        //   error => {
+        //     console.error('Error fetching current user:', error);
+        //   }
+        // );
   }
 
   getEmployeeData() {
@@ -169,7 +175,7 @@ export class ScraperLogComponent implements OnInit {
   // gets all coal types for dropdown
   getCoalTypes(){
     this.coalBlendsService.getCoals().subscribe({
-      next: (coalNames: CoalNamesModel[]) => {
+      next: (coalNames: CoalsModel[]) => {
         this.coalTypes = coalNames;
         console.log('Coal Types:', this.coalTypes);
       },
@@ -196,6 +202,7 @@ export class ScraperLogComponent implements OnInit {
   private updateEquipName(equipCd: string, scrapLog: ScraperLog): void {
     this.coalScraprLogService.getCoalEquipName(equipCd).subscribe({
         next: (equipment: string) => {
+          console.log('updateEquipName', equipment);
           // console.log("scrapLog.equipment", scrapLog.equip.COAL_EQUIP_NAME);
             scrapLog.equip.COAL_EQUIP_NAME = equipment; // Update the equipment property
             // this.updatePagedData(); // Call this if needed to refresh data
@@ -208,9 +215,10 @@ export class ScraperLogComponent implements OnInit {
 
 // when coal type changes it keeps track of changes and stores the new coal type id
 onCoalTypeChange(element: any, unsavedData?: string) {
-  const selectedCoalType = this.coalTypes.find(type => type.COAL_NAME === element.coal.COAL_NAME);
+  const selectedCoalType = this.coalTypes.find(type => type.SHORT_DESC === element.coal.SHORT_DESC);
   if (selectedCoalType) {
-    element.coal.COAL_TYPE_CD = selectedCoalType.COAL_TYPE_CD;
+    element.coal.COAL_CD = selectedCoalType.COAL_CD;
+    console.log('onCoalTypeChange', element.coal.SHORT_DESC, selectedCoalType.COAL_CD);
   }
   
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
@@ -260,8 +268,8 @@ private getScrapper(): void {
         this.scraprLog = data.map(item => ({
           scraperId: +item.SCRAPR_LOG_ID,
           coal: {
-            COAL_TYPE_CD: item.COAL_TYPE_CD,
-            COAL_NAME: item.COAL_NAME
+            COAL_CD: item.COAL_CD,
+            SHORT_DESC: item.COAL_NAME
           },
           loadTime: item.LOAD_EDT, // Keep loadTime as a string
           equip: {
@@ -277,7 +285,7 @@ private getScrapper(): void {
         // Update equipment and operator names
         this.scraprLog.forEach(scrapLog => {
           this.updateEquipName(scrapLog.equip.COAL_EQUIP_CD, scrapLog);
-          this.updateOpName(scrapLog.operator, scrapLog);
+          // this.updateOpName(scrapLog.operator, scrapLog);
         });
 
         this.dataSource.data = this.scraprLog;
@@ -370,7 +378,7 @@ addNewLog(): void {
   this.newLog.operator = this.operator;
   console.log(this.newLog);
   if (this.shiftRptNo !== null) {
-    this.coalScraprLogService.addScraprLog(this.shiftRptNo, this.newLog.coal.COAL_TYPE_CD, this.formatDate(this.newLog.loadTime), this.newLog.equip.COAL_EQUIP_CD, this.newLog.operator).subscribe(
+    this.coalScraprLogService.addScraprLog(this.shiftRptNo, this.newLog.coal.COAL_CD, this.formatDate(this.newLog.loadTime), this.newLog.equip.COAL_EQUIP_CD, this.newLog.operator).subscribe(
       response => {
         if (response) {
           this.getScrapper();
@@ -378,15 +386,19 @@ addNewLog(): void {
           this.saveChangesService.setUnsavedChanges(false);
           this.dialogInit();
           this.snackBar.open('Log saved successfully!', 'Close', {
-            duration: 2000,
+            duration: 4000,
             verticalPosition: 'bottom',
             horizontalPosition: 'center',
           });
           this.dialog.closeAll();
+          this.router.navigate(['/main']);
+          setTimeout(() => {
+            this.router.navigate(['/scraper-log']);
+          }, 1); // Delay of 1 milisecond
         } else {
           console.error('Failed to save data');
           this.snackBar.open('Failed to save log.', 'Close', {
-            duration: 2000,
+            duration: 4000,
             verticalPosition: 'bottom',
             horizontalPosition: 'center',
           });
@@ -395,7 +407,7 @@ addNewLog(): void {
       error => {
         console.error('Error saving data:', error);
         this.snackBar.open('Error occurred while saving log.', 'Close', {
-          duration: 2000,
+          duration: 4000,
           verticalPosition: 'bottom',
           horizontalPosition: 'center',
         });
@@ -413,7 +425,7 @@ addNewLog(): void {
 
   // // Show a snack bar notification
   // this.snackBar.open('New log added successfully!', 'Close', {
-  //   duration: 2000,
+  //   duration: 4000,
   //   verticalPosition: 'bottom',
   //   horizontalPosition: 'center',
   // });
@@ -421,7 +433,7 @@ addNewLog(): void {
   // // Reset the new log object for future use
   // this.newLog = {
   //   scraperId: 0,
-  //   coal: { COAL_TYPE_CD: '', COAL_NAME: '' },
+  //   coal: { COAL_CD: '', SHORT_DESC: '' },
   //   loadTime: new Date,
   //   equip: { COAL_EQUIP_CD: '', COAL_EQUIP_NAME: '' },
   //   operator: this.currentuser
@@ -432,7 +444,7 @@ addNewLog(): void {
   saveLog(element: ScraperLog) {
 
     if (this.shiftRptNo !== null) {
-      this.coalScraprLogService.updateScraprLog(element.scraperId, this.shiftRptNo, element.coal.COAL_TYPE_CD, this.formatDate(element.loadTime)
+      this.coalScraprLogService.updateScraprLog(element.scraperId, this.shiftRptNo, element.coal.COAL_CD, this.formatDate(element.loadTime)
 , element.equip.COAL_EQUIP_CD, element.operator).subscribe(
         response => {
           if (response) {
@@ -440,14 +452,18 @@ addNewLog(): void {
             // this.scraprLog = [element, ...this.scraprLog];
             this.saveChangesService.setUnsavedChanges(false);
             this.snackBar.open('Log saved successfully!', 'Close', {
-              duration: 2000,
+              duration: 4000,
               verticalPosition: 'bottom',
               horizontalPosition: 'center',
             });
+            this.router.navigate(['/main']);
+            setTimeout(() => {
+              this.router.navigate(['/scraper-log']);
+            }, 1); // Delay of 1 milisecond
           } else {
             console.error('Failed to save data');
             this.snackBar.open('Failed to save log.', 'Close', {
-              duration: 2000,
+              duration: 4000,
               verticalPosition: 'bottom',
               horizontalPosition: 'center',
             });
@@ -456,7 +472,7 @@ addNewLog(): void {
         error => {
           console.error('Error saving data:', error);
           this.snackBar.open('Error occurred while saving log.', 'Close', {
-            duration: 2000,
+            duration: 4000,
             verticalPosition: 'bottom',
             horizontalPosition: 'center',
           });
@@ -473,8 +489,8 @@ addNewLog(): void {
     return scraprLogArray.map(scrapr => ({
       SCRAPR_LOG_ID: scrapr.scraperId.toString(),
       SHIFT_RPT_NO: shiftRptNo.toString(),
-      COAL_TYPE_CD: scrapr.coal.COAL_TYPE_CD,
-      COAL_NAME: scrapr.coal.COAL_NAME,
+      COAL_CD: scrapr.coal.COAL_CD,
+      COAL_NAME: scrapr.coal.SHORT_DESC,
       LOAD_EDT: this.formatDate(scrapr.loadTime),
       EQUIP_CD: scrapr.equip.COAL_EQUIP_CD,
       CHG_USR_CD: scrapr.operator
@@ -520,7 +536,7 @@ addNewLog(): void {
   dialogInit(){
     this.newLog = {
       scraperId: 0,
-      coal: { COAL_TYPE_CD: '', COAL_NAME: '' },
+      coal: { COAL_CD: '', SHORT_DESC: '' },
       loadTime: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
       equip: { COAL_EQUIP_CD: '', COAL_EQUIP_NAME: '' },
       operator: ''
@@ -558,14 +574,18 @@ addNewLog(): void {
           if (success) {
             this.getScrapper();
             this.snackBar.open('Data deleted successfully', 'Close', {
-              duration: 2000,
+              duration: 4000,
               horizontalPosition: 'center',
               verticalPosition: 'bottom'
             });
             this.scraprLog = this.scraprLog.filter(data => data !== element);
+            this.router.navigate(['/main']);
+            setTimeout(() => {
+              this.router.navigate(['/scraper-log']);
+            }, 1); // Delay of 1 milisecond
           } else {
             this.snackBar.open('Failed to delete data', 'Close', {
-              duration: 2000,
+              duration: 4000,
               horizontalPosition: 'center',
               verticalPosition: 'bottom'
             });
@@ -573,7 +593,7 @@ addNewLog(): void {
         }, (error) => {
           console.error('Error deleting data:', error);
           this.snackBar.open('An error occurred while deleting data', 'Close', {
-            duration: 2000,
+            duration: 4000,
             horizontalPosition: 'center',
             verticalPosition: 'bottom'
           });

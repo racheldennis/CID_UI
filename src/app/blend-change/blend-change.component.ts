@@ -3,7 +3,7 @@ import { MatTableDataSource } from '@angular/material/table';
 import { Observable, Subscription, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { CoalBlendsService } from '../services/CPCH_API/coal-blends.service';
-import { CoalBlendsModel, EmplModel } from '../models/CPCH_API.model';
+import { CoalBlendsModel, CoalsModel, EmplModel } from '../models/CPCH_API.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { StateService } from '../services/state.service';
@@ -16,6 +16,7 @@ import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import moment from 'moment';
 import { MatSort } from '@angular/material/sort';
+import { CoalUsageService } from '../services/CPCH_API/coal-usage.service';
 
 export interface BlendChange {
   changedOn: string;
@@ -57,10 +58,11 @@ export class BlendChangeComponent implements OnInit {
 
   shiftRptNo : number | null = null;
   private subscription!: Subscription;
-  coalTypes: string[] = [];
+  coalTypes : CoalsModel[] = [];
   employeeNames!: { emplNo: string, emplName: string }[];
   previousBlendIds: number[] = [];
   operator!: string;
+  count! : number;
 
 
   newBlend = {
@@ -75,7 +77,8 @@ export class BlendChangeComponent implements OnInit {
     coal_c_name: '',
     coal_d_name: '',
     comnt: '',
-    change_edt: new Date().toISOString(),
+    change_edt: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
+
     operator: this.operator,
   };
 
@@ -92,7 +95,8 @@ export class BlendChangeComponent implements OnInit {
     private coalBlendsService: CoalBlendsService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar,
-    private saveChangesService: SaveChangesService
+    private saveChangesService: SaveChangesService,
+    private coalUsageService: CoalUsageService
     ) {}
 
 ngOnInit(): void {
@@ -145,6 +149,19 @@ ngOnInit(): void {
   
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     // console.log('Unsavedchanges true' + unsavedData);
+  }
+
+    // when coal type changes it keeps track of changes and stores the new coal type id
+  onCoalTypeChange(element: any, unsavedData?: string) {
+    const selectedCoalType = this.coalTypes.find(type => type.SHORT_DESC == element.coal.SHORT_DESC);
+    if (selectedCoalType) {
+      element.coal.COAL_CD = selectedCoalType.COAL_CD;
+      console.log('onCoalTypeChange', element.coal.SHORT_DESC, selectedCoalType.COAL_CD);
+    }
+    
+      this.saveChangesService.setUnsavedChanges(true, unsavedData);
+      console.log('Unsavedchanges true' + unsavedData);
+
   }
 
   formatDate(date: string): string {
@@ -225,8 +242,8 @@ ngOnInit(): void {
 
   // get all coal types
   getCoalTypes(){
-    this.coalBlendsService.getCoalNames().subscribe({
-      next: (names: string[]) => {
+    this.coalBlendsService.getCoals().subscribe({
+      next: (names: CoalsModel[]) => {
         this.coalTypes = names;
         console.log('Coal Types:', this.coalTypes);
       },
@@ -248,6 +265,11 @@ ngOnInit(): void {
 
   // updates blend change log 
   saveLog(element: BlendChange) {
+    const getCoalCd = (coalNameCd: string) => {
+      const coal = this.coalTypes.find(ct => ct.SHORT_DESC == coalNameCd);
+      return coal ? coal.COAL_CD : '';
+    };
+
     const {coalAPct, coalBPct, coalCPct, coalDPct} = element.newBlend;
     let percentValidated = false;
     if (coalDPct == 0 && element.newBlend.coalDName == null){
@@ -265,10 +287,10 @@ ngOnInit(): void {
           element.newBlend.coalBPct,
           element.newBlend.coalCPct,
           element.newBlend.coalDPct,
-          element.newBlend.coalAName,
-          element.newBlend.coalBName,
-          element.newBlend.coalCName,
-          element.newBlend.coalDName,
+          getCoalCd(element.newBlend.coalAName),
+          getCoalCd(element.newBlend.coalBName),
+          getCoalCd(element.newBlend.coalCName),
+          getCoalCd(element.newBlend.coalDName),
           element.comment,
           this.formatDate(element.changedOn),
           element.operator).subscribe(
@@ -278,14 +300,14 @@ ngOnInit(): void {
             this.getBlendChanges();
             this.saveChangesService.setUnsavedChanges(false);
             this.snackBar.open('Log saved successfully!', 'Close', {
-              duration: 2000,
+              duration: 4000,
               verticalPosition: 'bottom',
               horizontalPosition: 'center',
             });
           } else {
             console.error('Failed to save data');
             this.snackBar.open('Failed to save log.', 'Close', {
-              duration: 2000,
+              duration: 4000,
               verticalPosition: 'bottom',
               horizontalPosition: 'center',
             });
@@ -294,7 +316,7 @@ ngOnInit(): void {
         error => {
           console.error('Error saving data:', error);
           this.snackBar.open('Error occurred while saving log.', 'Close', {
-            duration: 2000,
+            duration: 4000,
             verticalPosition: 'bottom',
             horizontalPosition: 'center',
           });
@@ -322,20 +344,21 @@ ngOnInit(): void {
   // }
 
   // gets all blend change logs
-  getBlendChanges(): void {
-    console.log('getting BlendChanges');
+  async getBlendChanges(): Promise<void> {
+    console.log('Getting BlendChanges');
     this.coalBlendsService.getBlends().subscribe({
-      next: (data: CoalBlendsModel[]) => {
+      next: async (data: CoalBlendsModel[]) => {
         console.log('Blend changes data: ', data);
-        // Map the API response to BlendChange
-        const blendChanges: BlendChange[] = data.map(item => ({
+  
+        // Map the API response to BlendChange using asynchronous map
+        const blendChanges: BlendChange[] = await Promise.all(data.map(async (item) => ({
           changedOn: item.CHANGE_EDT,
           cokePlant: item.COKE_PLANT_NO.toString(),
-          previousBlend: this.mapBlend(+item.PREVIOUS_BLEND_ID, data),
-          newBlend: this.mapBlend(+item.BLEND_ID, data),
+          previousBlend: await this.mapBlend(+item.PREVIOUS_BLEND_ID, data),
+          newBlend: await this.mapBlend(+item.BLEND_ID, data),
           comment: typeof item.COMNT === 'object' ? '' : item.COMNT,
           operator: item.CHANGE_USR_CD
-        }));
+        })));
   
         // Sort blendChanges by changedOn in descending order
         blendChanges.sort((a, b) => b.changedOn.localeCompare(a.changedOn));
@@ -343,18 +366,20 @@ ngOnInit(): void {
         // Assign sorted blendChanges to dataSource
         this.blendLogs = blendChanges;
   
+        console.log('BlendLogs: ', this.blendLogs);
+  
         // Push previous blend IDs
-        this.blendLogs.forEach(blendLog => {
+        this.blendLogs.forEach((blendLog) => {
           this.previousBlendIds.push(blendLog.previousBlend.blendId);
         });
-
+  
         this.dataSource.data = this.blendLogs;
         this.dataSource.paginator = this.paginator;
   
-        // this.updatePagedData();
-        console.log('previousBlendIds', this.previousBlendIds);
+        console.log('Coal count: ', this.count);
+        console.log('PreviousBlendIds: ', this.previousBlendIds);
       },
-      error: error => {
+      error: (error) => {
         console.error('Error fetching blend changes:', error);
       },
       complete: () => {
@@ -362,11 +387,13 @@ ngOnInit(): void {
       }
     });
   }
+  
+  
 
   // maps coal name and percentages to blend id
-  mapBlend(blendId: number, data: CoalBlendsModel[]): BlendData {
+  async mapBlend(blendId: number, data: CoalBlendsModel[]): Promise<BlendData> {
     const blend = data.find(item => +item.BLEND_ID === blendId);
-
+  
     if (!blend) {
       return {
         blendId,
@@ -380,20 +407,20 @@ ngOnInit(): void {
         coalDPct: 0
       };
     }
-
-    
+  
     return {
       blendId,
-      coalAName: blend.COAL_A_NAME,
+      coalAName: await this.getCoalName(blend.COAL_A_TYPE_CD),
       coalAPct: +blend.COAL_A_PCT,
-      coalBName: blend.COAL_B_NAME,
+      coalBName: await this.getCoalName(blend.COAL_B_TYPE_CD),
       coalBPct: +blend.COAL_B_PCT,
-      coalCName: blend.COAL_C_NAME,
+      coalCName: await this.getCoalName(blend.COAL_C_TYPE_CD),
       coalCPct: +blend.COAL_C_PCT,
-      coalDName: typeof blend.COAL_D_NAME === 'object' ? '' : blend.COAL_D_NAME,
+      coalDName: typeof blend.COAL_D_TYPE_CD === 'object' ? '' : await this.getCoalName(blend.COAL_D_TYPE_CD),
       coalDPct: typeof +blend.COAL_D_PCT === 'object' ? 0 : +blend.COAL_D_PCT
     };
   }
+  
 
   // when date changes it formats it correctly and keep track of changes
   onDateChange(event: any, changeValue: any, unsavedData?: string) {
@@ -444,7 +471,8 @@ ngOnInit(): void {
       coal_c_name: '',
       coal_d_name: '',
       comnt: '',
-      change_edt: new Date().toISOString(),
+      change_edt: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
+
       operator: this.operator,
     };
   }
@@ -499,6 +527,11 @@ ngOnInit(): void {
 
 // adds new log from the add new blend dialog
   addLog(): void {
+    const getCoalCd = (coalNameCd: string) => {
+      const coal = this.coalTypes.find(ct => ct.SHORT_DESC == coalNameCd);
+      return coal ? coal.COAL_CD : '';
+    };
+
     const {coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct} = this.newBlend;
     let percentValidated = false;
     if (coal_d_pct == 0 && this.newBlend.coal_d_name == null){// checks if all percentages add up to 100
@@ -507,6 +540,7 @@ ngOnInit(): void {
     else {
       percentValidated = this.validatePercentages({coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct});
     }
+
     if (percentValidated){
     this.coalBlendsService
       .addBlend(
@@ -515,10 +549,10 @@ ngOnInit(): void {
         this.newBlend.coal_b_pct,
         this.newBlend.coal_c_pct,
         this.newBlend.coal_d_pct,
-        this.newBlend.coal_a_name,
-        this.newBlend.coal_b_name,
-        this.newBlend.coal_c_name,
-        this.newBlend.coal_d_name,
+        getCoalCd(this.newBlend.coal_a_name),
+        getCoalCd(this.newBlend.coal_b_name),
+        getCoalCd(this.newBlend.coal_c_name),
+        getCoalCd(this.newBlend.coal_d_name),
         this.newBlend.comnt,
         new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
         this.operator
@@ -528,7 +562,7 @@ ngOnInit(): void {
         next: (result: boolean) => {
           if (result) {
             console.log(`Data saved successfully`);
-            this.snackBar.open(`Data saved successfully. You have 2 hours from now to make changes to the new Blend.`, 'Close', {
+            this.snackBar.open(`Data saved successfully. You have 16 hours from now to make changes to the new Blend.`, 'Close', {
               duration: 9000, // Duration in milliseconds
               verticalPosition: 'bottom', // Position of the snackbar
               horizontalPosition: 'center', // Position of the snackbar
@@ -564,6 +598,45 @@ ngOnInit(): void {
     }
   }
 
+  // getCoalName(coalXName: CoalsModel){
+  //   this.coalUsageService.getCoalName(coalXName.COAL_CD).subscribe({
+  //     next: (response: string) => {
+  //       console.log('Coal name received:', response);
+  //       if (response != null){
+  //         coalXName.SHORT_DESC = response;
+  //       }
+  //       else {
+  //         console.error(`Value is null for coal name for coalCd: ${coalXName.COAL_CD}.`);
+  //       }
+  //     },
+  //     error: (error: any) => {
+  //       console.error(`Error fetching coal name for coalCd: ${coalXName.COAL_CD}`, error);
+  //       this.snackBar.open(`Failed to fetch coal name for coalCd: ${coalXName.COAL_CD}. Try again later.`, 'Close', { duration: 3000 }); // Optional
+
+  //     }
+  //   });
+  // }
+
+  getCoalName(coalXNameCd: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      this.coalUsageService.getCoalName(coalXNameCd).subscribe({
+        next: (response: string) => {
+          if (response != null) {
+            resolve(response);
+          } else {
+            console.error(`Value is null for coal name for coalCd: ${coalXNameCd}.`);
+            resolve(''); // Return an empty string in case of null
+          }
+        },
+        error: (error: any) => {
+          console.error(`Error fetching coal name for coalCd: ${coalXNameCd}`, error);
+          this.snackBar.open(`Failed to fetch coal name for coalCd: ${coalXNameCd}. Try again later.`, 'Close', { duration: 3000 });
+          resolve(''); // Return an empty string in case of an error
+        }
+      });
+    });
+  }  
+  
     // Helper method to get the percentage for a specific coal type from the blend data
   getCoalPercentage(blend: BlendData, coalType: string): string {
     // Check if the coal type is present in the newBlend (this can be extended for more coal types)
@@ -584,7 +657,7 @@ ngOnInit(): void {
   // converts blend changes data to csv (excel), helper function for exportData
   convertToCSV(data: BlendChange[]): string {
     // Create the header: Date, Plant, Previous Blend, New Blend, Comment, Operator, followed by each coal type
-    const coalHeaders = this.coalTypes.map(coalType => coalType).join(',');
+    const coalHeaders = this.coalTypes.map(coalType => coalType.SHORT_DESC).join(',');
   
     // Build the header row with coal names as columns and other columns like Date, Plant, etc.
     const header = `Date,Plant,Previous Blend,New Blend,Comment,Operator,${coalHeaders}\n`;
@@ -596,7 +669,7 @@ ngOnInit(): void {
   
       // Collect the coal percentages for each coal type in newBlend
       const coalPercentages = this.coalTypes.map(coalType => {
-        return this.getCoalPercentage(row.newBlend, coalType);
+        return this.getCoalPercentage(row.newBlend, coalType.SHORT_DESC);
       }).join(',');
   
       return `${row.changedOn},${row.cokePlant},"${previousBlendString}","${newBlendString}",${row.comment},${row.operator},${coalPercentages}`;

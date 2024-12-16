@@ -77,7 +77,7 @@ export class CoalScraprLogService {
   ): Observable<boolean> {
     const params = new HttpParams()
       .set('shift_rpt_no', shiftRptNo)
-      .set('coal_type_cd', coalTypeCd)
+      .set('COAL_CD', coalTypeCd)
       .set('load_edt', loadEdt)
       .set('equip_cd', equipCd)
       .set('chg_usr_cd', chgUsrCd);
@@ -97,7 +97,7 @@ updateScraprLog(
   const params = new HttpParams()
   .set('scrapr_log_id', scraperLogId)
     .set('shift_rpt_no', shiftRptNo)
-    .set('coal_type_cd', coalTypeCd)
+    .set('COAL_CD', coalTypeCd)
     .set('load_edt', loadEdt)
     .set('equip_cd', equipCd)
     .set('chg_usr_cd', chgUsrCd);
@@ -112,7 +112,7 @@ updateScraprLogs(scraprLog: CoalScraprLogModel[]): Observable<boolean> {
   this.updateScraprLog(
     +scrapr.SCRAPR_LOG_ID,
     +scrapr.SHIFT_RPT_NO,
-    scrapr.COAL_TYPE_CD,
+    scrapr.COAL_CD,
     scrapr.LOAD_EDT,
     scrapr.EQUIP_CD,
     scrapr.CHG_USR_CD

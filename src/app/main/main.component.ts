@@ -77,7 +77,7 @@ export class MainComponent implements OnInit {
   @ViewChild('addEmployeeDialogTemplate') dialogTemplate!: TemplateRef<any>;
 
   operator!: string;
-  currentDate: string = new Date().toISOString().split('T')[0]; // Today's date without time
+  currentDate: string = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).split('T')[0]; // Today's date without time
   data: any;
   totalBlend2cp!: number;
   totalBlend3cp!: number;
@@ -543,7 +543,7 @@ selectedCokePlantNo: number = 0;
     .subscribe((success) => {
       if (success) {
         this.snackBar.open('Data deleted successfully', 'Close', {
-          duration: 2000,
+          duration: 4000,
           horizontalPosition: 'center',
           verticalPosition: 'bottom'
         });
@@ -551,7 +551,7 @@ selectedCokePlantNo: number = 0;
         this.calculateCoalUsageTotals();
       } else {
         this.snackBar.open('Failed to delete data', 'Close', {
-          duration: 2000,
+          duration: 4000,
           horizontalPosition: 'center',
           verticalPosition: 'bottom'
         });
@@ -559,7 +559,7 @@ selectedCokePlantNo: number = 0;
     }, (error) => {
       console.error('Error deleting data:', error);
       this.snackBar.open('An error occurred while deleting data', 'Close', {
-        duration: 2000,
+        duration: 4000,
         horizontalPosition: 'center',
         verticalPosition: 'bottom'
       });
@@ -639,7 +639,8 @@ console.log('Deleting log:', element);  }
   addTreatmentRow(): void {
     const newTreatment: CoalTreatment = {
       cp: '',
-      sampleTime: new Date().toISOString(),
+      sampleTime: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
+
       oilFlow: 0.1.toString(),
       waterOn: '',
       bulkDensity: '',
@@ -723,7 +724,7 @@ console.log('Deleting log:', element);  }
             });
     
             console.log('Operators initialized:', this.opLogs);
-            this.getMaintData();
+            // this.getMaintData();
           },
           error: (error) => {
             console.error('Failed to fetch operator data:', error);

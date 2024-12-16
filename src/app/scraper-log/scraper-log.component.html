@@ -21,13 +21,13 @@
                   <div *ngIf="!operation_hide && !isView; else typeDisplay">
                     <mat-form-field appearance="fill">
                         <mat-label>Coal Type</mat-label>
-                        <mat-select [(value)]="element.coal.COAL_NAME" (selectionChange)="onCoalTypeChange(element, i + 1 + ': Coal Type')" [disabled]="isView || operation_hide" required>
-                            <mat-option *ngFor="let type of coalTypes" [value]="type.COAL_NAME">{{ type.COAL_NAME }}</mat-option>
+                        <mat-select [(value)]="element.coal.SHORT_DESC" (selectionChange)="onCoalTypeChange(element, i + 1 + ': Coal Type')" [disabled]="isView || operation_hide" required>
+                            <mat-option *ngFor="let type of coalTypes" [value]="type.SHORT_DESC">{{ type.SHORT_DESC }}</mat-option>
                         </mat-select>
                     </mat-form-field>
                   </div>
                   <ng-template #typeDisplay>
-                    {{ element.coal.COAL_NAME }}
+                    {{ element.coal.SHORT_DESC }}
                   </ng-template>
                 </td>
             </ng-container>
@@ -175,9 +175,9 @@
       <div>
       <mat-form-field appearance="fill">
       <mat-label>Coal Type</mat-label>
-      <mat-select [(ngModel)]="newLog.coal.COAL_NAME" (selectionChange)="onCoalTypeChange(newLog)" required>
-        <mat-option *ngFor="let type of coalTypes" [value]="type.COAL_NAME">
-          {{ type.COAL_NAME }}
+      <mat-select [(ngModel)]="newLog.coal.SHORT_DESC" (selectionChange)="onCoalTypeChange(newLog)" required>
+        <mat-option *ngFor="let type of coalTypes" [value]="type.SHORT_DESC">
+          {{ type.SHORT_DESC }}
         </mat-option>
       </mat-select>
     </mat-form-field>

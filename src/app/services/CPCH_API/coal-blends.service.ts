@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, catchError, map, of } from 'rxjs';
-import { CoalBlendsModel, CoalNamesModel } from '../../models/CPCH_API.model';
+import { CoalBlendsModel, CoalsModel } from '../../models/CPCH_API.model';
 import { BaseApiUrl } from '../../base-api-url';
 
 @Injectable({
@@ -32,19 +32,19 @@ export class CoalBlendsService {
 //   }
 
 
-getCoals(): Observable<CoalNamesModel[]> {
+getCoals(): Observable<CoalsModel[]> {
 
   console.log('Making GET request to:', this.apiUrl + 'getcoals');
 
-  return this.http.get<CoalNamesModel[]>(this.apiUrl + 'getcoals');
+  return this.http.get<CoalsModel[]>(this.apiUrl + 'getcoals');
 }
 
 getCoalNames(): Observable<string[]> {
   console.log('Making GET request to:', this.apiUrl + 'getcoals AND getting ONLY coalNames');
 
-  return this.http.get<CoalNamesModel[]>(this.apiUrl + 'getcoals').pipe(
-    map((coalNames: CoalNamesModel[]) => 
-      coalNames.map(coal => coal.COAL_NAME).sort() // Sort the list if needed
+  return this.http.get<CoalsModel[]>(this.apiUrl + 'getcoals').pipe(
+    map((coalNames: CoalsModel[]) => 
+      coalNames.map(coal => coal.SHORT_DESC).sort() // Sort the list if needed
     )
   );
 
@@ -63,10 +63,10 @@ addBlend(
   coalBPct: number, 
   coalCPct: number, 
   coalDPct: number, 
-  coalAName: string, 
-  coalBName: string, 
-  coalCName: string, 
-  coalDName: string, 
+  coalACd: string, 
+  coalBCd: string, 
+  coalCCd: string, 
+  coalDCd: string, 
   comnt: string, 
   changeEdt: string, 
   changeUsrCd: string
@@ -77,10 +77,10 @@ const params = new HttpParams()
 .set('coal_b_pct', coalBPct.toString())
 .set('coal_c_pct', coalCPct.toString())
 .set('coal_d_pct', coalDPct.toString())
-.set('coal_a_name', coalAName)
-.set('coal_b_name', coalBName)
-.set('coal_c_name', coalCName)
-.set('coal_d_name', coalDName)
+.set('coal_a_cd', coalACd)
+.set('coal_b_cd', coalBCd)
+.set('coal_c_cd', coalCCd)
+.set('coal_d_cd', coalDCd)
 .set('comnt', comnt)
 .set('change_edt', changeEdt)
 .set('change_usr_cd', changeUsrCd);
@@ -184,10 +184,10 @@ return this.http.post<boolean>(this.apiUrl + 'addblend', null, { params });
     coalBPct: number, 
     coalCPct: number, 
     coalDPct: number, 
-    coalAName: string, 
-    coalBName: string, 
-    coalCName: string, 
-    coalDName: string, 
+    coalACd: string, 
+    coalBCd: string, 
+    coalCCd: string, 
+    coalDCd: string, 
     comnt: string, 
     changeEdt: string, 
     changeUsrCd: string
@@ -200,10 +200,10 @@ const params = new HttpParams()
 .set('coal_b_pct', coalBPct.toString())
 .set('coal_c_pct', coalCPct.toString())
 .set('coal_d_pct', coalDPct.toString())
-.set('coal_a_name', coalAName)
-.set('coal_b_name', coalBName)
-.set('coal_c_name', coalCName)
-.set('coal_d_name', coalDName)
+.set('coal_a_cd', coalACd)
+.set('coal_b_cd', coalBCd)
+.set('coal_c_cd', coalCCd)
+.set('coal_d_cd', coalDCd)
 .set('comnt', comnt)
 .set('change_edt', changeEdt)
 .set('change_usr_cd', changeUsrCd);

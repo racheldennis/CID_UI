@@ -84,7 +84,7 @@
             <mat-select [(ngModel)]="element.newBlend.coalAName" placeholder="Coal A Name" (selectionChange)="onInputChange(i + 1 + ': Coal A Name')"
             [disabled]="!isWithin16Hours(element.changedOn)" required>
             <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{ coal.SHORT_DESC }}</mat-option>
-            </mat-select>
+          </mat-select>
             <mat-label>Coal A Name</mat-label>
           </mat-form-field>
 
@@ -198,7 +198,7 @@
             [disabled]="!isWithin16Hours(element.changedOn)" placeholder="Coal D Name" (selectionChange)="onInputChange(i + 1 + ': Coal D Name')" (selectionChange)="element.newBlend.coalDName === '' ? element.newBlend.coalDPct = 0 : null"
             >
               <mat-option value=''>None</mat-option>
-              <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
+              <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{ coal.SHORT_DESC }}</mat-option>
             </mat-select>
           </mat-form-field>
           
@@ -343,8 +343,8 @@
     <div class="blend-container">
       <mat-form-field appearance="fill">
         <mat-label>Coal A Name</mat-label>
-        <mat-select [(ngModel)]="newBlend.coal_a_name" (selectionChange)="onInputChange()" required>
-          <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
+        <mat-select [(ngModel)]="newBlend.coal_a_name" (selectionChange)="onCoalTypeChange(newBlend)" required>
+          <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{ coal.SHORT_DESC }}</mat-option>
         </mat-select>
         <!-- <mat-error *ngIf="!newBlend.coal_a_name">
           Required
@@ -378,8 +378,8 @@
     <div class="blend-container">
       <mat-form-field appearance="fill">
         <mat-label>Coal B Name</mat-label>
-        <mat-select [(ngModel)]="newBlend.coal_b_name" (selectionChange)="onInputChange()" required>
-          <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
+        <mat-select [(ngModel)]="newBlend.coal_b_name" (selectionChange)="onCoalTypeChange(newBlend)" required>
+          <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{ coal.SHORT_DESC }}</mat-option>
         </mat-select>
         <!-- <mat-error *ngIf="!newBlend.coal_b_name">
           Required
@@ -411,8 +411,8 @@
     <div class="blend-container">
       <mat-form-field appearance="fill">
         <mat-label>Coal C Name</mat-label>
-        <mat-select [(ngModel)]="newBlend.coal_c_name" (selectionChange)="onInputChange()" required>
-          <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
+        <mat-select [(ngModel)]="newBlend.coal_c_name" (selectionChange)="onCoalTypeChange(newBlend)" required>
+          <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{ coal.SHORT_DESC }}</mat-option>
         </mat-select>
         <!-- <mat-error *ngIf="!newBlend.coal_c_name">
           Required
@@ -444,9 +444,9 @@
     <div class="blend-container">
       <mat-form-field appearance="fill">
         <mat-label>Coal D Name</mat-label>
-        <mat-select [(ngModel)]="newBlend.coal_d_name" (selectionChange)="onInputChange()" >
+        <mat-select [(ngModel)]="newBlend.coal_d_name" (selectionChange)="onCoalTypeChange(newBlend)" >
           <mat-option value="">None</mat-option>
-          <mat-option *ngFor="let coal of coalTypes" [value]="coal">{{ coal }}</mat-option>
+          <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{ coal.SHORT_DESC }}</mat-option>
         </mat-select>
         <!-- <mat-error *ngIf="!newBlend.coal_d_name">
           Required

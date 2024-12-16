@@ -1,4 +1,18 @@
-export interface CoalBlendsModel {
+export interface CoalTypesModel {
+  COAL_CD: string,
+  BELT_CD: string,
+  SHORT_DESC: string,
+  LONG_DESC: string,
+  ACTV_FLG: string,
+  GEN_EST: string
+}
+
+export interface CoalsModel {
+  COAL_CD: string,
+  SHORT_DESC: string,
+}
+
+export interface CoalBlendsModel   {
   BLEND_ID: string,
   PREVIOUS_BLEND_ID: string,
   COKE_PLANT_NO: string,
@@ -6,10 +20,10 @@ export interface CoalBlendsModel {
   COAL_B_PCT: string,
   COAL_C_PCT: string,
   COAL_D_PCT: string,
-  COAL_A_NAME: string,
-  COAL_B_NAME: string,
-  COAL_C_NAME: string,
-  COAL_D_NAME: string,
+  COAL_A_TYPE_CD: string,
+  COAL_B_TYPE_CD: string,
+  COAL_C_TYPE_CD: string,
+  COAL_D_TYPE_CD: string,
   COMNT: string,
   CHANGE_EDT: string,
   CHANGE_EST: string,
@@ -32,11 +46,6 @@ export interface CoalBulkMoistModel {
 export interface CoalEquipNamesModel {
   COAL_EQUIP_CD: string,
   COAL_EQUIP_NAME: string
-}
-
-export interface CoalNamesModel {
-  COAL_TYPE_CD: string,
-  COAL_NAME: string
 }
 
 export interface CoalRunSummaryModel {
@@ -64,7 +73,7 @@ export interface CoalRunSupplyModel {
 export interface CoalScraprLogModel {
   SCRAPR_LOG_ID: string,
   SHIFT_RPT_NO: string,
-  COAL_TYPE_CD: string,
+  COAL_CD: string,
   COAL_NAME: string,
   LOAD_EDT: string,
   EQUIP_CD: string,
