@@ -186,7 +186,7 @@
       />
     </ng-container>
     <div *ngIf="!operation_hide" class="error-message">
-      <mat-error *ngIf="isPeriodAccountedFor && (newLog.from && newLog.to)" class="error-message">
+      <mat-error *ngIf="isPeriodAccountedFor" class="error-message">
         Coal Run within this time period already exists
       </mat-error>
     <mat-error *ngIf="newLog.from == ''" class="error-message">

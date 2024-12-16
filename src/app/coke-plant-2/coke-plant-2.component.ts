@@ -208,6 +208,10 @@ export class CokePlant2Component implements OnInit, OnDestroy {
                 // User clicked "OK" to save changes
                 this.loadCoalRuns();
                 // const dialogRef = this.dialog.open(dialogTemplate);
+                this.coalRunSupplyService.isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, this.newLog.from, this.newLog.to).subscribe(isAccounted=> {
+                  this.isPeriodAccountedFor = isAccounted;
+                  console.log('isPeriodAccountedFor',this.shiftRptNo, this.newLog.from, this.newLog.to, this.isPeriodAccountedFor);
+                });
                 this.dialog.open(dialogTemplate);
                 // this.dialogIsOpen = true; // Set the flag to true
                 // dialogRef.afterClosed().subscribe(() => {
@@ -217,7 +221,11 @@ export class CokePlant2Component implements OnInit, OnDestroy {
                 this.dialogInit();
               }
             } else {
-              const dialogRef = this.dialog.open(dialogTemplate);
+              // const dialogRef = this.dialog.open(dialogTemplate);
+              this.coalRunSupplyService.isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, this.newLog.from, this.newLog.to).subscribe(isAccounted=> {
+                this.isPeriodAccountedFor = isAccounted;
+                console.log('isPeriodAccountedFor',this.shiftRptNo, this.newLog.from, this.newLog.to, this.isPeriodAccountedFor);
+              });
               this.dialog.open(dialogTemplate);
               // this.dialogIsOpen = true; // Set the flag to true
               // dialogRef.afterClosed().subscribe(() => {
@@ -502,12 +510,10 @@ export class CokePlant2Component implements OnInit, OnDestroy {
     console.log('TimeError', this.timeError);
 
     // this.isPeriodAccountedFor = this.coalRunSupplyService.isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, this.newLog.from, this.newLog.to);
-    if (element.from && element.to){
       this.coalRunSupplyService.isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, element.from, element.to).subscribe(isAccounted=> {
         this.isPeriodAccountedFor = isAccounted;
         console.log('isPeriodAccountedFor',this.shiftRptNo, element.from, element.to, this.isPeriodAccountedFor);
       });
-    }
 
     
 
@@ -796,13 +802,13 @@ export class CokePlant2Component implements OnInit, OnDestroy {
             this.isPeriodAccountedFor = false;
             // this.cp2 = [element, ...this.cp2];
             // this.isFormChanged = false;
+            this.loadCoalRuns();
             this.saveChangesService.setUnsavedChanges(false);
             this.snackBar.open('Coal Run saved successfully!', 'Close', {
               duration: 4000,
               verticalPosition: 'bottom',
               horizontalPosition: 'center',
             });
-            this.snackBar.dismiss();
           
           } else {
             console.error('Failed to save data');
