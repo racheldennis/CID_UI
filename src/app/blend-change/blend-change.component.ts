@@ -128,8 +128,8 @@ ngOnInit(): void {
     this.dataSource.sort = this.sort;
   }
 
-  // checks if Blend Change log is within 2 hours, if so it will allow the operator to edit the entry
-  isWithin2Hours(blendDate: string): boolean {
+  // checks if Blend Change log is within 16 hours, if so it will allow the operator to edit the entry
+  isWithin16Hours(blendDate: string): boolean {
     const currentDate = new Date();
     const blendDateObj = new Date(blendDate);
 
@@ -137,7 +137,7 @@ ngOnInit(): void {
     const differenceInMilliseconds = Math.abs(currentDate.getTime() - blendDateObj.getTime());
     const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60); // Convert milliseconds to hours
     
-    return differenceInHours <= 2;
+    return differenceInHours <= 16;
   }
 
 // when there is an input change it is stored in the service so it keeps track when user decides to leave page
