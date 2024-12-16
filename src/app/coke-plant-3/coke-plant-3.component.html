@@ -24,22 +24,39 @@
             type="time"
             name="from"
             [value]="element.from | date: 'HH:mm'"
-            (change)="onTimeChange($event, element, i + 1 + ': From')"
+            (keydown)="disableManualInput($event)"
+            (input)="onTimeChange($event, element, i + 1 + ': From')"
             [disabled]="isView || operation_hide"
             required
             />
             <mat-error *ngIf="element.from == '' && !operation_hide" class="error-message">
               "From" field is required
             </mat-error>
-          </ng-container>
-            <mat-error *ngIf="timeError && !operation_hide" class="error-message">
-              <mat-error *ngIf="timeError && element.from > element.to && element.to != ''">
+            <!-- <mat-error *ngIf="isPeriodAccountedFor" class="error-message">
+              Coal Run within this time period already exists
+            </mat-error> -->
+          <div *ngIf="!operation_hide" class="error-message">
+          <mat-error *ngIf="calculateDiffInTime(element.from, element.to) == 1440 || calculateDiffInTime(element.from, element.to) == 0; else timeError" class="error-message">
+            "From" field cannot be the same as "To" field
+          </mat-error>
+          <ng-template #timeError>
+            <!-- <mat-error *ngIf="timeError && element.from > element.to && calculateDiffInTime(element.from, element.to) < 0; else otherTimeError">
               "From" time cannot be later than "To" time
-            </mat-error>
-              <mat-error *ngIf="timeError && calculateDiffInTime(element.from, element.to) > 360 ">
+            </mat-error> -->
+            <mat-error *ngIf="timeError && calculateDiffInTime(element.from, element.to) > 360 || calculateDiffInTime(element.from, element.to) < -360">
+              The time difference between "From" and "To" must not exceed 6 hours
+              </mat-error> 
+            <!-- <ng-template #otherTimeError> -->
+              <!-- <mat-error *ngIf="timeError && calculateDiffInTime(element.from, element.to) > 360 || calculateDiffInTime(element.from, element.to) < -360">
                 The time difference between "From" and "To" must not exceed 6 hours
+              </mat-error> -->
+              <mat-error *ngIf="timeError && element.from > element.to && calculateDiffInTime(element.from, element.to) < 0">
+                "From" time cannot be later than "To" time
               </mat-error>
-            </mat-error>
+            <!-- </ng-template> -->
+        </ng-template>
+        </div>
+      </ng-container>
           <!-- <ng-container *ngIf="i < combinedDataSource.length - 3; else displayFrom">
             {{ element.from | date: 'hh:mm a' }}
           </ng-container> -->
@@ -59,12 +76,13 @@
                 type="time"
                 name="to"
                 [value]="element.to | date: 'HH:mm'"
-                (change)="onTimeChange($event, element, i + 1 + ': To')"
+                (keydown)="disableManualInput($event)"
+                (input)="onTimeChange($event, element, i + 1 + ': To')"
                 [disabled]="isView || operation_hide"
               />
   
           </ng-container>
-          <mat-error *ngIf="element.to == '' && !operation_hide" class="error-message">
+          <mat-error *ngIf="element.to == '' && !operation_hide && !isShiftComplete" class="error-message">
             "To" field is required
           </mat-error>
           <ng-template #displayTo>
@@ -162,42 +180,57 @@
           type="time"
           name="from"
           [value]="newLog.from | date: 'HH:mm'"
+          (keydown)="disableManualInput($event)"
           (change)="onTimeChange($event, newLog)"
           [disabled]="isView || operation_hide"
         />
       </ng-container>
-      <div *ngIf="!operation_hide">
+      <div *ngIf="!operation_hide" class="error-message">
+        <mat-error *ngIf="isPeriodAccountedFor && (newLog.from && newLog.to)" class="error-message">
+          Coal Run within this time period already exists
+        </mat-error>
       <mat-error *ngIf="newLog.from == ''" class="error-message">
         "From" field is required
       </mat-error>
-      <mat-error *ngIf="timeError" class="error-message">
-        <mat-error *ngIf="timeError && newLog.from > newLog.to">
-        "From" time cannot be later than "To" time
-        </mat-error>
-        <mat-error *ngIf="timeError && calculateDiffInTime(newLog.from, newLog.to) > 360">
-          The time difference between "From" and "To" must not exceed 6 hours
-        </mat-error>
+      <mat-error *ngIf="calculateDiffInTime(newLog.from, newLog.to) == 1440 || calculateDiffInTime(newLog.from, newLog.to) == 0; else timeError" class="error-message">
+        "From" field cannot be the same as "To" field
       </mat-error>
+      <ng-template #timeError>
+        <!-- <mat-error *ngIf="timeError && newLog.from > newLog.to && calculateDiffInTime(newLog.from, newLog.to) < 0; else otherTimeError">
+          "From" time cannot be later than "To" time
+        </mat-error> -->
+        <mat-error *ngIf="timeError && calculateDiffInTime(newLog.from, newLog.to) > 360 || calculateDiffInTime(newLog.from, newLog.to) < -360">
+          The time difference between "From" and "To" must not exceed 6 hours
+          </mat-error> 
+        <!-- <ng-template #otherTimeError> -->
+          <!-- <mat-error *ngIf="timeError && calculateDiffInTime(newLog.from, newLog.to) > 360 || calculateDiffInTime(newLog.from, newLog.to) < -360">
+            The time difference between "From" and "To" must not exceed 6 hours
+          </mat-error> -->
+          <mat-error *ngIf="timeError && newLog.from > newLog.to && calculateDiffInTime(newLog.from, newLog.to) < 0">
+            "From" time cannot be later than "To" time
+          </mat-error>
+        <!-- </ng-template> -->
+    </ng-template>
+  
     </div>
       <!-- </mat-form-field> -->
     </div>
     <mat-label>To</mat-label>
   
     <div style="margin-bottom: 20px;">
-      <!-- To Field -->
       <ng-container>
         <input
           matInput
           type="time"
-          name="to" 
+          name="to"
           [value]="newLog.to | date: 'HH:mm'"
+          (keydown)="disableManualInput($event)"
           (change)="onTimeChange($event, newLog)"
-          [disabled]="isView || operation_hide"
-        />
+          [disabled]="isView || operation_hide">
   
       </ng-container>
-      <mat-error *ngIf="newLog.from == '' && !operation_hide" class="error-message">
-        "From" field is required
+      <mat-error *ngIf="showTimeError" class="error-message">
+        {{ timeErrorMessage }}
       </mat-error>
     </div>
   
@@ -221,7 +254,7 @@
     <!-- Dialog Actions -->
     <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
       <button mat-raised-button color="primary"(click)="onCancelClick()">Cancel</button>
-      <button mat-raised-button color="primary" [disabled]="timeError" (click)="addNewLog()">Save</button>
+      <button mat-raised-button color="primary" [disabled]="timeError || isPeriodAccountedFor" (click)="addNewLog()">Save</button>
     </mat-dialog-actions>
   </ng-template>
   

@@ -72,6 +72,17 @@ export class CoalRunSupplyService {
     return this.http.get<CoalRunSummaryModel>(this.apiUrl + 'getrunsummary', { params });
   }
 
+  isPeriodAccountedFor(shiftRptNo: number, startDate: string, endDate: string): Observable<boolean> {
+    const params = new HttpParams()
+    .set('shift_rpt_no', shiftRptNo)
+    .set('StartDate', startDate)
+    .set('EndDate', endDate);
+
+    console.log('Making GET request to:', this.apiUrl + 'isPeriodAccountedFor', { params });
+    console.log('With parameters:', params.toString());
+
+    return this.http.get<boolean>(this.apiUrl + 'isPeriodAccountedFor', { params });
+  }
 
   addRun(
     shiftRptNo: number,
@@ -94,18 +105,16 @@ export class CoalRunSupplyService {
 }
 
   updateRun(
-    seqId: number,
     shiftRptNo: number,
-    plantNo: number,
+    seqId: number,
     startTime: string,
     endTime: string,
     emplNo: number, 
     comnt: string
   ): Observable<boolean> {
     const params = new HttpParams()
-    .set('seq_id', seqId)
     .set('shift_rpt_no', shiftRptNo)
-    .set('coke_plant_no', plantNo)
+    .set('seq_id', seqId)
     .set('StartTime', startTime)
     .set('EndTime', endTime)
     .set('EmplNo', emplNo)

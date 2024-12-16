@@ -1,9 +1,9 @@
 import { Component, OnInit, OnDestroy, TemplateRef, enableProdMode } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Subscription, from, Observable, of } from 'rxjs';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { CoalRunSupplyService } from '../services/CPCH_API/coal-run-supply.service';
-import { CoalRunSupplyModel, CoalShiftComplModel, EmplModel } from '../models/CPCH_API.model';
+import { CoalRunSupplyModel, EmplModel, CoalShiftComplModel } from '../models/CPCH_API.model';
 import { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
 import { StateService } from '../services/state.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -12,6 +12,7 @@ import { SaveChangesService } from '../services/save-changes.service';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 import moment from 'moment';
 import { TabService } from '../services/tab.service';
+import { FormControl } from '@angular/forms';
 
 
 interface CP3 {
@@ -33,24 +34,29 @@ interface CP3 {
   styleUrls: ['./coke-plant-3.component.css']
 })
 export class CokePlant3Component implements OnInit, OnDestroy {
+  timeControl = new FormControl();
   private subscription!: Subscription;
   operator! : {emplNo: string, emplName: string};
   operation_hide = true;
   showTemplate1 = true; // Flag to toggle between templates
   lastDelivered = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
   addCoal: boolean = false;
+  isPeriodAccountedFor: boolean = false;
     isView = false;
       private viewsubscription!: Subscription;
+
+      // isFormChanged = false;
 
 
 
 
   cp3: CP3[] = [];
   displayedColumns: string[] = ['from', 'to', 'eventMinutes', 'tons', 'comment', 'deliveredOn', 'operator'];
+  showTimeError: boolean = false;
 
   newLog = {
     seqId: '',
-    from: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
+    from: new Date(new Date().setSeconds(0, 0)).toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
     to: '',
     eventMinutes: 0,
     tons: 0,
@@ -59,6 +65,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
 
     deliveredOn: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'), // Set default values as needed
   };
+
 
   running = {
     minutes: this.cp3.reduce((sum, cp3) => sum + cp3.eventMinutes, 0),
@@ -72,6 +79,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
 
   // totalMinutes = this.running.minutes + this.delay.minutes;
   totalMinutes = this.running.minutes;
+  formattedTime: string = ''; // Holds the formatted time with AM/PM
 
 
   footerRows = [
@@ -88,7 +96,8 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   employeeNames!: { emplNo: string, emplName: string }[];
   dateError: boolean = false;
   timeError: boolean = false;
-
+  timeErrorMessage: string = '';
+  // dialogIsOpen = false;
 
   constructor(private authService: AuthService,  private coalShiftService: CoalShiftService, private router: Router,
     private coalRunSupplyService: CoalRunSupplyService,
@@ -96,7 +105,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     private stateService: StateService,
     private dialog: MatDialog,
     private saveChangesService: SaveChangesService,
-    private tabService: TabService
+    private tabService: TabService,
 
     // private cokePlant3Resolver: CokePlant3Resolver,
     //  private route: ActivatedRoute
@@ -124,7 +133,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
       } else {
         this.displayedColumns = this.displayedColumns.filter(column => column !== 'action');
       }
-      
+
     this.coalShiftService.getSelectedShiftRptNo().subscribe(selectedShift=> {
       this.shiftRptNo = selectedShift.shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
       console.log("CP3 shiftRptNo: ", this.shiftRptNo);
@@ -151,6 +160,14 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     this.snackBar.dismiss();
   }
 
+  filterDate(date: Date | null): boolean {
+    if (!date) {
+      return false;
+    }
+  
+    const today = new Date();
+    return date.getTime() === today.getTime();
+  }
 // when there is an input change it is stored in the service so it keeps track when user decides to leave page
   onInputChange(unsavedData?: string): void {
   
@@ -166,34 +183,66 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   // }
 
   openAddCP3Dialog(dialogTemplate: TemplateRef<any>): void {
-    // const now = new Date();
-    // const hours = now.getHours().toString().padStart(2, '0');
-    // const minutes = now.getMinutes().toString().padStart(2, '0');
-    
-    // this.newLog.from = `${hours}:${minutes}`; // Set current time in 'HH:mm' format
-    this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
-      if (unsavedChanges) {  // If there are unsaved changes
-        // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Add New Entry.`);
-        const confirmed = await ConfirmationDialogComponent.showUnsavedChangesWarning(this.dialog, unsavedData);
+    let activeCoalRun = false;
+    let complFlag = '';
+    let complComnt = '';
+  
+    // Fetch the shift completion flag
+    this.coalShiftService.getShiftCompletedFlag(this.shiftRptNo === null ? 0 : this.shiftRptNo).subscribe({
+      next: (shift: CoalShiftComplModel) => {
+        complFlag = typeof shift.COMPL_FLG === 'object' ? 'N' : shift.COMPL_FLG;
+        complComnt = typeof shift.COMPL_CMNT === 'object' ? '' : shift.COMPL_CMNT;
+  
+        console.log('add new entry', complFlag == 'N', complComnt.includes('Coke Plant'));
+  
+        if (complFlag === 'N' && complComnt.includes('Coke Plant')) {
+          activeCoalRun = true;
+        }
+  
+        // Proceed based on the activeCoalRun flag
+        if (!activeCoalRun) {
+          this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
+            if (unsavedChanges) {
+              const confirmed = await ConfirmationDialogComponent.showUnsavedChangesWarning(this.dialog, unsavedData);
+              if (confirmed) {
+                // User clicked "OK" to save changes
+                this.loadCoalRuns();
+                // const dialogRef = this.dialog.open(dialogTemplate);
+                this.dialog.open(dialogTemplate);
+                // this.dialogIsOpen = true; // Set the flag to true
+                // dialogRef.afterClosed().subscribe(() => {
+                //   this.dialogIsOpen = false; // Set the flag to false when the dialog closes
+                // });
+                this.saveChangesService.setUnsavedChanges(false);
+                this.dialogInit();
+              }
+            } else {
+              const dialogRef = this.dialog.open(dialogTemplate);
+              this.dialog.open(dialogTemplate);
+              // this.dialogIsOpen = true; // Set the flag to true
+              // dialogRef.afterClosed().subscribe(() => {
+              //   this.dialogIsOpen = false; // Set the flag to false when the dialog closes
+              // });
+              this.saveChangesService.setUnsavedChanges(false);
+              this.dialogInit();
+            }
+          });
+        } else {
+          // Show snack bar if activeCoalRun is false
+          let message = '';
+          complComnt.includes('Coke Plant 3') ? message = 'Coke Plant 3' : message = 'Coke Plant 2';
+          this.snackBar.open(`You cannot Add New Entry because there is an active run in ${message}`, 'Close', {
+            duration: 9000,
+            verticalPosition: 'top',
+          });
+        }
+      },
+      error: (err) => {
+        console.error('Error fetching shift completion flag:', err);
 
-        if (confirmed) {
-          // User clicked "OK" to save changes
-          this.loadCoalRuns();
-          this.dialog.open(dialogTemplate);
-          this.saveChangesService.setUnsavedChanges(false);
-          this.dialogInit();
-  
-        } 
-  
-      } else {
-        this.dialog.open(dialogTemplate);
-        this.saveChangesService.setUnsavedChanges(false);
-        this.dialogInit();
-  
-  
-      }
+      },
     });
- }
+  }
 
   getUser(): void {
     let opName = this.authService.username;
@@ -210,7 +259,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     );
   }
 
-  updateOpName(emplNo: string, cpLog: CP3): void {
+   updateOpName(emplNo: string, cpLog: CP3): void {
     this.coalShiftService.getEmployeeData(emplNo).subscribe({
       next: (employee: EmplModel) => {
         cpLog.operator = {emplNo: emplNo, emplName: employee.NOVL_IDENT_NAME} // Assuming 'name' is the property in EmplModel that you want to use for operator
@@ -255,7 +304,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
       this.dateError = false;
     }
   }
-  
+
 
   getEmployeeData() {
     this.coalShiftService.getEmployees().subscribe({
@@ -329,7 +378,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
             deliveredOn: item.UPD_EDT, // Keep deliveredOn as a string
             action: true,
           }));
-
+  
           const hasEmptyTo = this.cp3.some(cp3Log => cp3Log.to === '');
           if (!this.operation_hide && !this.isView){
           if (hasEmptyTo) {
@@ -386,45 +435,109 @@ export class CokePlant3Component implements OnInit, OnDestroy {
       console.warn('shiftRptNo is null. Unable to fetch Coke Plant 3.');
     }
   }
+
+  disableManualInput(event: KeyboardEvent): void {
+    event.preventDefault(); // Prevent all keypresses
+  }
   
-  // checks everytime the time changes that from time occurs before to time which initalizes timeError. Also keeps track of changes 
-  onTimeChange(event: any, element: any, unsavedData?: string) {
+
+    onTimeChange(event: any, element: any, unsavedData?: string) {
+    console.log('element.from', element.from);
     const input = event.target as HTMLInputElement;
-    const newTime = input.value;  // 'HH:mm' value from the input
-    const timeType = input.name;  // 'from' or 'to'
+    const newTime = input.value; // 'HH:mm' value from the input
+    const timeType = input.name; // 'from' or 'to'
+    // console.log(timeType);
   
-    // Get the current date (or use the actual date you need)
     const currentDate = new Date();
-    const dateString = currentDate.toISOString().split('T')[0];  // 'YYYY-MM-DD'
+    currentDate.setSeconds(0,0);
+    const dateString = currentDate.toISOString().split('T')[0]; // 'YYYY-MM-DD'
   
     // Combine the date with the new time value
-    const formattedDateTime = `${dateString}T${newTime}:00`;  // 'YYYY-MM-DDTHH:mm:ss'
-  
-    // Update the element's 'from' or 'to' field with the ISO date-time string
-      if (timeType === 'from') {
-        newTime != '' ? element.from = formattedDateTime : element.from = '';
-      } else if (timeType === 'to') {
-        newTime != '' ? element.to = formattedDateTime : element.to = '';
-      }
-  
-    // Compare the ISO strings (they include both date and time)
-    // if (element.from && element.to && element.from > element.to) {
-    //   this.timeError = true;  // Set error flag if 'from' is later than 'to'
-    // } 
-    // else {
-    //   this.timeError = false;
+    const formattedDateTime = `${dateString}T${newTime}:00`; // 'YYYY-MM-DDTHH:mm:ss'
+
+
+    // if (!input.value) {
+    //   console.log('The input is blank.');
+    //   // Add additional logic here if needed
+    // } else {
+    //   console.log('Input value:', input.value);
     // }
+  
+    if (timeType == 'from') {
+      newTime !== '' ? (element.from = formattedDateTime) : (element.from = '');
+    } else if (timeType == 'to') {
+      newTime !== '' ? (element.to = formattedDateTime) : (element.to = '');
+    }
+  
+    console.log('Time changed:', formattedDateTime);
+  
+    if (element.from && element.to) {
+      // Parse 'from' and 'to' as Date objects
+      const fromDate = new Date(element.from);
+      let toDate = new Date(element.to);
 
-    this.timeError = element.from && element.to ? (element.from > element.to) || this.calculateDiffInTime(element.from, element.to) > 360: false;
+      console.log('element.from, element.to', element.from, element.to);
+      console.log('fromdate, todate', fromDate, toDate);
+      // Handle the case where 'to' occurs after midnight
+      console.log('Before if check:', fromDate, toDate);
 
-    console.log('element.from', element.from);  // Full ISO string
-    console.log('element.to', element.to);      // Full ISO string
-    console.log('TimeError', this.timeError);   // Validation flag
+      if (fromDate.getTime() > toDate.getTime() && this.is12AMBetween(fromDate, toDate)) { 
+        // toDate.setDate(toDate.getDate() + 1);
+        // console.log('Inside if block:', toDate.toISOString());
+        element.to = toDate.toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
+        this.timeError = false;
+      } else {
+        // console.log('Inside else block:', fromDate, toDate);
+        this.timeError = (element.from > element.to) || this.calculateDiffInTime(element.from, element.to) >= 360 || (this.calculateDiffInTime(element.from, element.to) == 1440 || this.calculateDiffInTime(element.from, element.to) == 0);
+        // console.log('timeerror', element.from > element.to, this.calculateDiffInTime(element.from, element.to) > 360);
+      }
+
+
+    } else {
+      this.timeError = false;
+    }
+  
+    console.log('element.from', element.from);
+    console.log('element.to', element.to);
+    console.log('TimeError', this.timeError);
+
+    // this.isPeriodAccountedFor = this.coalRunSupplyService.isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, this.newLog.from, this.newLog.to);
+    if (element.from && element.to){
+      this.coalRunSupplyService.isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, element.from, element.to).subscribe(isAccounted=> {
+        this.isPeriodAccountedFor = isAccounted;
+        console.log('isPeriodAccountedFor',this.shiftRptNo, element.from, element.to, this.isPeriodAccountedFor);
+      });
+    }
+
+    
+
+    // console.log('dialogIsOpen',this.dialogIsOpen);
 
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
-    
+
+    // this.isFormChanged = true;
+
   }
+
+  // Helper function to check if 12 AM falls between or matches toDate
+  is12AMBetween(fromDate: Date, toDate: Date): boolean {
+    const fromTime = fromDate.getHours() * 60 + fromDate.getMinutes(); // Convert fromDate to total minutes
+    const toTime = toDate.getHours() * 60 + toDate.getMinutes();      // Convert toDate to total minutes
+  
+    const midnight = 0; // Midnight is 0 minutes after midnight (12:00 AM)
+  
+      const toDateAddOne = toDate;
+      toDateAddOne.setDate(toDate.getDate() + 1)
+    if (toTime < fromTime && (this.calculateDiffInTime(fromDate, toDateAddOne) <= 360) && (this.calculateDiffInTime(fromDate, toDate) != 0)) {
+      // If the range spans across midnight (e.g., 23:27 to 01:28)
+      return midnight >= fromTime || midnight <= toTime;
+    } else {
+      // Normal case where toTime is after fromTime
+      return midnight >= fromTime && midnight <= toTime;
+    }
+  }
+  
   
   // updates COMPL_FLG for Coal shift table if there is still required values needed for this tab
   onDataChange(isDataIncomplete: boolean) {
@@ -439,6 +552,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
       this.coalShiftService.getShiftCompletedFlag(this.shiftRptNo).subscribe(
         {
           next: (shiftFlag: CoalShiftComplModel) => {
+            let complFlg = typeof shiftFlag.COMPL_FLG === 'object' ? 'N': shiftFlag.COMPL_FLG;
             let complComnt = typeof shiftFlag.COMPL_CMNT === 'object' ? '': shiftFlag.COMPL_CMNT;
   
         // If the flag is 'Y', remove 'Coke Plant 3' based on the current format
@@ -493,7 +607,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
       );
     }
   }
-
+  
   // updates the rows at the bottom of the table according to what is the running and total minutes after getting coal run data
     updateFooterRows() {
       this.footerRows = [
@@ -511,25 +625,35 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     this.showTemplate1 = !this.showTemplate1;
   }
 
-  calculateDiffInTime(startTime: string, endTime: string): number {
-    const startDate = new Date(startTime);
-    const endDate = new Date(endTime);
+  isSameDate(from: string, to: string): boolean {
+    if (!from || !to) {
+      return false; // Return false if either value is missing
+    }
+    
+    const fromDate = new Date(from);
+    const toDate = new Date(to);
 
-    console.log(startDate, endDate);
-    console.log(startDate.getTime(), endDate.getTime());
-
+    console.log('isSameDate', fromDate.toDateString() === toDate.toDateString());
   
+    return fromDate.toDateString() === toDate.toDateString();
+  }
+  
+  calculateDiffInTime(startDate: string | Date, endDate: string | Date): number {
+    typeof startDate === 'string' ? startDate = new Date(startDate) : '';
+    typeof endDate === 'string' ? endDate = new Date(endDate) : '';
+
     // Calculate the difference in milliseconds
     const diffInMs = endDate.getTime() - startDate.getTime();
   
     // Convert milliseconds to minutes (1000 ms = 1 second, 60 seconds = 1 minute)
     const diffInMinutes = diffInMs / (1000 * 60);
-  
 
-    console.log(diffInMs);
-    // Return rounded value or just return without rounding
+
+  
+    // Return rounded value
     return Math.round(diffInMinutes);
   }
+  
 
 // convert time to ISO datetime string
   addCurrentDateToTime(time: string): string {
@@ -598,8 +722,8 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   
     console.log(this.newLog);
     if (this.shiftRptNo !== null) {
-      this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, this.newLog.from, this.newLog.to, +this.newLog.operator.emplNo, this.newLog.comment).subscribe(
-        response => {
+    this.coalRunSupplyService.addRun(this.shiftRptNo, this.plantNo, this.newLog.from, this.newLog.to, +this.newLog.operator.emplNo, this.newLog.comment).subscribe(
+    response => {
           if (response) {
             // this.cp3 = [this.newLog, ...this.cp3];
             console.log('Add log:', this.newLog);
@@ -610,24 +734,45 @@ export class CokePlant3Component implements OnInit, OnDestroy {
             this.timeError = false;
             this.saveChangesService.setUnsavedChanges(false);
             this.snackBar.open('Log saved successfully!', 'Close', {
-              duration: 2000,
+              duration: 4000,
               verticalPosition: 'bottom',
               horizontalPosition: 'center',
             });
             this.dialog.closeAll();
           } else {
             console.error('Failed to save data');
-            this.snackBar.open('Failed to save log.', 'Close', {
-              duration: 2000,
-              verticalPosition: 'bottom',
-              horizontalPosition: 'center',
-            });
+
+            if (this.newLog.from && this.newLog.to){
+              this.coalRunSupplyService.isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, this.newLog.from, this.newLog.to).subscribe(isAccounted=> {
+                this.isPeriodAccountedFor = isAccounted;
+              });
+            }
+            console.log('isPeriodAccountedFor', this.isPeriodAccountedFor);
+            if (this.isPeriodAccountedFor)
+            {  
+              console.log('Coal Run within this time period already exists');
+              this.snackBar.open('Coal Run within this time period already exists', 'Close', {
+                duration: 6000,
+                verticalPosition: 'bottom',
+                horizontalPosition: 'center',
+              });
+              this.dialogInit();
+              this.timeError = false;
+              this.saveChangesService.setUnsavedChanges(false);
+            }      
+            else {
+              this.snackBar.open('Failed to save log.', 'Close', {
+                duration: 4000,
+                verticalPosition: 'bottom',
+                horizontalPosition: 'center',
+              });
+            }
           }
         },
         error => {
           console.error('Error saving data:', error);
           this.snackBar.open('Error occurred while saving log.', 'Close', {
-            duration: 2000,
+            duration: 4000,
             verticalPosition: 'bottom',
             horizontalPosition: 'center',
           });
@@ -636,37 +781,73 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     }
   }
 
+  // updates coal run log according to the recent changes
   saveLog(element: CP3) {
     console.log(element.deliveredOn, this.lastDelivered);
     console.log(element.deliveredOn > this.lastDelivered);
 
+    console.log('savelog', +element.seqId, this.shiftRptNo)
     // if (!this.timeError){
     if (this.shiftRptNo !== null) {
-      this.coalRunSupplyService.updateRun(+element.seqId, this.shiftRptNo, this.plantNo, element.from, element.to, +element.operator.emplNo, element.comment).subscribe(
+      this.coalRunSupplyService.updateRun(this.shiftRptNo, +element.seqId, element.from, element.to, +element.operator.emplNo, element.comment).subscribe(
         response => {
           if (response) {
-            this.loadCoalRuns();
             this.timeError = false;
+            this.isPeriodAccountedFor = false;
             // this.cp3 = [element, ...this.cp3];
+            // this.isFormChanged = false;
             this.saveChangesService.setUnsavedChanges(false);
-            this.snackBar.open('Log saved successfully!', 'Close', {
-              duration: 2000,
+            this.snackBar.open('Coal Run saved successfully!', 'Close', {
+              duration: 4000,
               verticalPosition: 'bottom',
               horizontalPosition: 'center',
             });
+            this.snackBar.dismiss();
+          
           } else {
             console.error('Failed to save data');
-            this.snackBar.open('Failed to save log.', 'Close', {
-              duration: 2000,
-              verticalPosition: 'bottom',
-              horizontalPosition: 'center',
-            });
+            if (element.from && element.to) {
+              this.coalRunSupplyService
+                .isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, element.from, element.to)
+                .subscribe((isAccounted) => {
+                  this.isPeriodAccountedFor = isAccounted;
+            
+                  console.log('saveLog isPeriodAccountedFor', this.shiftRptNo, element.from, element.to, this.isPeriodAccountedFor);
+            
+                  if (this.isPeriodAccountedFor) {
+                    console.log('Coal Run within this time period already exists');
+                    this.snackBar.open('Coal Run within this time period already exists', 'Close', {
+                      duration: 6000,
+                      verticalPosition: 'bottom',
+                      horizontalPosition: 'center',
+                    });
+                  } else {
+                    this.snackBar.open('Failed to save log.', 'Close', {
+                      duration: 4000,
+                      verticalPosition: 'bottom',
+                      horizontalPosition: 'center',
+                    });
+                  }
+                });
+            } else {
+              this.snackBar.open('Failed to save log.', 'Close', {
+                duration: 4000,
+                verticalPosition: 'bottom',
+                horizontalPosition: 'center',
+              });
+            }
+            
+            // this.loadCoalRuns();
+            this.snackBar.dismiss();
+            this.timeError = false;
+            // this.isFormChanged = false;
+            this.saveChangesService.setUnsavedChanges(false);
           }
         },
         error => {
           console.error('Error saving data:', error);
           this.snackBar.open('Error occurred while saving log.', 'Close', {
-            duration: 2000,
+            duration: 4000,
             verticalPosition: 'bottom',
             horizontalPosition: 'center',
           });
@@ -685,15 +866,16 @@ export class CokePlant3Component implements OnInit, OnDestroy {
     // Implement logic to save the log
     console.log('Saving log:', element);
     // setTimeout(() => {
+      this.isPeriodAccountedFor = false;
       this.loadCoalRuns();
     // }, 1000); 
     }
-  
+
   // initial values for dialog
   dialogInit(){
     this.newLog = {
       seqId: '',
-      from: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
+      from: new Date(new Date().setSeconds(0, 0)).toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
       to: '',
       eventMinutes: 0,
       tons: 0,
@@ -702,8 +884,10 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   
       deliveredOn: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'), // Set default values as needed
     };
-  }
 
+    this.isPeriodAccountedFor = false;
+  }
+      
   // when user clicks cancel when adding new coal run
   async onCancelClick(): Promise<void> {
     this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
@@ -721,7 +905,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
         this.dialogInit();
       }
     });
-  }    
+  }
       
       // deletes coal run log
       async deleteLog(element: CP3) {
@@ -735,14 +919,18 @@ export class CokePlant3Component implements OnInit, OnDestroy {
             .subscribe((success) => {
               if (success) {
                 this.snackBar.open('Data deleted successfully', 'Close', {
-                  duration: 2000,
+                  duration: 4000,
                   horizontalPosition: 'center',
                   verticalPosition: 'bottom'
                 });
                 this.cp3 = this.cp3.filter(data => data !== element);
+                // const hasEmptyTo = this.cp3.some(cp3Log => cp3Log.to === '');
+                // if (!hasEmptyTo) {
+                //   this.onDataChange(false);
+                // }
               } else {
                 this.snackBar.open('Failed to delete data', 'Close', {
-                  duration: 2000,
+                  duration: 4000,
                   horizontalPosition: 'center',
                   verticalPosition: 'bottom'
                 });
@@ -750,7 +938,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
             }, (error) => {
               console.error('Error deleting data:', error);
               this.snackBar.open('An error occurred while deleting data', 'Close', {
-                duration: 2000,
+                duration: 4000,
                 horizontalPosition: 'center',
                 verticalPosition: 'bottom'
               });
