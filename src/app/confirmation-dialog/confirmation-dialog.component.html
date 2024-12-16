@@ -17,8 +17,13 @@
   </ng-container>
 </ng-template>
 <ng-template #warningsTemplate>
-  <ng-container *ngIf="dialogType === 'enableWarn'">
+  <ng-container *ngIf="dialogType === 'enableWarn'; else completeTemplate">
     <ng-container *ngTemplateOutlet="enableWarnShiftLogDialog"></ng-container>
+  </ng-container>
+</ng-template>
+<ng-template #completeTemplate>
+  <ng-container *ngIf="dialogType === 'complete'">
+    <ng-container *ngTemplateOutlet="completeShiftLogDialog"></ng-container>
   </ng-container>
 </ng-template>
 
@@ -77,3 +82,54 @@
     <button mat-button (click)="onCancel()">{{ data.cancelButton }}</button>
   </mat-dialog-actions>
 </ng-template>
+
+<ng-template #completeShiftLogDialog>
+  <h2 mat-dialog-title style="color: limegreen;">Would you like to Complete Shift Log?</h2>
+  <div mat-dialog-content>
+    <div>
+      <div *ngIf="data.warningComnt && data.warningComnt != 'newShift'">
+        <span style="color: red;">
+          Shift: {{ data.shiftRptNo }}
+        </span> 
+        has required fields that are missing data in the following tab(s): 
+        <span style="color: red;">{{ data.warningComnt }}.</span><br><br>
+      </div>
+      <div *ngIf="data.warningComnt == 'newShift'">
+        {{ data.remainingMessage }}
+      </div>
+        <div *ngIf="data.warningComnt != 'newShift'">
+          {{ data.message }}<br><br>{{ data.remainingMessage }}
+        </div>
+        <div *ngIf="data.warningComnt && data.warningComnt != 'newShift'">
+          this Shift.
+        </div>
+        <div *ngIf="!data.warningComnt || data.warningComnt == 'newShift'">
+          <span style="color: red;">
+            Shift: {{ data.shiftRptNo }}.
+          </span>
+        </div>
+    </div>
+  </div>
+  <mat-dialog-actions class="mat-mdc-dialog-actions">
+    <div *ngIf = "data.warningComnt == 'newShift'">
+    <button mat-button (click)="onConfirm()">
+      Yes
+    </button>
+    <button mat-button (click)="onCancel()">
+      No
+    </button>
+  </div>
+  <div *ngIf = "data.warningComnt !== 'newShift'">
+    <button mat-button (click)="onConfirm()">
+      {{ data.confirmButton }}
+    </button>
+    <button mat-button (click)="onCancel()">
+      {{ data.cancelButton }}
+    </button>
+  </div>
+</mat-dialog-actions>
+</ng-template>
+
+
+
+

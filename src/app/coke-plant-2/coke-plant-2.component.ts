@@ -53,6 +53,7 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   cp2: CP2[] = [];
   displayedColumns: string[] = ['from', 'to', 'eventMinutes', 'tons', 'comment', 'deliveredOn', 'operator'];
   showTimeError: boolean = false;
+  isShiftComplete: boolean = false;
 
   newLog = {
     seqId: '',
@@ -145,10 +146,18 @@ export class CokePlant2Component implements OnInit, OnDestroy {
         // this.getCokePlant2Data();
       }
     });
+    
 
-
-
-
+    if (this.shiftRptNo !== null){
+      this.coalShiftService.getShiftCompletedFlag(this.shiftRptNo).subscribe({
+        next: (shift: CoalShiftComplModel) => {
+          this.isShiftComplete = shift.COMPL_FLG === 'Y' && shift.COMPL_CMNT === 'COMPLETE';
+        },
+        error: (err) => {
+          console.error(`Error fetching shift completion flag for shiftRptNo ${this.shiftRptNo}`, err);
+        },
+      });
+    }
 
     // Fetch initial data
   }
@@ -560,6 +569,11 @@ export class CokePlant2Component implements OnInit, OnDestroy {
           next: (shiftFlag: CoalShiftComplModel) => {
             let complFlg = typeof shiftFlag.COMPL_FLG === 'object' ? 'N': shiftFlag.COMPL_FLG;
             let complComnt = typeof shiftFlag.COMPL_CMNT === 'object' ? '': shiftFlag.COMPL_CMNT;
+
+            if (complComnt === 'COMPLETE' && complFlg === 'Y') {
+              console.log('No further action required as the shift is already marked COMPLETE.');
+              return; // Stop further execution
+            }
   
         // If the flag is 'Y', remove 'Coke Plant 2' based on the current format
         if (flag === 'Y') {
@@ -573,20 +587,20 @@ export class CokePlant2Component implements OnInit, OnDestroy {
           else if (complComnt.includes(', Coke Plant 2')) {
             // Remove ', Coke Plant 2' if it has a preceding comma
             complComnt = complComnt.replace(', Coke Plant 2', '').trim();
-            flag = shiftFlag.COMPL_FLG;
+            flag = complFlg;
           } else if (complComnt.startsWith('Coke Plant 2, ')) {
             // Remove 'Coke Plant 2, ' if it appears at the beginning
             complComnt = complComnt.replace('Coke Plant 2, ', '').trim();
-            flag = shiftFlag.COMPL_FLG;
+            flag = complFlg;
           }
           else{
-            flag = shiftFlag.COMPL_FLG;
+            flag = complFlg;
           }
         }
   
         // If the flag is 'N' and 'Coke Plant 2' is not in COMPL_CMNT, add it
         else if (flag === 'N' && !complComnt.includes('Coke Plant 2')) {
-          complComnt = complComnt !== '' ? `${complComnt}, Coke Plant 2` : 'Coke Plant 2';
+          complComnt = (complComnt !== '' ? `${complComnt}, Coke Plant 2` : 'Coke Plant 2');
         }
 
         // Call setShiftCompletedFlag and handle the response

@@ -32,7 +32,11 @@
 }
 
 .highlighted-red-row {
-  background-color: mistyrose  ; /* Light blue background color */
+  background-color: mistyrose; /* Keeps the red background */
+}
+
+.highlighted-green-row {
+  background-color:rgb(224, 255, 227)  ; /* Light blue background color */
 }
   
   ::ng-deep .mat-datepicker-content {

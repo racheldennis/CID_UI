@@ -100,6 +100,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   private snackBarRef: MatSnackBarRef<any> | null = null;
   private adGroupsLoadedSubscription!: Subscription;
   private isAdGroupsLoaded: boolean = false; // Flag to track if AD groups are loaded
+  private shiftCompleteMap: { [key: number]: BehaviorSubject<boolean> } = {}; // Cache to store completion flags for shiftRptNo
 
   constructor(
     private authService: AuthService,
@@ -196,6 +197,26 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     }
   }
 
+  isShiftLogComplete(shiftRptNo: number): BehaviorSubject<boolean> {
+    if (!this.shiftCompleteMap[shiftRptNo]) {
+      this.shiftCompleteMap[shiftRptNo] = new BehaviorSubject<boolean>(false); // Initialize as false
+  
+      if (shiftRptNo !== undefined && shiftRptNo !== null) {
+        this.coalShiftService.getShiftCompletedFlag(shiftRptNo).subscribe({
+          next: (shift: CoalShiftComplModel) => {
+            const isComplete = shift.COMPL_FLG === 'Y' && shift.COMPL_CMNT === 'COMPLETE';
+            this.shiftCompleteMap[shiftRptNo].next(isComplete); // Update the BehaviorSubject value
+          },
+          error: (err) => {
+            console.error(`Error fetching shift completion flag for shiftRptNo ${shiftRptNo}`, err);
+          },
+        });
+      }
+    }
+  
+    return this.shiftCompleteMap[shiftRptNo];
+  }
+
   // initial values for dialog
   dialogInit(){
     this.newShift = {
@@ -229,7 +250,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           this.selectedComplComnt = complComnt;
 
           // Show snackbar with the list of restricted tabs if any
-          if (complFlag && !this.operation_hide) {
+          if (complFlag && !this.operation_hide && complComnt != 'COMPLETE') {
             // this.tabService.getTabsEnabled().subscribe({
             //   next: (value) => {
             //     if (value){
@@ -241,7 +262,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
             //   this.noAccessSnackBar();
             // }
             this.snackBar.open(
-              `Shift Log: ${this.highlightedAction} have required values that are not saved. Click 'Edit' to save required values in : ${complComnt} tab(s).`,
+              `Shift Log: ${this.highlightedAction} is not COMPLETE and have required values that are not saved. Click 'Edit' to COMPLETE shift OR save required values in : ${complComnt} tab(s).`,
               'Close',
               {
                 verticalPosition: 'top',
@@ -276,9 +297,19 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   // open dialog to add new shift log
   async openShiftDialog(log?: any): Promise<void> {
     let confirmed = false;
+    let confirmed2 = false;
     if (!this.selectedFlg && this.highlightedAction !== null){
       confirmed = await ConfirmationDialogComponent.showIncompleteShiftLogWarning(this.dialog,this.highlightedAction.toString(), this.selectedComplComnt);
       // confirmed = await ConfirmationDialogComponent.showIncompleteShiftLogWarning(this.dialog,this.highlightedAction.toString(), this.usedShiftCd, this.selectedComplComnt);
+    }
+
+    if (confirmed && this.highlightedAction !== null){
+      confirmed2 = await ConfirmationDialogComponent.showCompleteShiftLogWarning(this.dialog,this.highlightedAction.toString(), 'newShift');
+
+      if (confirmed2){
+        await this.coalShiftService.setShiftCompletedFlag(this.highlightedAction, 'Y', 'COMPLETE').toPromise();
+      }
+
     }
 
     if (confirmed || this.selectedFlg){

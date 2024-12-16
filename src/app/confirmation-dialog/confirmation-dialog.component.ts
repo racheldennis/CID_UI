@@ -2,6 +2,16 @@
 import { Component, Inject } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 
+interface ConfirmationDialogData {
+  dialogType: string;
+  message: string;
+  confirmButton: string;
+  cancelButton: string;
+  shiftRptNo?: string; // Make shiftRptNo optional
+  warningComnt?: string; 
+  remainingMessage?: string;
+}
+
 @Component({
   selector: 'app-confirmation-dialog',
   templateUrl: './confirmation-dialog.component.html',
@@ -12,7 +22,7 @@ export class ConfirmationDialogComponent {
 
   constructor(
     public dialogRef: MatDialogRef<ConfirmationDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { message: string, confirmButton: string, cancelButton: string, dialogType: string }
+    @Inject(MAT_DIALOG_DATA) public data: ConfirmationDialogData 
   ) {
     this.dialogType = data.dialogType; // Add a dialogType field in data to identify which dialog to show
   }
@@ -103,4 +113,32 @@ export class ConfirmationDialogComponent {
     });
     return dialogRef.afterClosed().toPromise();
   }
+
+  static async showCompleteShiftLogWarning(dialog: MatDialog, shiftRptNo: string, warningComnt?: string): Promise<boolean> {
+    let message = 'Are you sure you would like to create a new Shift?.';
+    let remainingMessage = `You will no longer have access to edit `; 
+  
+    // let remainingMessage = message; 
+  
+    // if (warningComnt && warningComnt.trim() !== '') {
+    //   message = `${warningComnt}` + message;
+    //   remainingMessage = message.substring(message.indexOf('<br><br>')); 
+    // }
+  
+    const dialogRef = dialog.open(ConfirmationDialogComponent, {
+      width: '400px',
+      data: {
+        dialogType: 'complete', 
+        shiftRptNo: shiftRptNo, 
+        warningComnt: warningComnt,
+        message: message,
+        remainingMessage: remainingMessage, 
+        confirmButton: 'Continue',
+        cancelButton: 'Cancel',
+      },
+    });
+  
+    return dialogRef.afterClosed().toPromise();
+  }
+
 }

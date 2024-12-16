@@ -1,11 +1,38 @@
-<!-- <button mat-raised-button *ngIf="!operation_hide" type="button" class="button_field" color= "accent" style="float: right" [disabled]="isView || operation_hide" (click)="true"> 
-  Save Changes
+<!-- 
+<button 
+mat-raised-button 
+*ngIf="!operation_hide && !isView" 
+type="button" 
+class="button_field" 
+style="background-color:limegreen; color: white; float: left" 
+[disabled]="isShiftComplete" 
+[matTooltip]="isShiftComplete ? 'Shift is Completed' : 'Complete Shift Log'"
+(click)="completeShiftLog()">
+COMPLETE
 </button> -->
 
+<button 
+  mat-raised-button 
+  *ngIf="!operation_hide && !isView" 
+  type="button" 
+  class="button_field" 
+  [disabled]="isShiftComplete" 
+  [matTooltip]="isShiftComplete ? 'Shift is Completed' : 'Complete Shift Log'"
+  [ngStyle]="!isShiftComplete ? { 'background-color': 'limegreen', 'color': 'white' }: {}"
+  color="primary"
+  (click)="completeShiftLog()">
+  COMPLETE
+</button>
+
+<!-- <div style="display: flex; justify-content: center; align-items: center; height: -15px;">
+  <h2 #h3Element style="color: limegreen;">SHIFT IS COMPLETED</h2>
+</div> -->
+<!-- <h3 #h3Element style="color: limegreen;">SHIFT IS COMPLETED</h3> -->
+
+<!-- <div *ngIf ="!operation_hide && !isView"></div> -->
 <div class="main-container">
-  <!-- <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOpEmployee()"> Save Ops</button> -->
+  
   <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px; margin-right: 5px;" (click)="openDialog()"> Add Employee</button>
-  <!-- <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isOpWorkHoursInvalid()" color="accent" class="add-button" style="float: right; margin-bottom: 5px;" (click)="saveOps()"> Save Ops</button> -->
   <h3 #h3Element>Operators</h3>
   <table mat-table [dataSource]="opLogs" class="mat-elevation-z8">
     <!-- Operator Column -->
@@ -138,7 +165,7 @@
       <ng-template #coalUsageDisplay>
         <!-- {{ [1, 2, 3, 4].includes(row.bin) ? row.bin : '' }} -->
         {{ [2, 3, 4, 5].includes(row.bin) ? row.bin : '' }}
-        <mat-error *ngIf="row.bin == '' && !operation_hide" class="error-message">
+        <mat-error *ngIf="row.bin == '' && !operation_hide && isShiftComplete" class="error-message">
           "Bin" field is required
         </mat-error>
 

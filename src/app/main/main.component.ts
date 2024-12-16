@@ -108,6 +108,7 @@ selectedCokePlantNo: number = 0;
   maintenanceCalls: MaintenanceCall[] = [];
   dataSource: MatTableDataSource<MaintenanceCall> = new MatTableDataSource<MaintenanceCall>([]);
   binSaved!: boolean;
+  isShiftComplete: boolean = false;
 
   operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'operator'];
   coalUsageColumns: string[] = ['coal', 'blend2cp', 'blend3cp', 'scraperLoads', 'bin', 'coalFlowability', 'comment'];
@@ -209,6 +210,13 @@ selectedCokePlantNo: number = 0;
       }
       }); 
 
+      // this.coalShiftService.getShiftCompletedFlag(this.shiftRptNo == undefined ? 0 : this.shiftRptNo).subscribe({
+      //   next: (shift: CoalShiftComplModel) => {
+      //     if (shift.COMPL_FLG == 'Y' && shift.COMPL_CMNT == 'COMPLETE'){
+      //       this.isShiftComplete = true;
+      //     }
+      //   }});
+
       // this.coalShiftService.getEmpl().subscribe
 
   }
@@ -253,6 +261,40 @@ selectedCokePlantNo: number = 0;
       
     }
     this.snackBar.dismiss();
+  }
+
+  async completeShiftLog(): Promise<void> {
+    if (this.shiftRptNo != null && this.shiftRptNo != 0) {
+      try {
+        const shiftFlagResponse = await this.coalShiftService.getShiftCompletedFlag(this.shiftRptNo).toPromise();
+  
+        // Check if shiftFlagResponse is defined
+        if (!shiftFlagResponse) {
+          console.error('ShiftFlag response is undefined.');
+          return; 
+        }
+  
+        const shiftFlag: CoalShiftComplModel = shiftFlagResponse; 
+  
+        let complFlg = typeof shiftFlag.COMPL_FLG === 'object' ? 'N' : shiftFlag.COMPL_FLG;
+        let complComnt = typeof shiftFlag.COMPL_CMNT === 'object' ? '' : shiftFlag.COMPL_CMNT;
+  
+        const confirmed = await ConfirmationDialogComponent.showCompleteShiftLogWarning(this.dialog, this.shiftRptNo.toString(), complComnt);
+  
+        if (confirmed) {
+          this.saveChangesService.setUnsavedChanges(false);
+          this.tabService.setTabStatus(false);
+  
+          await this.coalShiftService.setShiftCompletedFlag(this.shiftRptNo, 'Y', 'COMPLETE').toPromise();
+          this.isShiftComplete = true;
+          console.log('completeShiftLog was successful.'); 
+          this.coalShiftService.setSelectedShiftRptNo(0);
+          this.router.navigate(['/shifts']);
+      }
+      } catch (error) {
+        console.error('Error completing shift log:', error);
+      }
+    }
   }
 
   openDialog(): void {
@@ -1130,7 +1172,6 @@ getCoalUsage(): void {
   // updates COMPL_FLG for Coal shift table if there is still required values needed for this tab
 onDataChange(isDataIncomplete: boolean) {
   // Update the tab status based on the isDataIncomplete value
-  this.tabService.setTabStatus(isDataIncomplete, '/main');
 
   if (this.shiftRptNo !== null) {
     let flag = isDataIncomplete ? 'N' : 'Y';
@@ -1140,7 +1181,13 @@ onDataChange(isDataIncomplete: boolean) {
     this.coalShiftService.getShiftCompletedFlag(this.shiftRptNo).subscribe(
       {
         next: (shiftFlag: CoalShiftComplModel) => {
+          let complFlg = typeof shiftFlag.COMPL_FLG === 'object' ? 'N': shiftFlag.COMPL_FLG;
           let complComnt = typeof shiftFlag.COMPL_CMNT === 'object' ? '': shiftFlag.COMPL_CMNT;
+
+        if (complComnt === 'COMPLETE' && complFlg === 'Y') {
+          console.log('No further action required as the shift is already marked COMPLETE.');
+          return; // Stop further execution
+        }
 
       // If the flag is 'Y', remove 'Main' based on the current format
       if (flag === 'Y') {
@@ -1154,14 +1201,14 @@ onDataChange(isDataIncomplete: boolean) {
         else if (complComnt.includes(', Main')) {
           // Remove ', Main' if it has a preceding comma
           complComnt = complComnt.replace(', Main', '').trim();
-          flag = shiftFlag.COMPL_FLG;
+          flag = complFlg;
         } else if (complComnt.startsWith('Main, ')) {
           // Remove 'Main, ' if it appears at the beginning
           complComnt = complComnt.replace('Main, ', '').trim();
-          flag = shiftFlag.COMPL_FLG;
+          flag = complFlg;
         }
         else{
-          flag = shiftFlag.COMPL_FLG;
+          flag = complFlg;
         }
       }
 
