@@ -385,7 +385,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           RPT_DATE_EDT: shift.RPT_DATE_EDT,
           SHIFT_RPT_NO: shift.SHIFT_RPT_NO,
           COMPL_FLG: typeof shift.COMPL_FLG === 'object' ? 'N' : shift.COMPL_FLG,
-          COMPL_CMNT: typeof shift.COMPL_CMNT === 'object' ? 'N' : shift.COMPL_CMNT,
+          COMPL_CMNT: typeof shift.COMPL_CMNT === 'object' ? '' : shift.COMPL_CMNT,
         }));
 
           // Sort by RPT_DATE_EDT in descending order
@@ -427,12 +427,12 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         }
 
         console.log('simplifiedshiftdata', this.simplifiedCoalShiftData);
-        const incompleteLog = this.simplifiedCoalShiftData?.[0]?.COMPL_FLG !== 'Y' && this.simplifiedCoalShiftData?.[0]?.COMPL_CMNT !== 'COMPLETE' ? this.simplifiedCoalShiftData[0] : '';
+        const incompleteLog = this.rowCount > 0 && this.simplifiedCoalShiftData?.[0]?.COMPL_FLG !== 'Y' && this.simplifiedCoalShiftData?.[0]?.COMPL_CMNT !== 'COMPLETE' ? this.simplifiedCoalShiftData[0] : '';
         // const incompleteLog = this.simplifiedCoalShiftData?.[0]?.COMPL_FLG === 'N' ? this.simplifiedCoalShiftData[0] : (this.simplifiedCoalShiftData?.[1]?.COMPL_FLG === 'N' ? this.simplifiedCoalShiftData[1] : '');
         // const incompleteLog = this.simplifiedCoalShiftData.find(log => log.COMPL_FLG == 'N');
         console.log('incompleteLog', incompleteLog);
 
-        if (this.simplifiedCoalShiftData?.[1]?.COMPL_FLG !== 'Y' && this.simplifiedCoalShiftData?.[1]?.COMPL_CMNT !== 'COMPLETE' && !incompleteLog){
+        if (this.rowCount == 2 && this.simplifiedCoalShiftData?.[1]?.COMPL_FLG !== 'Y' && this.simplifiedCoalShiftData?.[1]?.COMPL_CMNT !== 'COMPLETE' && !incompleteLog){
           this.selectedComplComnt = this.simplifiedCoalShiftData[1].COMPL_CMNT;
         //   this.highlightedAction == null;
         //   // this.selectedComplFlg = this.simplifiedCoalShiftData[1].COMPL_FLG === 'N';
