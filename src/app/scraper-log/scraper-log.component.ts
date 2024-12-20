@@ -375,10 +375,11 @@ openAddLogDialog(dialogTemplate: TemplateRef<any>): void {
 
 // add new Scrapper Log from dialog
 addNewLog(): void {
+  this.newLog.loadTime = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
   this.newLog.operator = this.operator;
   console.log(this.newLog);
   if (this.shiftRptNo !== null) {
-    this.coalScraprLogService.addScraprLog(this.shiftRptNo, this.newLog.coal.COAL_CD, this.formatDate(this.newLog.loadTime), this.newLog.equip.COAL_EQUIP_CD, this.newLog.operator).subscribe(
+    this.coalScraprLogService.addScraprLog(this.shiftRptNo, this.newLog.coal.COAL_CD, this.newLog.loadTime, this.newLog.equip.COAL_EQUIP_CD, this.newLog.operator).subscribe(
       response => {
         if (response) {
           this.getScrapper();
@@ -442,10 +443,10 @@ addNewLog(): void {
 
 // updates scrapper log according to the new changes
   saveLog(element: ScraperLog) {
-
+    element.loadTime = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
     if (this.shiftRptNo !== null) {
-      this.coalScraprLogService.updateScraprLog(element.scraperId, this.shiftRptNo, element.coal.COAL_CD, this.formatDate(element.loadTime)
-, element.equip.COAL_EQUIP_CD, element.operator).subscribe(
+      this.coalScraprLogService.updateScraprLog(element.scraperId, this.shiftRptNo, element.coal.COAL_CD, element.loadTime
+      , element.equip.COAL_EQUIP_CD, element.operator).subscribe(
         response => {
           if (response) {
             this.getScrapper();

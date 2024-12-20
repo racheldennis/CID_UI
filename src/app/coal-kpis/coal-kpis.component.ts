@@ -192,10 +192,10 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   saveData(): void {
 
     const waterOnValue = this.waterOn === 'On' ? 'Y' : 'N';
-    const date = this.formatDate(new Date().toISOString());
+    const date = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
 
     const newData: HistoricalData = {
-      date: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
+      date: date,
       plant: this.selectedPlant,
       oilFlow: this.oilFlow,
       waterOn: this.waterOn,

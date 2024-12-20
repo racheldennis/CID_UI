@@ -785,6 +785,11 @@ console.log('Deleting log:', element);  }
       return (this.coalBuildUp.vacTruckUsed) && !this.coalBuildUp.areasCleaned;
     }
 
+    // Check if Rubber Side condition is required based on checkboxes
+    get isRubberSideConditionRequired(): boolean {
+      return (this.conveyorBelts.sideRubberAdjustments) && !this.conveyorBelts.sideRubberAdjustmentsCmnt;
+    }
+
     // gets all comments for shift report (omit h&s and shift comments)
     getComment(): void {
       if (this.shiftRptNo !== null) {

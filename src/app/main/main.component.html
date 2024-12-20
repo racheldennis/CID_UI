@@ -436,7 +436,7 @@ COMPLETE
         </mat-form-field>
       </mat-card-content>
 
-    </div>
+      </div>
     </div>
 
 
@@ -444,18 +444,19 @@ COMPLETE
 
   <div class="section">
 
-    <h3 #h3Element>Conveyor Belts     <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right;" (click)="saveConveyorBelts()"> Save </button>
+    <h3 #h3Element>Conveyor Belts
+    <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isRubberSideConditionRequired" color="accent" class="add-button" style="float: right;" (click)="saveConveyorBelts()"> Save </button>
     </h3>
 
-  <mat-card class="row">
-    <mat-card-content class="mat-elevation-z8">Any Side Rubber Adjustments
-      <mat-checkbox [(ngModel)]="conveyorBelts.sideRubberAdjustments" [disabled]="isView || operation_hide"></mat-checkbox>
-      <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
-        <textarea matInput [(ngModel)]="conveyorBelts.sideRubberAdjustmentsCmnt" style="height: 80px;" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for Belt Adjusted and Comments'" maxlength="4000" (input)="onInputChange('Conveyor Belts: Any Side Rubber Adjustments Comment')"  [disabled]="isView || operation_hide"></textarea>
-      </mat-form-field>
-    </mat-card-content>
-  </mat-card>
-</div>
+    <mat-card class="row">
+      <mat-card-content class="mat-elevation-z8"  [ngClass]="{ 'red-card': isRubberSideConditionRequired }" >Any Side Rubber Adjustments
+        <mat-checkbox [(ngModel)]="conveyorBelts.sideRubberAdjustments" [disabled]="isView || operation_hide"></mat-checkbox>
+        <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}" >
+          <textarea matInput [(ngModel)]="conveyorBelts.sideRubberAdjustmentsCmnt" style="height: 80px;" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for Belt Adjusted and Comments'" maxlength="4000" (input)="onInputChange('Conveyor Belts: Any Side Rubber Adjustments Comment')"  [disabled]="isView || operation_hide"></textarea>
+        </mat-form-field>
+      </mat-card-content>
+    </mat-card>
+  </div>
 
 </div>
 
