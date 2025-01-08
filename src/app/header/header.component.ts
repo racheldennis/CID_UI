@@ -49,6 +49,7 @@ export class HeaderComponent implements OnInit {
   isUser: boolean = false;
   tabAsterick: boolean = false;
   selectedShift: number | null = null;
+  selectedShiftDate: string | null = null;
   warn = true;
   private adGroupsLoadedSubscription!: Subscription;
   private isAdGroupsLoaded: boolean = false; // Flag to track if AD groups are loaded
@@ -234,6 +235,7 @@ export class HeaderComponent implements OnInit {
   getSelectedShift(){
     this.coalShiftService.getSelectedShiftRptNo().subscribe(selectedShift => {
       this.selectedShift = selectedShift.shiftRptNo; // shift report no
+      this.selectedShiftDate = selectedShift.shiftDate;
       this.warn = selectedShift.warn;  // if user needs to get warnings regarding shift tab
       // Check if selectedShift is 0 or null
       if (!this.operation_hide && (this.selectedShift === null || this.selectedShift === 0)) {
@@ -393,7 +395,7 @@ export class HeaderComponent implements OnInit {
 
   // Navigate to the home component when clicked
   homeClicked() {
-    this.coalShiftService.setSelectedShiftRptNo(null);
+    this.coalShiftService.setSelectedShiftRptNo(null, null);
     window.location.href = '/cml2/CID/';
     // this.router.navigate(['/shifts']);
     // location.reload();

@@ -51,6 +51,7 @@ export class ScraperLogComponent implements OnInit {
   adminAccess = false;
   opAccess = false;
   userAccess = false;
+  shiftDate!: string | null;
 
   newLog: ScraperLog = {
     scraperId: 0,
@@ -104,6 +105,7 @@ export class ScraperLogComponent implements OnInit {
       this.shiftRptNo = selectedShift.shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
       console.log("Scrapper log shiftRptNo: ", this.shiftRptNo);
       if (this.shiftRptNo) {
+        this.shiftDate = selectedShift.shiftDate;
         this.getScrapper();
       }
     });
@@ -135,6 +137,17 @@ export class ScraperLogComponent implements OnInit {
   
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
+  }
+
+  isWithin16Hours(blendDate: string): boolean {
+    const currentDate = new Date();
+    const blendDateObj = new Date(blendDate);
+
+    // Calculate the difference in milliseconds
+    const differenceInMilliseconds = Math.abs(currentDate.getTime() - blendDateObj.getTime());
+    const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60); // Convert milliseconds to hours
+    
+    return differenceInHours <= 16;
   }
 
   getUser(): void {

@@ -20,7 +20,7 @@
         <td mat-cell *matCellDef="let log">
           <div class="button-container">
             <button *ngIf="!operation_hide" mat-button color="accent" 
-            [disabled]="operation_hide || !isWithin16Hours(log.shiftDate) || (isWithin16Hours(log.shiftDate) && ((isShiftLogComplete(log.action) | async) === true))" 
+            [disabled]="operation_hide || !adminAccess && (!isWithin16Hours(log.shiftDate) || (isWithin16Hours(log.shiftDate) && ((isShiftLogComplete(log.action) | async) === true)))" 
             (click)="onEditModeClick(log)">Edit
           </button> 
           <span *ngIf="!operation_hide">/</span>           

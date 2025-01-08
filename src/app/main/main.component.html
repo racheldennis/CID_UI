@@ -1,3 +1,5 @@
+<body [ngClass]="{'shift-background': this.shiftDate && !isWithin16Hours(this.shiftDate)}">
+
 <!-- 
 <button 
 mat-raised-button 
@@ -11,6 +13,7 @@ style="background-color:limegreen; color: white; float: left"
 COMPLETE
 </button> -->
 
+<div style="display: flex; justify-content: space-between; align-items: center;">
 <button 
   mat-raised-button 
   *ngIf="!operation_hide && !isView" 
@@ -24,6 +27,13 @@ COMPLETE
   COMPLETE
 </button>
 
+  <mat-label style="font-weight: bold; padding: 10px">
+    Shift Date: <span style="color: orangered;">{{ this.shiftDate | date: 'yyyy-MM-dd hh:mm:ss a' }}</span>
+  </mat-label>
+</div>
+
+
+
 <!-- <div style="display: flex; justify-content: center; align-items: center; height: -15px;">
   <h2 #h3Element style="color: limegreen;">SHIFT IS COMPLETED</h2>
 </div> -->
@@ -31,7 +41,7 @@ COMPLETE
 
 <!-- <div *ngIf ="!operation_hide && !isView"></div> -->
 <div class="main-container">
-  
+
   <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-bottom: 5px; margin-right: 5px;" (click)="openDialog()"> Add Employee</button>
   <h3 #h3Element>Operators</h3>
   <table mat-table [dataSource]="opLogs" class="mat-elevation-z8">
@@ -87,12 +97,13 @@ COMPLETE
     <tr mat-row *matRowDef="let row; columns: operatorColumns;"></tr>
   </table>
 
+
   <div class="main-flex">
 
     <div class="section">
       
       <h3 #h3Element>H&S Comment</h3>
-      <mat-card-content class="mat-elevation-z8" [ngStyle]="{ 'padding-top': '25px' }">
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{ 'padding-top': '25px', 'background-color': '#FFFF' }">
         <!-- <div *ngIf="!operation_hide && !isView; else hAndsDisplay"> -->
         <mat-form-field class="full-width" [ngStyle]="{ 'display': 'inline' }">
           <textarea matInput [(ngModel)]="comment.hAndS" (input)="onInputChange('H&S Comment')" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for comment/observations/work done/issues recognized regarding H&S'" maxlength="4000" [disabled]="isView || operation_hide"></textarea>
@@ -109,7 +120,7 @@ COMPLETE
 
         <h3 #h3Element>Shift Comment</h3>
 
-      <mat-card-content class="mat-elevation-z8" [ngStyle]="{ 'padding-top': '25px' }">
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{ 'padding-top': '25px', 'background-color': '#FFFF'  }">
         <!-- <div *ngIf="!operation_hide && !isView; else shiftDisplay"> -->
         <mat-form-field class="full-width" [ngStyle]="{ 'display': 'inline' }">
           <textarea matInput [(ngModel)]="comment.shift" (input)="onInputChange('Shift Comment')" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for comment/observations/work done/issues in shift that are not covered elsewhere'" maxlength="4000" [disabled]="isView || operation_hide"></textarea>
@@ -356,7 +367,7 @@ COMPLETE
     <div class="main-flex" >
 
       <div class="section">
-      <mat-card-content class="mat-elevation-z8">
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'background-color': '#FFFF' }">
             Hammermill Chute Cleaning
         <mat-checkbox [(ngModel)]="hammerMill.chuteCleaning" [disabled]="isView || operation_hide" (change)="onInputChange('Hammermill: Hammermill Chute Cleaning Flag')">
           </mat-checkbox>
@@ -366,7 +377,7 @@ COMPLETE
       </mat-card-content>
     </div>
     <div class="section">
-<mat-card-content class="mat-elevation-z8">
+<mat-card-content class="mat-elevation-z8" [ngStyle]="{'background-color': '#FFFF' }">
       Pant-Leg Chute Cleaning 
         <mat-checkbox [(ngModel)]="hammerMill.pantLegChuteCleaning" [disabled]="isView || operation_hide" (change)="onInputChange('Hammermill: Pant-Leg Chute Cleaning Flag')"></mat-checkbox>
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
@@ -375,7 +386,7 @@ COMPLETE
       </mat-card-content>
   </div>
       <div class="section" style="flex: none;" [ngClass]="{ 'red-card': isBuildUpConditionRequired }">
-<mat-card-content class="mat-elevation-z8">
+<mat-card-content class="mat-elevation-z8" [ngStyle]="{'background-color': '#FFFF' }">
       Build-up condition
         <mat-radio-group class="vertical-radio-group" [(ngModel)]="hammerMill.buildUpCondition" (change)="onInputChange('Hammermill: Build-up Condition')" [disabled]="isView || operation_hide">
           <mat-radio-button 
@@ -396,7 +407,7 @@ COMPLETE
       </mat-card-content>
     </div>
     <div class="section">
-  <mat-card-content class="mat-elevation-z8">
+  <mat-card-content class="mat-elevation-z8" [ngStyle]="{'background-color': '#FFFF' }">
         Comment:
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
           <textarea matInput [(ngModel)]="hammerMill.comment" style="height: 66px;" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for Comment'" maxlength="4000" (input)="onInputChange('Hammermill: Comment')" [disabled]="isView || operation_hide"></textarea>
@@ -415,21 +426,21 @@ COMPLETE
       <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isVacTruckConditionRequired" color="accent" class="add-button" style="float: right; " (click)="saveCoalBuildUp()"> Save </button>
       </h3>
 
-      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'padding-bottom': '5px'}">
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'padding-bottom': '5px', 'background-color': '#FFFF' }">
         Vac truck Used
         <mat-checkbox [(ngModel)]="coalBuildUp.vacTruckUsed" [disabled]="isView || operation_hide" (change)="onInputChange('Coal Build Up: Vac Truck Used Flag')"></mat-checkbox>
       </mat-card-content>
 
       <div class="main-flex" style="display: inline-flex; flex-wrap: nowrap;" >
 
-      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '25px', 'padding-top': '10px', 'padding-bottom': '5px'}"  [ngClass]="{ 'red-card': isVacTruckConditionRequired }">
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '25px', 'padding-top': '10px', 'padding-bottom': '5px', 'background-color': '#FFFF' }"  [ngClass]="{ 'red-card': isVacTruckConditionRequired }">
          Area(s) Cleaned
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
           <textarea matInput [(ngModel)]="coalBuildUp.areasCleaned" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for Comment'" maxlength="4000" (input)="onInputChange('Coal Build Up: Area(s) Cleaned Comment')"  [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
       </mat-card-content>
 
-      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '25px', 'padding-top': '10px', 'padding-bottom': '5px'}">
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '25px', 'padding-top': '10px', 'padding-bottom': '5px', 'background-color': '#FFFF' }">
         Build-up Condition in different areas of Coal Handling
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
           <textarea matInput [(ngModel)]="coalBuildUp.buildUpCondition" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for Comment'" maxlength="4000" (input)="onInputChange('Coal Build Up: Build-up Condition in different areas of Coal Handling Comment')"  [disabled]="isView || operation_hide"></textarea>
@@ -504,6 +515,7 @@ COMPLETE
 </table>
 <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]"></mat-paginator>
   </div>
+  </body>
   
 
   <ng-template #addEmployeeDialogTemplate>

@@ -91,6 +91,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
 
   combinedDataSource: any[] = [];
   shiftRptNo!: number | null;
+  shiftDate!: string | null;
   plantNo!: number;
   tonsPerHr: number = 180;
   searchTerm!: string;
@@ -140,6 +141,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
       console.log("CP3 shiftRptNo: ", this.shiftRptNo);
       if (this.shiftRptNo) {
         this.plantNo = 3;
+        this.shiftDate = selectedShift.shiftDate;
         this.getUser();
         this.loadCoalRuns();
         this.getEmployeeData();
@@ -167,6 +169,17 @@ export class CokePlant3Component implements OnInit, OnDestroy {
       this.subscription.unsubscribe();
     }
     this.snackBar.dismiss();
+  }
+
+  isWithin16Hours(blendDate: string): boolean {
+    const currentDate = new Date();
+    const blendDateObj = new Date(blendDate);
+
+    // Calculate the difference in milliseconds
+    const differenceInMilliseconds = Math.abs(currentDate.getTime() - blendDateObj.getTime());
+    const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60); // Convert milliseconds to hours
+    
+    return differenceInHours <= 16;
   }
 
   filterDate(date: Date | null): boolean {

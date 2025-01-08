@@ -596,7 +596,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
             });
             this.dialog.closeAll(); // Optionally close the dialog after saving
             this.stateService.setIsView(false); // Set isView to false when "Edit" button is clicked
-            this.coalShiftService.setSelectedShiftRptNo(result);
+            this.coalShiftService.setSelectedShiftRptNo(result, this.newShift.rptDate);
             this.selectedShift();
             this.router.navigate(['/main']);
 
@@ -688,11 +688,11 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
   // edit mode for shift
   onEditModeClick(log: ShiftLog) {
-    if (this.selectedFlg || this.operation_hide || (!this.selectedFlg && log.action == this.highlightedAction) || (this.rowCount == 2 && +this.simplifiedCoalShiftData[0].SHIFT_RPT_NO == log.action)){
+    if (this.adminAccess || (this.selectedFlg || this.operation_hide || (!this.selectedFlg && log.action == this.highlightedAction) || (this.rowCount == 2 && +this.simplifiedCoalShiftData[0].SHIFT_RPT_NO == log.action))){
     this.stateService.setIsView(false); // Set isView to false when "Edit" button is clicked
       this.isView = false;
       // this.coalShiftService.setSelectedShiftRptNo(log.action);
-      this.selectedFlg && !this.selectedComplComnt ? this.coalShiftService.setSelectedShiftRptNo(log.action, false) : this.coalShiftService.setSelectedShiftRptNo(log.action, true);
+      this.selectedFlg && !this.selectedComplComnt ? this.coalShiftService.setSelectedShiftRptNo(log.action, log.shiftDate, false) : this.coalShiftService.setSelectedShiftRptNo(log.action, log.shiftDate, true);
       this.selectedShift();
       console.log('onedit', this.selectedFlg, this.selectedComplComnt, this.selectedFlg && !this.selectedComplComnt);
       if (this.selectedComplComnt.includes('Main') || (this.selectedFlg && !this.selectedComplComnt))
@@ -711,10 +711,10 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
   // view mode for shift
   onViewModeClick(log: ShiftLog) {
-    if (this.selectedFlg|| this.operation_hide || this.rowCount == 2 && +this.simplifiedCoalShiftData[1].SHIFT_RPT_NO == this.highlightedAction ){
+    if (this.adminAccess || (this.selectedFlg|| this.operation_hide || this.rowCount == 2 && +this.simplifiedCoalShiftData[1].SHIFT_RPT_NO == this.highlightedAction )){
     this.stateService.setIsView(true); // Update the state to true when "View" button is clicked
       this.isView = true;
-    this.coalShiftService.setSelectedShiftRptNo(log.action, false);
+    this.coalShiftService.setSelectedShiftRptNo(log.action, log.shiftDate, false);
     this.selectedShift();
     this.router.navigate(['/main']);
     }

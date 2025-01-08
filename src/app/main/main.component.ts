@@ -109,6 +109,7 @@ selectedCokePlantNo: number = 0;
   dataSource: MatTableDataSource<MaintenanceCall> = new MatTableDataSource<MaintenanceCall>([]);
   binSaved!: boolean;
   isShiftComplete: boolean = false;
+  shiftDate!: string | null;
 
   operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'operator'];
   coalUsageColumns: string[] = ['coal', 'blend2cp', 'blend3cp', 'scraperLoads', 'bin', 'coalFlowability', 'comment'];
@@ -192,6 +193,7 @@ selectedCokePlantNo: number = 0;
         this.shiftRptNo = selectedShift.shiftRptNo; // Assuming shiftRptNo is emitted as a string or null
         console.log("Main shiftRptNo: ", this.shiftRptNo);
         if (this.shiftRptNo) {
+          this.shiftDate = selectedShift.shiftDate;
           // this.getEmployees();
           // this.opLogs[0] = {
           //   isOperator: true,
@@ -288,13 +290,24 @@ selectedCokePlantNo: number = 0;
           await this.coalShiftService.setShiftCompletedFlag(this.shiftRptNo, 'Y', 'COMPLETE').toPromise();
           this.isShiftComplete = true;
           console.log('completeShiftLog was successful.'); 
-          this.coalShiftService.setSelectedShiftRptNo(0);
+          this.coalShiftService.setSelectedShiftRptNo(0, null);
           this.router.navigate(['/shifts']);
       }
       } catch (error) {
         console.error('Error completing shift log:', error);
       }
     }
+  }
+
+  isWithin16Hours(blendDate: string): boolean {
+    const currentDate = new Date();
+    const blendDateObj = new Date(blendDate);
+
+    // Calculate the difference in milliseconds
+    const differenceInMilliseconds = Math.abs(currentDate.getTime() - blendDateObj.getTime());
+    const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60); // Convert milliseconds to hours
+    
+    return differenceInHours <= 16;
   }
 
   openDialog(): void {

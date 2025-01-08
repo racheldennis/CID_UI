@@ -1,4 +1,13 @@
+<body [ngClass]="{'shift-background': this.shiftDate && !isWithin16Hours(this.shiftDate)}">
+  <div style="display: flex; justify-content: flex-end; width: 100%;">
+  <mat-label style="font-weight: bold; padding: 10px">
+    Shift Date: <span style="color: orangered;">{{ this.shiftDate | date: 'yyyy-MM-dd hh:mm:ss a' }}</span>
+  </mat-label>
+</div>
+
 <div class="mainContainer">
+
+  <!-- <div style="margin-inline: 20px"> -->
 
   <!-- <button mat-raised-button color="accent" class="add-button" style="float: right;" 
   [disabled]="isView || operation_hide || shiftRptNo == null" 
@@ -163,7 +172,9 @@
             <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
             <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
         </table>
-  </div>
+      </div>
+  <!-- </div> -->
+</body>
   
   
 <!-- Add Log Dialog -->
