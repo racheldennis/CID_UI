@@ -60,7 +60,7 @@ export class FooterComponent implements OnInit, OnDestroy {
         const userName = this.WindowsAuthentication[0].OS_User_Name;
         const emailRecipient = 'PACOKESUPPORT@HAMILTON.DOFASCO.CA';
         let emailInfo = `${emailRecipient}?subject=USER SUBMITTED REQUEST: CID APPLICATION ISSUE - SUPPORT REQUESTED`;
-        emailInfo += `&body=Good day Process Automation Support Group,%0d%0a%0d%0aRe: Issue with: CID application or Report. Here are the details:%0d%0a%0d%0aRequestor Name: ${this.authenticatedUser}%0d%0a%0d%0aThank you.`;
+        emailInfo += `&body=Good day Process Automation Support Group,%0d%0a%0d%0aRe: Issue with: CID application or Report. Here are the details:%0d%0a%0d%0aRequestor Name: ${userName}%0d%0a%0d%0aThank you.`;
         location.href = `mailto:${emailInfo}`;
       }
     });

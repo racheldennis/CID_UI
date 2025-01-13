@@ -711,16 +711,17 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
   // view mode for shift
   onViewModeClick(log: ShiftLog) {
-    if (this.adminAccess || (this.selectedFlg|| this.operation_hide || this.rowCount == 2 && +this.simplifiedCoalShiftData[1].SHIFT_RPT_NO == this.highlightedAction )){
+    console.log('ONVIEW', this.adminAccess , this.selectedFlg , this.operation_hide , this.rowCount == 2 && +this.simplifiedCoalShiftData[1].SHIFT_RPT_NO == this.highlightedAction )
+    // if (this.adminAccess || (this.selectedFlg || this.operation_hide || this.rowCount == 2 && +this.simplifiedCoalShiftData[1].SHIFT_RPT_NO == this.highlightedAction )){
     this.stateService.setIsView(true); // Update the state to true when "View" button is clicked
       this.isView = true;
     this.coalShiftService.setSelectedShiftRptNo(log.action, log.shiftDate, false);
     this.selectedShift();
     this.router.navigate(['/main']);
-    }
-    else{
-      this.noAccessSnackBar();
-    }
+    // }
+    // else{
+    //   this.noAccessSnackBar();
+    // }
   }
 
   // checks selected shift for shifts tab
