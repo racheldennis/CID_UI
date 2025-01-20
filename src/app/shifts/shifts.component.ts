@@ -61,6 +61,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
   newShift = {
     crew: '',
+    workHours: 0,
     // empl2No: {emplNo: '', emplName: ''},
     // empl3No: {emplNo: '', emplName: ''},
     operator: this.currentuser,
@@ -221,6 +222,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   dialogInit(){
     this.newShift = {
       crew: '',
+      workHours: 0,
       // empl2No: {emplNo: '', emplName: ''},
       // empl3No: {emplNo: '', emplName: ''},
       operator: this.currentuser,
@@ -583,7 +585,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         console.error('No Shift Created');
       }
 
-      this.coalShiftService.saveData(this.newShift.rptDate, this.newShift.shiftCd, this.newShift.crew, this.newShift.operator).subscribe({
+      this.coalShiftService.saveData(this.newShift.rptDate, this.newShift.shiftCd, this.newShift.crew, this.newShift.operator, this.newShift.workHours.toString()).subscribe({
         next: (result: number) => {
           if (result && result != -1) {
             this.saveChangesService.setUnsavedChanges(false);
@@ -703,6 +705,9 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       {this.router.navigate(['/coke-plant-2']);}
       else if (this.selectedComplComnt.includes('Coke Plant 3'))
       {this.router.navigate(['/coke-plant-3']);}
+      else {
+        this.router.navigate(['/main']);
+      }
     }
     else {
       this.noAccessSnackBar();

@@ -27,7 +27,7 @@ interface Operator {
   isOperator: boolean;
   employee: {emplNo: string, emplName: string};
   workHours: string;
-  operator: string;
+  // operator: string;
   // deliveredOn: string;
 }
 
@@ -72,11 +72,12 @@ interface CoalRun {
 export class MainComponent implements OnInit {
   addEmployee = {
     employee: {emplNo: null, emplName: null},
+    workHours: 0
     }
 
   @ViewChild('addEmployeeDialogTemplate') dialogTemplate!: TemplateRef<any>;
 
-  operator!: string;
+  username!: string;
   currentDate: string = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).split('T')[0]; // Today's date without time
   data: any;
   totalBlend2cp!: number;
@@ -111,7 +112,7 @@ selectedCokePlantNo: number = 0;
   isShiftComplete: boolean = false;
   shiftDate!: string | null;
 
-  operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'operator'];
+  operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'workHrs'];
   coalUsageColumns: string[] = ['coal', 'blend2cp', 'blend3cp', 'scraperLoads', 'bin', 'coalFlowability', 'comment'];
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -172,7 +173,7 @@ selectedCokePlantNo: number = 0;
     this.adminAccess = this.authService.getAdminAccess();
     this.opAccess= this.authService.getOpAccess();
     this.userAccess = this.authService.getUserAccess();
-    this.operator = this.authService.username;
+    this.username = this.authService.username;
     // Subscribe to changes in isView$
     this.viewsubscription = this.stateService.isView$.subscribe(isView => {
       this.isView = isView;
@@ -327,6 +328,7 @@ selectedCokePlantNo: number = 0;
           this.saveChangesService.setUnsavedChanges(false);
           this.addEmployee = {
             employee: {emplNo: null, emplName: null},
+            workHours: 0
             }        }
       }
       else{
@@ -334,6 +336,7 @@ selectedCokePlantNo: number = 0;
         this.saveChangesService.setUnsavedChanges(false);
         this.addEmployee = {
           employee: {emplNo: null, emplName: null},
+          workHours: 0
           }      }
     });
   }
@@ -343,7 +346,7 @@ selectedCokePlantNo: number = 0;
     // Call the service method with the inputted data
     console.log('addEmployee', this.addEmployee);
     if (this.shiftRptNo && this.addEmployee.employee.emplNo != null){
-      this.coalShiftCrewService.addData(this.shiftRptNo, this.addEmployee.employee.emplNo).subscribe(
+      this.coalShiftCrewService.addData(this.shiftRptNo, this.addEmployee.employee.emplNo, this.addEmployee.workHours.toString()).subscribe(
         (result: boolean) => {
           if (result) {
             console.log('AddEmployees Data added successfully');
@@ -351,6 +354,7 @@ selectedCokePlantNo: number = 0;
             this.getOperators();
             this.addEmployee = {
               employee: {emplNo: null, emplName: null},
+              workHours: 0
               } 
           } else {
             console.error('Failed to add data');
@@ -401,7 +405,7 @@ selectedCokePlantNo: number = 0;
           // Mapping the data array to employeeNames with only emplNo and emplName
           this.employeeNames = data.map(employee => ({
             emplNo: employee.EMPL_NO,
-            emplName: employee.NOVL_IDENT_NAME
+            emplName: employee.EMPL_FULL_NAME
     //         emplName: employee.NOVL_IDENT_NAME !== ' '
     // ? employee.NOVL_IDENT_NAME 
     // : 
@@ -756,8 +760,7 @@ console.log('Deleting log:', element);  }
                   emplNo: crewMember.EMPL_NO,
                   emplName: '',
                 },
-                workHours: crewMember.HRS_CNT,
-                operator: '',
+                workHours: typeof crewMember.HRS_CNT === 'object' ? '' : crewMember.HRS_CNT,
               };
             });
           })
@@ -774,9 +777,9 @@ console.log('Deleting log:', element);  }
             });
 
             // Update each operator's name
-            this.opLogs.forEach(opLog => {
-              this.updateName(opLog);
-            });
+            // this.opLogs.forEach(opLog => {
+            //   this.updateName(opLog);
+            // });
     
             console.log('Operators initialized:', this.opLogs);
             // this.getMaintData();
