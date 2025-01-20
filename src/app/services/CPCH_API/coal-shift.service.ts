@@ -121,7 +121,7 @@ export class CoalShiftService {
   }
 
   // Method to save data
-  saveData(rptDate: string, shiftCd: string, crewCd: string, opEmplNo: string): Observable<number> {
+  saveData(rptDate: string, shiftCd: string, crewCd: string, opEmplNo: string, hoursWorked: string): Observable<number> {
     let params = new HttpParams()
     .set('rpt_date_edt', rptDate)
     .set('shift_cd', shiftCd)
@@ -142,14 +142,13 @@ export class CoalShiftService {
     return this.http.put<boolean>(this.apiUrl + 'updatecomments', null, { params });
   }
 
-  updateHammerMill(shiftRptNo: number, hamMillChuteCleanFlg: string, hamMillChuteCleanCmts: string, pantLegChuteCleanFlg: string,
-  pantLegChuteCleanCmts: string, buildUpCondCd: string, hamMillCmts: string): Observable<boolean> {
+  updateHammerMill(shiftRptNo: number, hamMillChuteCleanFlg: string, hamMillChuteCleanCmts: string, buildUpCondCd: string, hamMillCmts: string): Observable<boolean> {
     const params = new HttpParams()
       .set('SHIFT_RPT_NO', shiftRptNo.toString())
       .set('HAMMER_MILL_CHUTE_CLEAN_FLG', hamMillChuteCleanFlg)
       .set('HAMMER_MILL_CHUTE_CLEAN_CMNTS', hamMillChuteCleanCmts)
-      .set('PANT_LEG_CHUTE_CLEAN_FLG', pantLegChuteCleanFlg)
-      .set('PANT_LEG_CHUTE_CLEAN_COMNTS', pantLegChuteCleanCmts)
+      // .set('PANT_LEG_CHUTE_CLEAN_FLG', pantLegChuteCleanFlg)
+      // .set('PANT_LEG_CHUTE_CLEAN_COMNTS', pantLegChuteCleanCmts)
       .set('BUILD_UP_COND_CD', buildUpCondCd)
       .set('HAMMER_MILL_COMNTS', hamMillCmts);
     return this.http.put<boolean>(this.apiUrl + 'updatehammerMill', null, { params });

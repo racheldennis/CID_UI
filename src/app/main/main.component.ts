@@ -434,7 +434,7 @@ selectedCokePlantNo: number = 0;
   
 // when there is an input change it is stored in the service so it keeps track when user decides to leave page
   onInputChange(unsavedData?: string): void {
-  
+
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
   }
@@ -483,11 +483,11 @@ selectedCokePlantNo: number = 0;
   // checks if all required values are saved for Coal Usage
   get isBinValid(): boolean {
     if (this.binSaved){
-      return (this.coalUsage.every(row => row.coalFlw))
+      return !(this.coalUsage.every(row => row.coalFlw))
       //  && (this.coalUsage.every(row => row.comment))
     }
     else {
-      return this.coalUsage.every(row => row.bin);
+      return !(this.coalUsage.every(row => row.bin));
     }
   }
   
@@ -557,7 +557,7 @@ selectedCokePlantNo: number = 0;
   }
 
   // updates all coal Usage logs (entire coal usage table) according to new input changes
-  updateCoalUsage() {
+  saveCoalUsage() {
     if (this.shiftRptNo !== null) {
       const updateCoalUsage = this.convertCoalUsageToModel(this.coalUsage, this.shiftRptNo);
       this.coalUsageService.updatesData(updateCoalUsage
@@ -650,16 +650,16 @@ console.log('Deleting log:', element);  }
   coalRunColumns: string[] = ['type', 'minutes', 'tons'];
 
   hammerMill = {
-    chuteCleaning: false,
+    chuteCleaning: '',
     chuteCleaningCmnt: '',
-    pantLegChuteCleaning: false,
-    pantLegChuteCleaningCmnt: '',
+    // pantLegChuteCleaning: false,
+    // pantLegChuteCleaningCmnt: '',
     buildUpCondition: '',
     comment: ''
   };
 
   coalBuildUp = {
-    vacTruckUsed: false,
+    vacTruckUsed: '',
     areasCleaned: '',
     buildUpCondition: ''
   };
@@ -793,12 +793,13 @@ console.log('Deleting log:', element);  }
 
       // Check if build-up condition is required based on checkboxes
     get isBuildUpConditionRequired(): boolean {
-      return (this.hammerMill.chuteCleaning || this.hammerMill.pantLegChuteCleaning) && !this.hammerMill.buildUpCondition;
+      // return (this.hammerMill.chuteCleaning || this.hammerMill.pantLegChuteCleaning) && !this.hammerMill.buildUpCondition;
+      return (this.hammerMill.chuteCleaning !== '') && !this.hammerMill.buildUpCondition;
     }
 
     // Check if Vac Truck condition is required based on checkboxes
     get isVacTruckConditionRequired(): boolean {
-      return (this.coalBuildUp.vacTruckUsed) && !this.coalBuildUp.areasCleaned;
+      return (this.coalBuildUp.vacTruckUsed === 'Y') && !this.coalBuildUp.areasCleaned;
     }
 
     // Check if Rubber Side condition is required based on checkboxes
@@ -824,13 +825,29 @@ console.log('Deleting log:', element);  }
             maintenanceCalls: ''
             
           };
-          this.hammerMill.chuteCleaning = data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'Y';
+
+          this.hammerMill.chuteCleaning = typeof data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'object' ? '' : data.HAMMER_MILL_CHUTE_CLEAN_FLG;
+          console.log('chute cleaning', this.hammerMill.chuteCleaning);
+
+          // if (data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'O') {
+          //   this.hammerMill.chuteCleaning = 'O';
+          // } else if (data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'UP') {
+          //   this.hammerMill.chuteCleaning = 'UP';
+          // } else if (data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'BTM') {
+          //   this.hammerMill.chuteCleaning = 'BTM';
+          // } else if (data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'B') {
+          //   this.hammerMill.chuteCleaning = 'B';
+          // }
+
+          // this.hammerMill.chuteCleaning = data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'Y';
           this.hammerMill.chuteCleaningCmnt = typeof data.HAMMER_MILL_CHUTE_CLEAN_CMNTS === 'object' ? '' : data.HAMMER_MILL_CHUTE_CLEAN_CMNTS;
-          this.hammerMill.pantLegChuteCleaning = data.PANT_LEG_CHUTE_CLEAN_FLG === 'Y';
-          this.hammerMill.pantLegChuteCleaningCmnt = typeof data.PANT_LEG_CHUTE_CLEAN_COMNTS === 'object' ? '' : data.PANT_LEG_CHUTE_CLEAN_COMNTS;
+          // this.hammerMill.pantLegChuteCleaning = data.PANT_LEG_CHUTE_CLEAN_FLG === 'Y';
+          // this.hammerMill.pantLegChuteCleaningCmnt = typeof data.PANT_LEG_CHUTE_CLEAN_COMNTS === 'object' ? '' : data.PANT_LEG_CHUTE_CLEAN_COMNTS;
           this.hammerMill.comment = typeof data.HAMMER_MILL_COMNTS === 'object' ? '' : data.HAMMER_MILL_COMNTS;
 
-          this.coalBuildUp.vacTruckUsed = data.VAC_TRUCK_FLG === 'Y';
+          // this.coalBuildUp.vacTruckUsed = data.VAC_TRUCK_FLG === 'Y';
+          this.coalBuildUp.vacTruckUsed = typeof data.VAC_TRUCK_FLG === 'object' ? '' : data.VAC_TRUCK_FLG;
+
           this.coalBuildUp.areasCleaned = typeof data.AREAS_COMNTS === 'object' ? '' : data.AREAS_COMNTS;
           this.coalBuildUp.buildUpCondition = typeof data.BUILD_UP_COND_COMNTS === 'object' ? '' : data.BUILD_UP_COND_COMNTS;
 
@@ -894,16 +911,16 @@ console.log('Deleting log:', element);  }
     saveHammerMill() {
       if (this.shiftRptNo !== null) {
         // Convert boolean values to 'Y' or 'N'
-        const chuteCleaningStatus = this.hammerMill.chuteCleaning ? 'Y' : 'N';
-        const pantLegChuteCleaningStatus = this.hammerMill.pantLegChuteCleaning ? 'Y' : 'N';
+        const chuteCleaningStatus = this.hammerMill.chuteCleaning;
+        // const pantLegChuteCleaningStatus = this.hammerMill.pantLegChuteCleaning ? 'Y' : 'N';
     
         // Call updateHammerMill with the converted values
         this.coalShiftService.updateHammerMill(
           this.shiftRptNo,
-          chuteCleaningStatus,
+          this.hammerMill.chuteCleaning,
           this.hammerMill.chuteCleaningCmnt,
-          pantLegChuteCleaningStatus,
-          this.hammerMill.pantLegChuteCleaningCmnt,
+          // pantLegChuteCleaningStatus,
+          // this.hammerMill.pantLegChuteCleaningCmnt,
           this.hammerMill.buildUpCondition[0] || '',
           this.hammerMill.comment
         ).subscribe(
@@ -943,7 +960,7 @@ console.log('Deleting log:', element);  }
     
         this.coalShiftService.updateVacTruck(
           this.shiftRptNo,
-          vacTruckUsedStatus,
+          this.coalBuildUp.vacTruckUsed,
           this.coalBuildUp.areasCleaned,
           this.coalBuildUp.buildUpCondition
         ).subscribe(
@@ -1322,6 +1339,140 @@ getMaintData() {
       console.warn('shiftRptNo is null. Unable to fetch maintenance calls.');
     }
   }
+
+  // saveAll(): void {
+  //   // Example data, replace these with actual data sources
+  //   const shiftRptNo = 123; // Example shift report number
+  //   const coalUsage: CoalUsageModel[] = []; // Replace with actual coal usage data
+  //   const healthSafetyComnt = 'Safety comment'; // Example safety comment
+  //   const shiftComnt = 'Shift comment'; // Example shift comment
+  //   const hamMillChuteCleanFlg = 'Y'; // Example hammer mill data
+  //   const hamMillChuteCleanCmts = 'Hammer mill comments';
+  //   const buildUpCondCd = 'Condition';
+  //   const hamMillCmts = 'Mill comments';
+  //   const vacTruckFlg = 'N';
+  //   const areasCmnts = 'Areas comments';
+  //   const buildUpCondCmnts = 'Build-up comments';
+  //   const rubberSideAdjFlg = 'Y';
+  //   const rubberSideAdjCmnt = 'Rubber side comment';
+  
+  //   // Array to store the results of the API calls
+  //   const apiCalls = [
+  //     this.updateComments(shiftRptNo, healthSafetyComnt, shiftComnt).pipe(
+  //       catchError(() => {
+  //         return of({ api: 'updateComments', success: false });
+  //       }),
+  //       map(result => ({ api: 'updateComments', success: result }))
+  //     ),
+  //     this.updateHammerMill(shiftRptNo, hamMillChuteCleanFlg, hamMillChuteCleanCmts, buildUpCondCd, hamMillCmts).pipe(
+  //       catchError(() => {
+  //         return of({ api: 'updateHammerMill', success: false });
+  //       }),
+  //       map(result => ({ api: 'updateHammerMill', success: result }))
+  //     ),
+  //     this.updateVacTruck(shiftRptNo, vacTruckFlg, areasCmnts, buildUpCondCmnts).pipe(
+  //       catchError(() => {
+  //         return of({ api: 'updateVacTruck', success: false });
+  //       }),
+  //       map(result => ({ api: 'updateVacTruck', success: result }))
+  //     ),
+  //     this.updateRubberSide(shiftRptNo, rubberSideAdjFlg, rubberSideAdjCmnt).pipe(
+  //       catchError(() => {
+  //         return of({ api: 'updateRubberSide', success: false });
+  //       }),
+  //       map(result => ({ api: 'updateRubberSide', success: result }))
+  //     ),
+  //     this.updatesData(coalUsage).pipe(
+  //       catchError(() => {
+  //         return of({ api: 'updatesData', success: false });
+  //       }),
+  //       map(result => ({ api: 'updatesData', success: result }))
+  //     )
+  //   ];
+  
+  //   // Use forkJoin to handle all API calls
+  //   forkJoin(apiCalls).subscribe(results => {
+  //     // Collect failed calls
+  //     const failedCalls = results.filter(call => !call.success).map(call => call.api);
+  
+  //     if (failedCalls.length === 0) {
+  //       // All calls were successful
+  //       this.snackBar.open('Save was successful!', 'OK', { duration: 3000 });
+  //     } else {
+  //       // Some calls failed
+  //       const failedMessage = `Save failed for: ${failedCalls.join(', ')}`;
+  //       this.snackBar.open(failedMessage, 'OK', { duration: 5000 });
+  //     }
+  //   });
+  // }
+
+  saveAll() {
+    if (this.shiftRptNo !== null) {
+      console.log('Saving all updates for shift report number:', this.shiftRptNo);
+  
+      // Array to track failed operations
+      const failedOperations: string[] = [];
+  
+      // Helper function to call a function, dismiss existing snackbars, and handle failures
+      const callWithFailureHandling = (functionName: string, functionCall: () => void) => {
+        // Dismiss any active snackbars before each function call
+        this.snackBar.dismiss();
+  
+        try {
+          functionCall();
+          this.snackBar.dismiss();
+        } catch (error) {
+          console.error(`${functionName} failed:`, error);
+          failedOperations.push(functionName);
+        }
+      };
+  
+      // Call each function and track failures
+      callWithFailureHandling('H&S Comment, Shift Comment', () => this.saveComment());
+      callWithFailureHandling('Hammer Mill', () => this.saveHammerMill());
+      callWithFailureHandling('Coal Build-Up', () => this.saveCoalBuildUp());
+      callWithFailureHandling('Conveyor Belts', () => this.saveConveyorBelts());
+    if (!this.isBinValid) {
+      callWithFailureHandling('Coal Usage', () => this.saveCoalUsage());
+    } else {
+      console.warn('saveCoalUsage skipped because isBinValid is true.');
+      console.error(`${'saveCoalUsage'} failed`);
+      failedOperations.push('Coal Usage --> Bin OR Coal Flowability values are missing');
+    }  
+      // Use a slight delay to ensure async operations have time to complete
+      setTimeout(() => {
+        if (failedOperations.length == 5) {
+          // List the failed functions in the snackbar
+          const failedList = failedOperations.join(', ');
+          this.snackBar.open(
+            `The following operations failed: ${failedList}`,
+            'Close',
+            { duration: 5000 }
+          );
+        } else if (failedOperations.length > 0) {
+          // List the failed functions in the snackbar
+          const failedList = failedOperations.join(', ');
+          this.snackBar.open(
+            `Save successfully EXCEPT the following operations failed: ${failedList}`,
+            'Close',
+            { duration: 10000 }
+          );
+        } 
+        else {
+          this.snackBar.open('All updates completed successfully!', 'Close', {
+            duration: 5000,
+          });
+        }
+      }, 1000); // Adjust timeout based on expected execution time
+    } else {
+      console.error('Shift Report Number is null. Cannot save updates.');
+      this.snackBar.open('Failed to save updates. No Shift Report Number provided.', 'Close', { duration: 3000 });
+    }
+  }
+  
+  
+  
+  
 
 
 }
