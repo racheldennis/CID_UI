@@ -1340,5 +1340,73 @@ getMaintData() {
     }
   }
 
+  saveAll() {
+    if (this.shiftRptNo !== null) {
+      console.log('Saving all updates for shift report number:', this.shiftRptNo);
+  
+      // Array to track failed operations
+      const failedOperations: string[] = [];
+  
+      // Helper function to call a function, dismiss existing snackbars, and handle failures
+      const callWithFailureHandling = (functionName: string, functionCall: () => void) => {
+        // Dismiss any active snackbars before each function call
+        this.snackBar.dismiss();
+  
+        try {
+          functionCall();
+          this.snackBar.dismiss();
+        } catch (error) {
+          console.error(`${functionName} failed:`, error);
+          failedOperations.push(functionName);
+        }
+      };
+  
+      // Call each function and track failures
+      callWithFailureHandling('H&S Comment, Shift Comment', () => this.saveComment());
+      callWithFailureHandling('Hammer Mill', () => this.saveHammerMill());
+      callWithFailureHandling('Coal Build-Up', () => this.saveCoalBuildUp());
+      callWithFailureHandling('Conveyor Belts', () => this.saveConveyorBelts());
+    if (!this.isBinValid) {
+      callWithFailureHandling('Coal Usage', () => this.saveCoalUsage());
+    } else {
+      console.warn('saveCoalUsage skipped because isBinValid is true.');
+      console.error(`${'saveCoalUsage'} failed`);
+      failedOperations.push('Coal Usage --> Bin OR Coal Flowability values are missing');
+    }  
+      // Use a slight delay to ensure async operations have time to complete
+      setTimeout(() => {
+        if (failedOperations.length == 5) {
+          // List the failed functions in the snackbar
+          const failedList = failedOperations.join(', ');
+          this.snackBar.open(
+            `The following operations failed: ${failedList}`,
+            'Close',
+            { duration: 5000 }
+          );
+        } else if (failedOperations.length > 0) {
+          // List the failed functions in the snackbar
+          const failedList = failedOperations.join(', ');
+          this.snackBar.open(
+            `Save successfully EXCEPT the following operations failed: ${failedList}`,
+            'Close',
+            { duration: 10000 }
+          );
+        } 
+        else {
+          this.snackBar.open('All updates completed successfully!', 'Close', {
+            duration: 5000,
+          });
+        }
+      }, 1000); // Adjust timeout based on expected execution time
+    } else {
+      console.error('Shift Report Number is null. Cannot save updates.');
+      this.snackBar.open('Failed to save updates. No Shift Report Number provided.', 'Close', { duration: 3000 });
+    }
+  }
+  
+  
+  
+  
+
 
 }
