@@ -33,10 +33,11 @@ export class CoalShiftCrewService {
   }
 
   // Method to add data
-  addData(shiftRptNo: number, emplNo: number): Observable<boolean> {
+  addData(shiftRptNo: number, emplNo: number, hoursWorked: string): Observable<boolean> {
     let params = new HttpParams()
     .set('shift_rpt_no', shiftRptNo)
     .set('empl_no', emplNo)
+    .set('HoursWorked', hoursWorked)
 
     console.log('Calling addData API with params:', params.toString());
     return this.http.post<boolean>(this.apiUrl + 'add', null, { params });

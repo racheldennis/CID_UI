@@ -2,7 +2,7 @@
 
 <div style="display: flex; justify-content: flex-end; width: 100%;">
   <mat-label style="font-weight: bold; padding: 10px">
-    Shift Date: <span style="color: orangered;">{{ this.shiftDate | date: 'yyyy-MM-dd hh:mm:ss a' }}</span>
+    Shift Date: <span style="color: orangered;">{{ this.shiftDate | date: 'yyyy-MM-dd HH:mm:ss' }}</span>
   </mat-label>
 </div>
 
@@ -27,7 +27,7 @@
         <!-- <ng-container *ngIf="element.from > lastDelivered;  else displayFrom"> -->
         <ng-container *ngIf="i < combinedDataSource.length - 2 && !operation_hide && !isView; else displayFrom">
         <!-- <ng-container *ngIf="i < combinedDataSource.length - 3 && element.from > lastDelivered && !operation_hide && !isView; else displayFrom"> -->
-          <input
+          <!-- <input
           matInput
           type="time"
           name="from"
@@ -36,7 +36,29 @@
           (input)="onTimeChange($event, element, i + 1 + ': From')"
           [disabled]="isView || operation_hide"
           required
-          />
+          /> -->
+
+          <div class="toggle-example">
+            <mat-form-field>
+              <input 
+                matInput 
+                class="timepicker"
+                [ngxTimepicker]="picker" 
+                [format]="24" 
+                (input)="reformat($event)"
+                placeholder="--:--" 
+                [ngModel]="element.from | date: 'HH:mm'"
+                (ngModelChange)="onTimeChange($event, element, i + 1 + ': From')"
+                [disableClick]="true"
+                maxlength="5"
+                
+              >
+              <ngx-material-timepicker-toggle matSuffix [for]="picker"></ngx-material-timepicker-toggle>
+              <ngx-material-timepicker #picker></ngx-material-timepicker>
+              
+            </mat-form-field>
+            
+          <!-- </div> -->
           <mat-error *ngIf="element.from == '' && !operation_hide" class="error-message">
             "From" field is required
           </mat-error>
@@ -63,6 +85,7 @@
             </mat-error>
           <!-- </ng-template> -->
       </ng-template>
+        </div>
       </div>
     </ng-container>
         <!-- <ng-container *ngIf="i < combinedDataSource.length - 3; else displayFrom">
@@ -79,7 +102,7 @@
       <th mat-header-cell *matHeaderCellDef> To </th>
       <td mat-cell *matCellDef="let element; let i = index">
         <ng-container *ngIf="i < combinedDataSource.length - 2 && !operation_hide && !isView; else displayTo">
-            <input
+            <!-- <input
               matInput
               type="time"
               name="to"
@@ -87,18 +110,42 @@
               (keydown)="disableManualInput($event)"
               (input)="onTimeChange($event, element, i + 1 + ': To')"
               [disabled]="isView || operation_hide"
-            />
+            /> -->
 
-        </ng-container>
+            <div class="toggle-example">
+              <mat-form-field>
+                <input 
+                  matInput 
+                  class="timepicker"
+                  [ngxTimepicker]="picker" 
+                  [format]="24" 
+                  (input)="reformat($event)"
+                  placeholder="--:--" 
+                  [ngModel]="element.to | date: 'HH:mm'"
+                  (ngModelChange)="onTimeChange($event, element, i + 1 + ': To')"
+                  [disableClick]="true"
+                  maxlength="5"
+                  
+                >
+                <ngx-material-timepicker-toggle matSuffix [for]="picker"></ngx-material-timepicker-toggle>
+                <ngx-material-timepicker #picker></ngx-material-timepicker>
+                
+              </mat-form-field>
+              
+            <!-- </div> -->
+
+        
         <mat-error *ngIf="element.to == '' && !operation_hide && !isShiftComplete" class="error-message">
           "To" field is required
         </mat-error>
+        </div>
+      </ng-container>
         <ng-template #displayTo>
           <span [ngClass]="{'bold-16': element.to === 'Running:' || element.to === 'Total Minutes:'}">
             {{ element.to === 'Running:' || element.to === 'Total Minutes:' ? element.to : (element.to | date: 'hh:mm a') }}
           </span>
         </ng-template>
-        
+      
       </td>
     </ng-container>
 
@@ -185,7 +232,7 @@
         <!-- From Field -->
     <!-- <mat-form-field appearance="fill"> -->
       <ng-container>
-      <input
+      <!-- <input
         matInput
         type="time"
         name="from"
@@ -193,7 +240,28 @@
         (keydown)="disableManualInput($event)"
         (change)="onTimeChange($event, newLog)"
         [disabled]="isView || operation_hide"
-      />
+      /> -->
+      <div class="toggle-example">
+            <mat-form-field>
+              <input 
+                matInput 
+                class="timepicker"
+                name="from"
+                [ngxTimepicker]="picker" 
+                [format]="24" 
+                (input)="reformat($event)"
+                placeholder="--:--" 
+                [ngModel]="newLog.from | date: 'HH:mm'"
+                (ngModelChange)="onTimeChange($event, newLog, 'from')"
+                [disableClick]="true"
+                maxlength="5"
+                
+              >
+              <ngx-material-timepicker-toggle matSuffix [for]="picker"></ngx-material-timepicker-toggle>
+              <ngx-material-timepicker #picker></ngx-material-timepicker>
+              
+            </mat-form-field>
+      </div>
     </ng-container>
     <div *ngIf="!operation_hide" class="error-message">
       <mat-error *ngIf="isPeriodAccountedFor" class="error-message">
@@ -229,14 +297,35 @@
 
   <div style="margin-bottom: 20px;">
     <ng-container>
-      <input
+      <!-- <input
         matInput
         type="time"
         name="to"
         [value]="newLog.to | date: 'HH:mm'"
         (keydown)="disableManualInput($event)"
-        (change)="onTimeChange($event, newLog)"
-        [disabled]="isView || operation_hide">
+        (change)="onTimeChange($event, newLog, 'to')"
+        [disabled]="isView || operation_hide"> -->
+              <div class="toggle-example">
+            <mat-form-field>
+              <input 
+                matInput 
+                class="timepicker"
+                name="to"
+                [ngxTimepicker]="picker" 
+                [format]="24" 
+                (input)="reformat($event)"
+                placeholder="--:--" 
+                [ngModel]="newLog.to | date: 'HH:mm'"
+                (ngModelChange)="onTimeChange($event, newLog, 'to')"
+                [disableClick]="true"
+                maxlength="5"
+                
+              >
+              <ngx-material-timepicker-toggle matSuffix [for]="picker"></ngx-material-timepicker-toggle>
+              <ngx-material-timepicker #picker></ngx-material-timepicker>
+              
+            </mat-form-field>
+      </div>
 
     </ng-container>
     <mat-error *ngIf="showTimeError" class="error-message">

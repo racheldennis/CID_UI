@@ -1,4 +1,4 @@
-import { APP_INITIALIZER, NgModule } from '@angular/core';
+import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, LOCALE_ID, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HTTP_INTERCEPTORS, HttpClientModule, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
@@ -36,7 +36,7 @@ import { FooterComponent } from './footer/footer.component';
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, MatNativeDateModule } from '@angular/material/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { NgxMatDatetimePickerModule, NgxMatDatetimepicker, NgxMatNativeDateModule, NgxMatTimepickerModule } from '@angular-material-components/datetime-picker';
+import { NGX_MAT_DATE_FORMATS, NgxMatDatetimePickerModule, NgxMatDatetimepicker, NgxMatNativeDateModule, NgxMatTimepickerModule } from '@angular-material-components/datetime-picker';
 import { MatDatepickerInput, MatDatepickerModule, MatDatepickerToggle } from '@angular/material/datepicker';
 import { MatMomentDateModule } from '@angular/material-moment-adapter';
 import { NgxMatMomentModule } from '@angular-material-components/moment-adapter';
@@ -50,7 +50,14 @@ import { ConfirmationDialogComponent } from './confirmation-dialog/confirmation-
 import { redirectOnRefresh } from '../app-initializer';
 import { MomentDateAdapter } from '@angular/material-moment-adapter';
 import * as _moment from 'moment';
-import { LoggerModule, NgxLoggerLevel } from 'ngx-logger';
+// import {NgxMatTimepickerModule} from 'ngx-mat-timepicker';
+import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
+
+
+
+const lang = 'en-US';
+
+// import { LoggerModule, NgxLoggerLevel } from 'ngx-logger';
 
 
 // const moment = _moment;
@@ -110,7 +117,6 @@ import { LoggerModule, NgxLoggerLevel } from 'ngx-logger';
         NgxMatDatetimePickerModule,
         NgxMatNativeDateModule,
         MatDatepickerModule,
-        NgxMatTimepickerModule,
         NgxMatNativeDateModule,
         MatDatepickerInput,
         MatDatepickerToggle,
@@ -124,12 +130,17 @@ import { LoggerModule, NgxLoggerLevel } from 'ngx-logger';
         MatPaginatorModule,
         MatSortModule,
         HttpClientModule,
+        NgxMatTimepickerModule,
+        NgxMaterialTimepickerModule,
+        MatMomentDateModule
         // LoggerModule.forRoot({
         //   level: NgxLoggerLevel.DEBUG, 
         //   serverLoggingUrl: '/api/logs',
         //   disableConsoleLogging: false,
         // }),
-      ], providers: [
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
         BaseApiUrl,
         AuthService,
         ShiftsComponent,
@@ -140,10 +151,44 @@ import { LoggerModule, NgxLoggerLevel } from 'ngx-logger';
             deps: [Router],
             multi: true
         },
+        // { provide: LOCALE_ID, useValue: lang },
         {
             provide: DateAdapter,
             useClass: MomentDateAdapter,
             deps: [MAT_DATE_LOCALE],
+          },
+          {
+            provide: MAT_DATE_FORMATS,
+            useValue: {  parse: {
+              dateInput: 'YYYY-MM-DD',
+            },
+            display: {
+              dateInput: 'YYYY-MM-DD',
+              monthYearLabel: 'MMM YYYY',
+              dateA11yLabel: 'LL',
+              monthYearA11yLabel: 'MMMM YYYY',
+            },
+          },
+          },
+          {
+            provide: NGX_MAT_DATE_FORMATS,
+            useValue: {  
+            parse: {
+              dateInput: 'YYYY-MM-DD HH:mm:ss',
+              monthInput: 'MMM YYYY',
+              timeInput: 'HH:mm:ss',
+              datetimeInput: 'YYYY-MM-DD HH:mm:ss',
+            },
+            display: {
+              dateInput: 'YYYY-MM-DD HH:mm:ss',
+              monthInput: 'MMM YYYY',
+              timeInput: 'HH:mm:ss',
+              datetimeInput: 'YYYY-MM-DD HH:mm:ss',
+              monthYearLabel: 'YYYY MMMM',
+              dateA11yLabel: 'LL',
+              monthYearA11yLabel: 'MMM YYYY',
+              popupHeaderDateLabel: 'MMM DD, ddd',
+            }}
           },
           // { provide: MAT_DATE_FORMATS, useValue: MY_FORMATS },
         

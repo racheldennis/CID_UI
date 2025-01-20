@@ -11,12 +11,12 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dial
 import { DatePipe } from '@angular/common';
 import { AuthService } from '../services/CPCH_API/auth.service';
 import { SaveChangesService } from '../services/save-changes.service';
-import { NgModel } from '@angular/forms';
+import { FormBuilder, FormControl, NgModel } from '@angular/forms';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
-import moment from 'moment';
 import { MatSort } from '@angular/material/sort';
 import { CoalUsageService } from '../services/CPCH_API/coal-usage.service';
+import moment from 'moment';
 
 export interface BlendChange {
   changedOn: string;
@@ -45,7 +45,7 @@ export interface BlendData
   selector: 'app-blend-change',
   templateUrl: './blend-change.component.html',
   styleUrls: ['./blend-change.component.css'],
-  providers: [DatePipe]
+  providers: [],
 })
 export class BlendChangeComponent implements OnInit {
   operation_hide = true;

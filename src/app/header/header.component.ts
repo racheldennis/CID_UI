@@ -164,7 +164,8 @@ export class HeaderComponent implements OnInit {
 
     // Set up an interval to update the current date and time every second
     setInterval(() => {
-      this.current_DateTime = moment().format('ddd MMM Do YYYY h:mm:ss A'); // Format the date and time
+      this.current_DateTime = moment().format('ddd MMM Do YYYY HH:mm:ss '); // Format the date and time
+      // this.current_DateTime = moment().format('ddd MMM Do YYYY h:mm:ss A'); // Format the date and time
     }, 1000);
 
     this.getUserName(); // Fetch the username from the authService

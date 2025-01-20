@@ -56,6 +56,7 @@ table {
   flex: 1; 
   /* display: flex; */
   /* display: grid; */
+
   flex-direction: column; 
   justify-content: stretch; 
 
@@ -117,6 +118,10 @@ table {
   border: 1px solid red;
 }
 
+.default-card {
+  background-color: #FFFF; /* Default white */
+}
+
 /* .button_field {
   background-color: limegreen;
   color: white;
@@ -127,8 +132,17 @@ table {
   color: darkgray !important;
 } */
 
+.radio-buttons-section {
+  flex: 2; /* Make this section take up twice the space of the comment box */
+}
+
 .comment-box-section {
   flex: 1; /* Comment box takes up less space */
+}
+
+.vertical-radio-group {
+  display: flex;
+  flex-direction: column;
 }
 
 .full-width mat-form-field {
@@ -136,3 +150,33 @@ table {
   height: 100%; /* Ensure the textarea takes up full height */
   margin-top: 8px; /* Add some spacing above the textarea */
 }
+
+.mat-mdc-text-field-wrapper {
+    background-color: mistyrose; /* Background color */
+    border: 1px solid red; /* Red border */
+    border-radius: 4px; /* Optional for rounded corners */
+  }
+
+  .mat-mdc-text-field-wrapper .mdc-text-field .mdc-text-field--filled .mdc-text-field--invalid{
+  background-color: mistyrose;
+  border: 1px solid red;
+  }
+
+  .invalid-field {
+
+    .mdc-text-field--filled:not(.mdc-text-field--disabled) {
+      background-color: mistyrose !important;
+    }
+    --mdc-filled-text-field-container-color: red;
+    .mat-mdc-text-field-wrapper {
+      background-color: mistyrose; /* Background color */
+      border: 1px solid red; /* Red border */
+      border-radius: 4px; /* Optional for rounded corners */
+    }
+  }
+  
+
+
+
+
+

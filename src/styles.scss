@@ -109,6 +109,29 @@ html {
     flex-shrink: 0;
   }
 
+  .mat-cell, .mat-header-cell {
+    white-space: nowrap; /* Prevents text from wrapping */
+    overflow: hidden;    /* Hides overflowing content */
+    text-overflow: ellipsis; /* Adds '...' for overflowed text */
+  }  
+
+  .mat-datepicker-content {
+    box-shadow: 0 2px 4px -1px #0003, 0 4px 5px #00000024, 0 1px 10px #0000001f;
+    background-color: #fff; 
+     color: #000000de;
+  }
+  
+  .mat-calendar-body-selected {
+    /* background-color: #007f51;
+    color: #fff; */
+  }
+  
+  .mat-calendar-body-cell-content {
+    border: none !important;
+  }
+
+  
+
   // .mdc-data-table__cell {
   //   font-family: "Roboto", sans-serif !important;
   // font-weight: 400 !important;
@@ -131,7 +154,59 @@ html {
 
   /* styles.css */
 
+  * {
+    --mdc-filled-text-field-disabled-label-text-color: var(--mdc-filled-text-field-label-text-color);
+    --mdc-filled-text-field-disabled-input-text-color: var(--mdc-filled-text-field-input-text-color);
+    --mat-select-disabled-trigger-text-color: var(--mat-select-trigger-text-color);
+    --mat-form-field-disabled-input-text-placeholder-color: var(--mdc-filled-text-field-label-text-color); 
+  } 
 
+  .timepicker__header {
+    background-color: #536dfe !important;
+}
+
+  .timepicker {
+    --button-color: #536dfe;
+    --dial-background-color: #536dfe;
+    --dial-editable-active-color: #536dfe;
+    --clock-hand-color: #536dfe;
+  }
+
+  .mat-mdc-raised-button[disabled], .mat-mdc-raised-button.mat-mdc-button-disabled {
+    cursor: default;
+    pointer-events: auto !important;
+}
+.mdc-button:disabled {
+    pointer-events: auto !important;
+}
+  
+.timepicker-wrapper {
+  display: flex;
+  justify-content: center; /* Center-align horizontally */
+  align-items: center; /* Center-align vertically */
+  height: 100%; /* Ensure it takes the full height of the cell */
+}
+
+.timepicker-overlay {
+  z-index: 10000000 !important;
+}
+
+.timepicker-backdrop-overlay {
+  z-index: 10000000 !important;
+}
+
+.loading-spinner-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 300px; /* Adjust based on your card/table height */
+  }
+
+.mat-mdc-dialog-surface {
+  overflow-y: none;
+}
+  
+  
 
 
   

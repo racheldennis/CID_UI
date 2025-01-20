@@ -67,7 +67,8 @@ export interface CoalRunSupplyModel {
   EVENT_MIN: string,
   TONS: string,
   COMNT: string,
-  SEQ_ID: string
+  SEQ_ID: string,
+  GEN_EST: string
 }
 
 export interface CoalScraprLogModel {

@@ -23,7 +23,9 @@ interface HistoricalData {
   moisture: string;
   user: string;
   comment: string | null;
-  action: string;
+  action: string,
+  // [key: string]: any
+
 }
 
 @Component({
@@ -309,6 +311,18 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   }
   }
 
+  // editRow(userObj: any){
+  //   if (userObj.isEdit = false || !userObj.isEdit){
+  //     this.dataSource.data.forEach(element =>{
+  //       element['isEdit'] = false;
+  //     });
+  //     userObj.isEdit = true;
+  //   }
+  //   else {
+  //     userObj.isEdit = false;
+  //   }
+
+  // }
   // delete log from historical data
   async deleteRow(element: HistoricalData): Promise<void> {
     const confirmed = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Coal Bulk Moisture');

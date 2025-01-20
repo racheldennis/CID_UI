@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, TemplateRef, enableProdMode } from '@angular/core';
+import { Component, OnInit, OnDestroy, TemplateRef} from '@angular/core';
 import { Subscription, from, Observable, of } from 'rxjs';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
@@ -12,7 +12,7 @@ import { SaveChangesService } from '../services/save-changes.service';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 import moment from 'moment';
 import { TabService } from '../services/tab.service';
-import { FormControl } from '@angular/forms';
+import { FormControl, Validators } from '@angular/forms';
 
 
 interface CP3 {
@@ -51,7 +51,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
 
 
   cp3: CP3[] = [];
-  displayedColumns: string[] = ['from', 'to', 'eventMinutes', 'tons', 'comment', 'deliveredOn', 'operator'];
+  displayedColumns: string[] = ['from', 'to', 'eventMinutes', 'tons', 'comment', 'operator'];
   showTimeError: boolean = false;
   isShiftComplete: boolean = false;
 
@@ -114,6 +114,10 @@ export class CokePlant3Component implements OnInit, OnDestroy {
      ) { }
 
   ngOnInit(): void { 
+    this.timeControl = new FormControl('', [
+      Validators.required,       // Make sure the field is not empty
+      Validators.pattern(/^([01]?[0-9]|2[0-3]):([0-5]?[0-9])$/) // Validate HH:mm format
+    ]);
     // // Access query parameter 'q'
     // this.route.queryParams.subscribe((params: Params) => {
     //   this.searchTerm = params['q']; });
@@ -405,7 +409,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
             tons: +item.TONS,
             comment: typeof item.COMNT === 'object' ? '' : item.COMNT,
             operator: { emplNo: item.EMPL_NO, emplName: '' },
-            deliveredOn: item.UPD_EDT, // Keep deliveredOn as a string
+            deliveredOn: item.GEN_EST, // Keep deliveredOn as a string
             action: true,
           }));
   
@@ -469,84 +473,245 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   disableManualInput(event: KeyboardEvent): void {
     event.preventDefault(); // Prevent all keypresses
   }
-  
 
-    onTimeChange(event: any, element: any, unsavedData?: string) {
-    console.log('element.from', element.from);
-    const input = event.target as HTMLInputElement;
-    const newTime = input.value; // 'HH:mm' value from the input
-    const timeType = input.name; // 'from' or 'to'
-    // console.log(timeType);
-  
-    const currentDate = new Date();
-    currentDate.setSeconds(0,0);
-    const dateString = currentDate.toISOString().split('T')[0]; // 'YYYY-MM-DD'
-  
-    // Combine the date with the new time value
-    const formattedDateTime = `${dateString}T${newTime}:00`; // 'YYYY-MM-DDTHH:mm:ss'
+// formats form-field to input time and automatically adjusts according to input with --:-- format
+reformat(event: any): void {
+  if (event.data) { // Only process input if a new character is entered
+    let input = event.target.value;
 
+    // Remove all colons
+    input = input.replace(/:/g, '');
 
-    // if (!input.value) {
-    //   console.log('The input is blank.');
-    //   // Add additional logic here if needed
-    // } else {
-    //   console.log('Input value:', input.value);
-    // }
-  
-    if (timeType == 'from') {
-      newTime !== '' ? (element.from = formattedDateTime) : (element.from = '');
-    } else if (timeType == 'to') {
-      newTime !== '' ? (element.to = formattedDateTime) : (element.to = '');
+    // If the input length is 2 and the second digit is '0', auto-correct it to '0(digit):00'
+
+    if (input.length === 2 && input[0] !== '0' && (input[0] != '1' && input[0] != '2')) {
+      input = '0' + input[0] +  + input[1] + '0';
     }
-  
-    console.log('Time changed:', formattedDateTime);
-  
-    if (element.from && element.to) {
-      // Parse 'from' and 'to' as Date objects
-      const fromDate = new Date(element.from);
-      let toDate = new Date(element.to);
-
-      console.log('element.from, element.to', element.from, element.to);
-      console.log('fromdate, todate', fromDate, toDate);
-      // Handle the case where 'to' occurs after midnight
-      console.log('Before if check:', fromDate, toDate);
-
-      if (fromDate.getTime() > toDate.getTime() && this.is12AMBetween(fromDate, toDate)) { 
-        // toDate.setDate(toDate.getDate() + 1);
-        // console.log('Inside if block:', toDate.toISOString());
-        element.to = toDate.toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
-        this.timeError = false;
-      } else {
-        // console.log('Inside else block:', fromDate, toDate);
-        this.timeError = (element.from > element.to) || this.calculateDiffInTime(element.from, element.to) >= 360 || (this.calculateDiffInTime(element.from, element.to) == 1440 || this.calculateDiffInTime(element.from, element.to) == 0);
-        // console.log('timeerror', element.from > element.to, this.calculateDiffInTime(element.from, element.to) > 360);
-      }
-
-
-    } else {
-      this.timeError = false;
+    // else if (input.length === 2 && (input[0] == '1' || input[0] == '2')){
+    else if (input.length === 2) {
+      input = input + '00';
     }
-  
-    console.log('element.from', element.from);
-    console.log('element.to', element.to);
-    console.log('TimeError', this.timeError);
 
-    // this.isPeriodAccountedFor = this.coalRunSupplyService.isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, this.newLog.from, this.newLog.to);
-      this.coalRunSupplyService.isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, element.from, element.to).subscribe(isAccounted=> {
-        this.isPeriodAccountedFor = isAccounted;
-        console.log('isPeriodAccountedFor',this.shiftRptNo, element.from, element.to, this.isPeriodAccountedFor);
-      });
+    // If the input length is more than 2, only keep the first two digits and add a colon
+    if (input.length > 2) {
+      input = input.substring(0, 2) + ':' + input.substring(2, 4);
+    }
 
-    
-
-    // console.log('dialogIsOpen',this.dialogIsOpen);
-
-    this.saveChangesService.setUnsavedChanges(true, unsavedData);
-    console.log('Unsavedchanges true' + unsavedData);
-
-    // this.isFormChanged = true;
-
+    // Ensure the value is truncated to a valid time format (HH:mm)
+    event.target.value = input.substring(0, 5);
   }
+}
+
+// onTimeChange(event: any, element: any, unsavedData?: string) {
+//   console.log('element.from', element.from);
+//   const input = event.target as HTMLInputElement;
+//   const newTime = input.value; // 'HH:mm' value from the input
+//   const timeType = input.name; // 'from' or 'to'
+//   // console.log(timeType);
+
+//   const currentDate = new Date();
+//   currentDate.setSeconds(0,0);
+//   const dateString = currentDate.toISOString().split('T')[0]; // 'YYYY-MM-DD'
+
+//   // Combine the date with the new time value
+//   const formattedDateTime = `${dateString}T${newTime}:00`; // 'YYYY-MM-DDTHH:mm:ss'
+
+
+//   // if (!input.value) {
+//   //   console.log('The input is blank.');
+//   //   // Add additional logic here if needed
+//   // } else {
+//   //   console.log('Input value:', input.value);
+//   // }
+
+//   if (timeType == 'from') {
+//     newTime !== '' ? (element.from = formattedDateTime) : (element.from = '');
+//   } else if (timeType == 'to') {
+//     newTime !== '' ? (element.to = formattedDateTime) : (element.to = '');
+//   }
+
+//   console.log('Time changed:', formattedDateTime);
+
+//   if (element.from && element.to) {
+//     // Parse 'from' and 'to' as Date objects
+//     const fromDate = new Date(element.from);
+//     let toDate = new Date(element.to);
+
+//     console.log('element.from, element.to', element.from, element.to);
+//     console.log('fromdate, todate', fromDate, toDate);
+//     // Handle the case where 'to' occurs after midnight
+//     console.log('Before if check:', fromDate, toDate);
+
+//     if (fromDate.getTime() > toDate.getTime() && this.is12AMBetween(fromDate, toDate)) { 
+//       // toDate.setDate(toDate.getDate() + 1);
+//       // console.log('Inside if block:', toDate.toISOString());
+//       element.to = toDate.toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
+//       this.timeError = false;
+//     } else {
+//       // console.log('Inside else block:', fromDate, toDate);
+//       this.timeError = (element.from > element.to) || this.calculateDiffInTime(element.from, element.to) >= 360 || (this.calculateDiffInTime(element.from, element.to) == 1440 || this.calculateDiffInTime(element.from, element.to) == 0);
+//       // console.log('timeerror', element.from > element.to, this.calculateDiffInTime(element.from, element.to) > 360);
+//     }
+
+
+//   } else {
+//     this.timeError = false;
+//   }
+
+//   console.log('element.from', element.from);
+//   console.log('element.to', element.to);
+//   console.log('TimeError', this.timeError);
+
+//   // this.isPeriodAccountedFor = this.coalRunSupplyService.isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, this.newLog.from, this.newLog.to);
+//     this.coalRunSupplyService.isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, element.from, element.to).subscribe(isAccounted=> {
+//       this.isPeriodAccountedFor = isAccounted;
+//       console.log('isPeriodAccountedFor',this.shiftRptNo, element.from, element.to, this.isPeriodAccountedFor);
+//     });
+
+  
+
+//   // console.log('dialogIsOpen',this.dialogIsOpen);
+
+//   this.saveChangesService.setUnsavedChanges(true, unsavedData);
+//   console.log('Unsavedchanges true' + unsavedData);
+
+//   // this.isFormChanged = true;
+
+// }
+
+
+
+onTimeChange(event: any, element: any, unsavedData?: string) {
+  console.log('element.from', element.from, event, typeof event, element.seqId);
+  // const input = event.target as HTMLInputElement;
+  let newTime = event.trim(); // 'HH:mm' value from the input
+
+  if (newTime == '24:00'){
+    newTime = '00:00';
+  }
+
+  if (newTime.length === 1 && newTime[0] == '0') {
+    newTime = '00:00';
+  }
+  if (newTime.length === 1 && newTime[0] !== '0') {
+    newTime = '0' + newTime[0];
+  }
+
+  let timeType = '';
+
+  if (element.seqId == ''){ // if new coal run
+    timeType = unsavedData?.includes('from')? 'from' : 'to';
+    unsavedData = undefined;
+  }
+  else{ // adjusting existing data
+    timeType = unsavedData?.includes('From')? 'from' : 'to';
+  }
+
+  // console.log(timeType);
+
+  console.log('TIME TYPE', timeType);
+  const currentDate = new Date();
+  currentDate.setSeconds(0,0);
+  // date of current shift date
+  const dateString = this.shiftDate != null ? this.shiftDate.split('T')[0] : currentDate.toISOString().split('T')[0]; // 'YYYY-MM-DD'
+  // time of current shift date
+  const timeString = this.shiftDate != null ? this.shiftDate.split('T')[1] : currentDate.toISOString().split('T')[1]; // 'YYYY-MM-DD'
+  // Combine the date with the new time value
+  const formattedDateTime = `${dateString}T${newTime}:00`; // 'YYYY-MM-DDTHH:mm:ss'
+
+
+  // if (!input.value) {
+  //   console.log('The input is blank.');
+  //   // Add additional logic here if needed
+  // } else {
+  //   console.log('Input value:', input.value);
+  // }
+
+  if (timeType == 'from') {
+    newTime !== '' ? (element.from = formattedDateTime) : (element.from = '');
+  } else if (timeType == 'to') {
+    newTime !== '' ? (element.to = formattedDateTime) : (element.to = '');
+  }
+
+  console.log('Time changed:', formattedDateTime);
+
+  const fromDate = new Date(element.from);
+  let currentShiftDate = new Date(this.shiftDate !== null ? this.shiftDate : '');
+  currentShiftDate.setMinutes(currentShiftDate.getMinutes() - 30); // subtracts 30 mins from current shift time
+  
+  if (element.from && element.to) {
+    // Parse 'from' and 'to' as Date objects
+    
+    let toDate = new Date(element.to);
+
+    console.log('element.from, element.to, currentShiftDate', element.from, element.to, this.shiftDate);
+    console.log('fromdate, todate, currentShiftDate', fromDate, toDate, currentShiftDate);
+    // Handle the case where 'to' occurs after midnight
+    console.log('Before if check:', fromDate, toDate);
+
+    if (currentShiftDate > fromDate){ // checks if shift date is greater than from date 
+      fromDate.setDate(fromDate.getDate() + 1); // if time is after midnight and date is the same as current shift date, date is added by 1
+      element.from = fromDate.toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
+    }
+    if (currentShiftDate > toDate){ // checks if shift date is greater than to date 
+      toDate.setDate(toDate.getDate() + 1);
+      element.to = toDate.toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
+
+    }
+
+    // console.log('fromdate, todate, currentShiftDate', fromDate, toDate, currentShiftDate);
+    
+    // console.log('TIME DIFF', fromDate.getTime(), toDate.getTime(), fromDate.getTime() > toDate.getTime());
+
+    // console.log('CHECK FROM', currentShiftDate.getTime(), fromDate.getTime(), currentShiftDate.getTime() < fromDate.getTime());
+
+    // console.log('CHECK TO', currentShiftDate.getTime(), toDate.getTime(), currentShiftDate.getTime() < toDate.getTime());
+
+    // console.log('is12AMBetween', this.is12AMBetween(fromDate, toDate));
+
+    if (fromDate.getTime() > toDate.getTime() && this.is12AMBetween(fromDate, toDate)) { 
+      // toDate.setDate(toDate.getDate() + 1);
+      // console.log('Inside if block:', toDate.toISOString());
+      element.to = toDate.toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
+      this.timeError = false;
+    } else {
+      // console.log('Inside else block:', fromDate, toDate);
+      this.timeError = (element.from > element.to) || this.calculateDiffInTime(element.from, element.to) >= 360 || (this.calculateDiffInTime(element.from, element.to) == 1440 || this.calculateDiffInTime(element.from, element.to) == 0);
+      // console.log('timeerror', element.from > element.to, this.calculateDiffInTime(element.from, element.to) > 360);
+    }
+
+
+  } else {
+    if (currentShiftDate > fromDate){
+      fromDate.setDate(fromDate.getDate() + 1);
+      element.from = fromDate.toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
+    }
+    this.timeError = false;
+  }
+
+  console.log('element.from', element.from);
+  console.log('element.to', element.to);
+  console.log('TimeError', this.timeError);
+
+  // this.isPeriodAccountedFor = this.coalRunSupplyService.isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, this.newLog.from, this.newLog.to);
+    this.coalRunSupplyService.isPeriodAccountedFor(this.shiftRptNo == null ? 0 : this.shiftRptNo, element.from, element.to).subscribe(isAccounted=> {
+      this.isPeriodAccountedFor = isAccounted;
+      console.log('isPeriodAccountedFor',this.shiftRptNo, element.from, element.to, this.isPeriodAccountedFor);
+    });
+
+  
+
+  // console.log('dialogIsOpen',this.dialogIsOpen);
+
+  this.saveChangesService.setUnsavedChanges(true, unsavedData);
+  if (unsavedData == undefined){ // if unsaveddata is undefined then there is no unsaved changes
+    this.saveChangesService.setUnsavedChanges(false);
+  }
+  console.log('Unsavedchanges true' + unsavedData);
+
+  // this.isFormChanged = true;
+
+}
 
   // Helper function to check if 12 AM falls between or matches toDate
   is12AMBetween(fromDate: Date, toDate: Date): boolean {
@@ -570,7 +735,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
   // updates COMPL_FLG for Coal shift table if there is still required values needed for this tab
   onDataChange(isDataIncomplete: boolean) {
     // Update the tab status based on the isDataIncomplete value
-    this.tabService.setTabStatus(isDataIncomplete, '/coke-plant-3');
+    this.tabService.setTabStatus(isDataIncomplete, '/coke-plant-2');
   
     if (this.shiftRptNo !== null) {
       let flag = isDataIncomplete ? 'N' : 'Y';

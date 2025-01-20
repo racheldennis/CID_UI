@@ -553,7 +553,8 @@ addNewLog(): void {
       coal: { COAL_CD: '', SHORT_DESC: '' },
       loadTime: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
       equip: { COAL_EQUIP_CD: '', COAL_EQUIP_NAME: '' },
-      operator: ''
+      operator: '',
+      // comment: ''
     };
   }
   
