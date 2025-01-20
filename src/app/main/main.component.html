@@ -32,12 +32,21 @@ COMPLETE
   (click)="completeShiftLog()">
   COMPLETE
 </button>
+<button 
+  mat-raised-button 
+  *ngIf="!operation_hide && !isView" 
+  type="button" 
+  class="button_field" 
+  [disabled]="isBuildUpConditionRequired || isVacTruckConditionRequired || isRubberSideConditionRequired" 
+  [matTooltip]="
+  isBinValid ? 'Save All EXCEPT Coal Usage' :
+  (isBuildUpConditionRequired || isVacTruckConditionRequired || isRubberSideConditionRequired) ? 'Required Values not provided' : 'Save All'"
+  color="primary"
+  (click)="saveAll()">
+  SAVE
+</button>
 
-<div style="display: flex; justify-content: flex-end; width: 100%;">
-  <mat-label style="font-weight: bold; padding: 10px">
-    Shift Date: <span style="color: orangered;">{{ this.shiftDate | date: 'yyyy-MM-dd hh:mm:ss a' }}</span>
-  </mat-label>
-</div>
+
 </div>
 
 
@@ -124,7 +133,7 @@ COMPLETE
     </div>
 
       <div class="section">
-        <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="saveComment()"> Save Comment</button>
+        <!-- <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="saveComment()"> Save Comment</button> -->
 
         <h3 #h3Element>Shift Comment</h3>
 
@@ -141,7 +150,7 @@ COMPLETE
     </div>
   </div>
 
-  <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || !isBinValid" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="updateCoalUsage()"> Save Coal Usage</button>
+  <!-- <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isBinValid" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="saveCoalUsage()"> Save Coal Usage</button> -->
 
   <h3 #h3Element>Coal Usage</h3>
   <table mat-table [dataSource]="coalUsage" class="mat-elevation-z8">
@@ -174,7 +183,7 @@ COMPLETE
       <th mat-header-cell *matHeaderCellDef style="width: 14%"> Bin </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
-        <mat-form-field>
+        <mat-form-field [ngClass]="{'invalid-field': isBinValid}">
           <mat-label>Bin</mat-label>
           <mat-select [(ngModel)]="row.bin" (selectionChange)="onInputChange('Coal Usage ' + (i + 1) + ': Bin')"  [disabled]="isView || operation_hide" required>
             <mat-option *ngFor="let bin of bins" [value]="bin">{{ bin }}</mat-option>
@@ -211,7 +220,7 @@ COMPLETE
       </div>
       <ng-template #coalUsageDisplay>
         {{ row.coalFlw }}
-        <mat-error *ngIf="row.coalFlw == '' && !operation_hide && isBinValid" class="error-message">
+        <mat-error *ngIf="row.coalFlw == '' && !operation_hide && !isBinValid" class="error-message">
           "Coal Flowability" field is required
         </mat-error>
       </ng-template>
@@ -231,7 +240,7 @@ COMPLETE
       </div>
       <ng-template #coalUsageDisplay>
         {{ row.comment }}
-        <!-- <mat-error *ngIf="row.comment == '' && !operation_hide && isBinValid" class="error-message">
+        <!-- <mat-error *ngIf="row.comment == '' && !operation_hide && !isBinValid" class="error-message">
           "Comment" field is required
         </mat-error> -->
       </ng-template>
@@ -370,7 +379,7 @@ COMPLETE
     <mat-row *matRowDef="let row; columns: coalRunColumns;"></mat-row>
   </mat-table>
   
-      <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isBuildUpConditionRequired" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="saveHammerMill()"> Save Hammer Mill</button>
+      <!-- <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isBuildUpConditionRequired" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="saveHammerMill()"> Save Hammer Mill</button> -->
   <h3 #h3Element>Hammer Mill</h3>
     <div class="main-flex" >
 
@@ -454,7 +463,7 @@ COMPLETE
     <div class="section">
 
       <h3 #h3Element>Coal Build Up       
-      <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isVacTruckConditionRequired" color="accent" class="add-button" style="float: right; " (click)="saveCoalBuildUp()"> Save </button>
+      <!-- <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isVacTruckConditionRequired" color="accent" class="add-button" style="float: right; " (click)="saveCoalBuildUp()"> Save </button> -->
       </h3>
 
       <mat-card-content class="mat-elevation-z8" [ngStyle]="{'padding-bottom': '5px', 'background-color': '#FFFF' }">
@@ -498,7 +507,7 @@ COMPLETE
   <div class="section">
 
     <h3 #h3Element>Conveyor Belts
-    <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isRubberSideConditionRequired" color="accent" class="add-button" style="float: right;" (click)="saveConveyorBelts()"> Save </button>
+    <!-- <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isRubberSideConditionRequired" color="accent" class="add-button" style="float: right;" (click)="saveConveyorBelts()"> Save </button> -->
     </h3>
 
     <mat-card class="row">
