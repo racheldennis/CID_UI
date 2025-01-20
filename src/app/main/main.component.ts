@@ -434,7 +434,7 @@ selectedCokePlantNo: number = 0;
   
 // when there is an input change it is stored in the service so it keeps track when user decides to leave page
   onInputChange(unsavedData?: string): void {
-  
+
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
     console.log('Unsavedchanges true' + unsavedData);
   }
@@ -483,11 +483,11 @@ selectedCokePlantNo: number = 0;
   // checks if all required values are saved for Coal Usage
   get isBinValid(): boolean {
     if (this.binSaved){
-      return (this.coalUsage.every(row => row.coalFlw))
+      return !(this.coalUsage.every(row => row.coalFlw))
       //  && (this.coalUsage.every(row => row.comment))
     }
     else {
-      return this.coalUsage.every(row => row.bin);
+      return !(this.coalUsage.every(row => row.bin));
     }
   }
   
@@ -557,7 +557,7 @@ selectedCokePlantNo: number = 0;
   }
 
   // updates all coal Usage logs (entire coal usage table) according to new input changes
-  updateCoalUsage() {
+  saveCoalUsage() {
     if (this.shiftRptNo !== null) {
       const updateCoalUsage = this.convertCoalUsageToModel(this.coalUsage, this.shiftRptNo);
       this.coalUsageService.updatesData(updateCoalUsage
@@ -650,16 +650,16 @@ console.log('Deleting log:', element);  }
   coalRunColumns: string[] = ['type', 'minutes', 'tons'];
 
   hammerMill = {
-    chuteCleaning: false,
+    chuteCleaning: '',
     chuteCleaningCmnt: '',
-    pantLegChuteCleaning: false,
-    pantLegChuteCleaningCmnt: '',
+    // pantLegChuteCleaning: false,
+    // pantLegChuteCleaningCmnt: '',
     buildUpCondition: '',
     comment: ''
   };
 
   coalBuildUp = {
-    vacTruckUsed: false,
+    vacTruckUsed: '',
     areasCleaned: '',
     buildUpCondition: ''
   };
@@ -793,12 +793,13 @@ console.log('Deleting log:', element);  }
 
       // Check if build-up condition is required based on checkboxes
     get isBuildUpConditionRequired(): boolean {
-      return (this.hammerMill.chuteCleaning || this.hammerMill.pantLegChuteCleaning) && !this.hammerMill.buildUpCondition;
+      // return (this.hammerMill.chuteCleaning || this.hammerMill.pantLegChuteCleaning) && !this.hammerMill.buildUpCondition;
+      return (this.hammerMill.chuteCleaning !== '') && !this.hammerMill.buildUpCondition;
     }
 
     // Check if Vac Truck condition is required based on checkboxes
     get isVacTruckConditionRequired(): boolean {
-      return (this.coalBuildUp.vacTruckUsed) && !this.coalBuildUp.areasCleaned;
+      return (this.coalBuildUp.vacTruckUsed === 'Y') && !this.coalBuildUp.areasCleaned;
     }
 
     // Check if Rubber Side condition is required based on checkboxes
@@ -824,13 +825,29 @@ console.log('Deleting log:', element);  }
             maintenanceCalls: ''
             
           };
-          this.hammerMill.chuteCleaning = data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'Y';
+
+          this.hammerMill.chuteCleaning = typeof data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'object' ? '' : data.HAMMER_MILL_CHUTE_CLEAN_FLG;
+          console.log('chute cleaning', this.hammerMill.chuteCleaning);
+
+          // if (data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'O') {
+          //   this.hammerMill.chuteCleaning = 'O';
+          // } else if (data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'UP') {
+          //   this.hammerMill.chuteCleaning = 'UP';
+          // } else if (data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'BTM') {
+          //   this.hammerMill.chuteCleaning = 'BTM';
+          // } else if (data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'B') {
+          //   this.hammerMill.chuteCleaning = 'B';
+          // }
+
+          // this.hammerMill.chuteCleaning = data.HAMMER_MILL_CHUTE_CLEAN_FLG === 'Y';
           this.hammerMill.chuteCleaningCmnt = typeof data.HAMMER_MILL_CHUTE_CLEAN_CMNTS === 'object' ? '' : data.HAMMER_MILL_CHUTE_CLEAN_CMNTS;
-          this.hammerMill.pantLegChuteCleaning = data.PANT_LEG_CHUTE_CLEAN_FLG === 'Y';
-          this.hammerMill.pantLegChuteCleaningCmnt = typeof data.PANT_LEG_CHUTE_CLEAN_COMNTS === 'object' ? '' : data.PANT_LEG_CHUTE_CLEAN_COMNTS;
+          // this.hammerMill.pantLegChuteCleaning = data.PANT_LEG_CHUTE_CLEAN_FLG === 'Y';
+          // this.hammerMill.pantLegChuteCleaningCmnt = typeof data.PANT_LEG_CHUTE_CLEAN_COMNTS === 'object' ? '' : data.PANT_LEG_CHUTE_CLEAN_COMNTS;
           this.hammerMill.comment = typeof data.HAMMER_MILL_COMNTS === 'object' ? '' : data.HAMMER_MILL_COMNTS;
 
-          this.coalBuildUp.vacTruckUsed = data.VAC_TRUCK_FLG === 'Y';
+          // this.coalBuildUp.vacTruckUsed = data.VAC_TRUCK_FLG === 'Y';
+          this.coalBuildUp.vacTruckUsed = typeof data.VAC_TRUCK_FLG === 'object' ? '' : data.VAC_TRUCK_FLG;
+
           this.coalBuildUp.areasCleaned = typeof data.AREAS_COMNTS === 'object' ? '' : data.AREAS_COMNTS;
           this.coalBuildUp.buildUpCondition = typeof data.BUILD_UP_COND_COMNTS === 'object' ? '' : data.BUILD_UP_COND_COMNTS;
 
@@ -894,16 +911,16 @@ console.log('Deleting log:', element);  }
     saveHammerMill() {
       if (this.shiftRptNo !== null) {
         // Convert boolean values to 'Y' or 'N'
-        const chuteCleaningStatus = this.hammerMill.chuteCleaning ? 'Y' : 'N';
-        const pantLegChuteCleaningStatus = this.hammerMill.pantLegChuteCleaning ? 'Y' : 'N';
+        const chuteCleaningStatus = this.hammerMill.chuteCleaning;
+        // const pantLegChuteCleaningStatus = this.hammerMill.pantLegChuteCleaning ? 'Y' : 'N';
     
         // Call updateHammerMill with the converted values
         this.coalShiftService.updateHammerMill(
           this.shiftRptNo,
-          chuteCleaningStatus,
+          this.hammerMill.chuteCleaning,
           this.hammerMill.chuteCleaningCmnt,
-          pantLegChuteCleaningStatus,
-          this.hammerMill.pantLegChuteCleaningCmnt,
+          // pantLegChuteCleaningStatus,
+          // this.hammerMill.pantLegChuteCleaningCmnt,
           this.hammerMill.buildUpCondition[0] || '',
           this.hammerMill.comment
         ).subscribe(
@@ -943,7 +960,7 @@ console.log('Deleting log:', element);  }
     
         this.coalShiftService.updateVacTruck(
           this.shiftRptNo,
-          vacTruckUsedStatus,
+          this.coalBuildUp.vacTruckUsed,
           this.coalBuildUp.areasCleaned,
           this.coalBuildUp.buildUpCondition
         ).subscribe(
