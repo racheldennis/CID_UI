@@ -54,6 +54,7 @@ export class HeaderComponent implements OnInit {
   private adGroupsLoadedSubscription!: Subscription;
   private isAdGroupsLoaded: boolean = false; // Flag to track if AD groups are loaded
   confirmed = false;
+  databaseName: string = '';
   
   mainNavLinks: any[];  // Main Navigation Links
   subNavLinks: any[];   // Sub Navigation Links for the Shifts
@@ -122,6 +123,7 @@ export class HeaderComponent implements OnInit {
     this.getSelectedShift();
     this.checkHighlightedAction(); // Check if tabs should be enabled or disabled
     this.updateNavLinksBasedOnAction(); // Update tabs based on the highlighted action
+    this.fetchCurrentDatabaseName();
 
     // Fetch user AD groups from the authService
     // this.authService.getUserADGroups().subscribe(
@@ -196,6 +198,19 @@ export class HeaderComponent implements OnInit {
 
   redirectTo(url: string) {
     window.open(url, '_blank'); // Opens the URL in a new tab
+  }
+
+  // Function to call the service and store the database name
+  fetchCurrentDatabaseName(): void {
+    this.coalShiftService.getCurrentDatabaseName().subscribe(
+      (name: string) => {
+        this.databaseName = name;
+        console.log('Current Database Name:', this.databaseName);  // Optionally log the value
+      },
+      (error) => {
+        console.error('Error fetching database name:', error);
+      }
+    );
   }
 
 // if shift Log is selected then the following tabs is accessible to the user

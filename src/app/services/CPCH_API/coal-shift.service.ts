@@ -67,6 +67,14 @@ export class CoalShiftService {
     
   }
 
+  getCurrentDatabaseName(): Observable<string> {
+
+  console.log('Making GET request to:', this.apiUrl + 'GetCurrentDatabaseName');
+
+  return this.http.get(this.apiUrl + 'GetCurrentDatabaseName' , { responseType: 'text' });
+    
+  }
+
   // Method to get data from a specific start date
   getEmployees(): Observable<EmplModel[]> {
 
