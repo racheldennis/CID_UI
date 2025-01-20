@@ -126,7 +126,8 @@ export class CoalShiftService {
     .set('rpt_date_edt', rptDate)
     .set('shift_cd', shiftCd)
     .set('crew_cd', crewCd)
-    .set('op_empl_no', opEmplNo);
+    .set('op_empl_no', opEmplNo)
+    .set('hoursWorked', hoursWorked);
 
     console.log(rptDate);
     console.log('Calling saveData API with params:', params.toString());

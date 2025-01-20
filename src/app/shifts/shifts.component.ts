@@ -38,6 +38,7 @@ export interface ShiftLog {
 })
 export class ShiftsComponent implements OnInit, OnDestroy {
 [x: string]: any;
+  isLoading = true;
   currentuser!: string;
   shiftDialogHtml: string = '';
   dialogData!: ShiftLog;
@@ -846,6 +847,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
   // gets all shift logs for table
   getShiftComments(): void {
+    this.isLoading = true;
     // Call the service method to get data
     this.coalShiftService.getXCoalShiftHeaders().subscribe({
       next: (data: CoalShiftModel[]) => {
@@ -878,12 +880,15 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         this.dataSource.paginator = this.paginator;
       },
       error: error => {
+        this.isLoading = false;
         console.error('Error fetching coalShift Logs:', error);
       },
       complete: () => {
+        this.isLoading = false;
         console.log('Fetch coalShift Logs completed');
       }
     });
+    this.isLoading = false;
   }
 
   // delete shift log (only ADMIN)

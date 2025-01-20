@@ -34,6 +34,7 @@ interface CP3 {
   styleUrls: ['./coke-plant-3.component.css']
 })
 export class CokePlant3Component implements OnInit, OnDestroy {
+  isLoading = true;
   timeControl = new FormControl();
   private subscription!: Subscription;
   operator! : {emplNo: string, emplName: string};
@@ -397,6 +398,7 @@ export class CokePlant3Component implements OnInit, OnDestroy {
 
   // gets all Coal Run logs for the following Coke Plant
   loadCoalRuns(): void {
+    this.isLoading = true;
     if (this.shiftRptNo !== null){
       this.coalRunSupplyService.getRuns(this.shiftRptNo, this.plantNo).subscribe({
         next: (data: CoalRunSupplyModel[]) => {
@@ -459,13 +461,16 @@ export class CokePlant3Component implements OnInit, OnDestroy {
 
         },
         error: error => {
+          this.isLoading = false;
           console.error('Error fetching cp3 logs:', error);
         },
         complete: () => {
+          this.isLoading = false;
           console.log('Fetch cp3 logs completed (coalCrew)');
         }
       });
     } else {
+      this.isLoading = false;
       console.warn('shiftRptNo is null. Unable to fetch Coke Plant 3.');
     }
   }

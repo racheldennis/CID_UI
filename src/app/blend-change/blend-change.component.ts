@@ -48,6 +48,7 @@ export interface BlendData
   providers: [],
 })
 export class BlendChangeComponent implements OnInit {
+  isLoading = true;
   operation_hide = true;
   displayedColumns: string[] = ['changedOn', 'cokePlant', 'previousBlend', 'newBlend', 'comment', 'operator'];
   // dataSource = new MatTableDataSource<BlendChange>(BLEND_CHANGE_DATA);
@@ -351,6 +352,7 @@ ngOnInit(): void {
 
   // gets all blend change logs
   async getBlendChanges(): Promise<void> {
+    this.isLoading = true;
     console.log('Getting BlendChanges');
     this.coalBlendsService.getBlends().subscribe({
       next: async (data: CoalBlendsModel[]) => {
@@ -381,17 +383,22 @@ ngOnInit(): void {
   
         this.dataSource.data = this.blendLogs;
         this.dataSource.paginator = this.paginator;
+
+        
   
         console.log('Coal count: ', this.count);
         console.log('PreviousBlendIds: ', this.previousBlendIds);
       },
       error: (error) => {
+        this.isLoading = false;
         console.error('Error fetching blend changes:', error);
       },
       complete: () => {
+        this.isLoading = false;
         console.log('Fetch blend changes completed');
       }
     });
+    
   }
   
   

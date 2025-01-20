@@ -34,6 +34,7 @@ export interface ScraperLog {
 })
 
 export class ScraperLogComponent implements OnInit {
+  isLoading = true;
   operator!: string;
   displayedColumns: string[] = ['coalType', 'loadTime', 'equipment',  'operator'];
   // displayedColumns: string[] = ['coalType', 'loadTime', 'equipment', 'deliveredOn', 'operator'];
@@ -281,6 +282,7 @@ updateOpName(emplNo: string, scraprLog: ScraperLog): void {
   
 // gets all scrapper logs for table
 private getScrapper(): void {
+  this.isLoading = true;
   if (this.shiftRptNo !== null) {
     this.coalScraprLogService.getScraprData(this.shiftRptNo).subscribe({
       next: (data: CoalScraprLogModel[]) => {
@@ -298,7 +300,8 @@ private getScrapper(): void {
             COAL_EQUIP_CD: item.EQUIP_CD,
             COAL_EQUIP_NAME: item.EQUIP_CD
           },
-          operator: item.CHG_USR_CD
+          operator: item.CHG_USR_CD,
+          // comment: ''
         }));
 
         // Sort scraprLog by loadTime in descending order
@@ -311,6 +314,7 @@ private getScrapper(): void {
         });
 
         this.dataSource.data = this.scraprLog;
+        
 
         console.log('Mapped Scraper data:', this.scraprLog);
 
@@ -324,13 +328,16 @@ private getScrapper(): void {
         }
       },
       error: error => {
+        this.isLoading = false;
         console.error('Error fetching shift comment (scrapperLog):', error);
       },
       complete: () => {
+        this.isLoading = false;
         console.log('Fetch shift comment completed (scrapperLog)');
       }
     });
   } else {
+    this.isLoading = false;
     console.warn('shiftRptNo is null. Unable to fetch Scrapper Log.');
   }
 }
