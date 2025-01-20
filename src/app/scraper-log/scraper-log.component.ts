@@ -24,6 +24,7 @@ export interface ScraperLog {
   equip: CoalEquipNamesModel;
   // deliveredOn: string;
   operator: string;
+  // comment: string;
 }
 
 @Component({
@@ -58,7 +59,8 @@ export class ScraperLogComponent implements OnInit {
     coal: { COAL_CD: '', SHORT_DESC: '' },
     loadTime: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
     equip: { COAL_EQUIP_CD: '', COAL_EQUIP_NAME: '' },
-    operator: ''
+    operator: '',
+    // comment: ''
   };
 
   selectedCoalType: string | null = null; // Variable to hold the selected coal type
@@ -186,17 +188,24 @@ export class ScraperLogComponent implements OnInit {
 }
 
   // gets all coal types for dropdown
-  getCoalTypes(){
+  getCoalTypes() {
     this.coalBlendsService.getCoals().subscribe({
       next: (coalNames: CoalsModel[]) => {
-        this.coalTypes = coalNames;
-        console.log('Coal Types:', this.coalTypes);
+        // Sort coalNames by the last two characters of each coalName
+        this.coalTypes = coalNames.sort((a, b) => {
+          const aLastTwo = a.SHORT_DESC.slice(-2).toLowerCase(); // Extract last two characters
+          const bLastTwo = b.SHORT_DESC.slice(-2).toLowerCase();
+          return bLastTwo.localeCompare(aLastTwo); // Compare alphabetically
+        });
+  
+        console.log('Sorted Coal Types:', this.coalTypes);
       },
       error: (err) => {
         console.error('Error fetching coal names:', err);
       }
     });
   }
+  
 
   // gets all equipment names for dropdown
   getEquipNames(){

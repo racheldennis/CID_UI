@@ -241,11 +241,17 @@ ngOnInit(): void {
   }
 
   // get all coal types
-  getCoalTypes(){
+  getCoalTypes() {
     this.coalBlendsService.getCoals().subscribe({
-      next: (names: CoalsModel[]) => {
-        this.coalTypes = names;
-        console.log('Coal Types:', this.coalTypes);
+      next: (coalNames: CoalsModel[]) => {
+        // Sort coalNames by the last two characters of each coalName
+        this.coalTypes = coalNames.sort((a, b) => {
+          const aLastTwo = a.SHORT_DESC.slice(-2).toLowerCase(); // Extract last two characters
+          const bLastTwo = b.SHORT_DESC.slice(-2).toLowerCase();
+          return bLastTwo.localeCompare(aLastTwo); // Compare alphabetically
+        });
+  
+        console.log('Sorted Coal Types:', this.coalTypes);
       },
       error: (err) => {
         console.error('Error fetching coal names:', err);

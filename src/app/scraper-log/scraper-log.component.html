@@ -22,7 +22,7 @@
   (click)="openAddLogDialog(addLogDialog)">Add New Log</button>
 
 
-        <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
+        <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8" style="table-layout: auto; width: 100%;">
             <!-- Coal Type Column -->
             <ng-container matColumnDef="coalType">
                 <th mat-header-cell *matHeaderCellDef> Coal Type </th>

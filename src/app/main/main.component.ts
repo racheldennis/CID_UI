@@ -735,8 +735,8 @@ console.log('Deleting log:', element);  }
       });
       }
       else{
-          opLog.operator = this.operator; // Assuming 'name' is the property in EmplModel that you want to use for operator
-          console.log("oplog op: ", opLog.operator);
+          // opLog.operator = emplNo; // Assuming 'name' is the property in EmplModel that you want to use for operator
+          // console.log("oplog op: ", opLog.operator);
 
       }
       
@@ -1130,7 +1130,9 @@ getCoalUsage(): void {
             bin: typeof item.BIN_ID === 'object' ? '' : item.BIN_ID,
             coalFlw: typeof item.COAL_FLW_DESC=== 'object' ? '' : item.COAL_FLW_DESC,
             comment: typeof item.COMNT=== 'object' ? '' : item.COMNT
-          }));
+          }))
+          .sort((a, b) => a.coal.coalName.localeCompare(b.coal.coalName)); // Sort by coalName DESC
+
           console.log('Mapped Coal Usage data:', this.coalUsage);
           this.calculateCoalUsageTotals();
 
