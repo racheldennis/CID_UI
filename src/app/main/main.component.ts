@@ -484,9 +484,11 @@ selectedCokePlantNo: number = 0;
   get isBinValid(): boolean {
     if (this.binSaved){
       return !(this.coalUsage.every(row => row.coalFlw))
+      return !(this.coalUsage.every(row => row.coalFlw))
       //  && (this.coalUsage.every(row => row.comment))
     }
     else {
+      return !(this.coalUsage.every(row => row.bin));
       return !(this.coalUsage.every(row => row.bin));
     }
   }
