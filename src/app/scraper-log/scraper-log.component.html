@@ -70,7 +70,7 @@
                          <!-- (dateChange)="onDateChange($event)"> -->
                         <mat-datepicker-toggle matSuffix [for]="$any(picker)"></mat-datepicker-toggle>
                         <ngx-mat-datetime-picker #picker [showSpinners]="true" [showSeconds]="true" [stepHour]="1" [stepMinute]="1" [stepSecond]="1"
-                        [enableMeridian]="true" [touchUi]="true">
+                        [enableMeridian]="false" [touchUi]="false">
                       </ngx-mat-datetime-picker>
                       </mat-form-field>
                     </div>
@@ -137,7 +137,7 @@
             <!-- Delivered On Column -->
             <!-- <ng-container matColumnDef="deliveredOn">
                 <th mat-header-cell *matHeaderCellDef> Delivered On </th>
-                <td mat-cell *matCellDef="let element; let i = index"> {{ element.deliveredOn | date: 'yyyy-MM-dd hh:mm:ss a' }} </td>
+                <td mat-cell *matCellDef="let element; let i = index"> {{ element.deliveredOn | date: 'yyyy-MM-dd HH:mm:ss' }} </td>
             </ng-container> -->
   
             <!-- Operator Column -->
@@ -145,6 +145,30 @@
                 <th mat-header-cell *matHeaderCellDef> Operator </th>
                 <td mat-cell *matCellDef="let element; let i = index"> {{ element.operator }} </td>
             </ng-container>
+
+            <!-- <ng-container matColumnDef="comment">
+              <th mat-header-cell *matHeaderCellDef style="width: 48%"> Comment </th>
+              <td mat-cell *matCellDef="let element; let i = index" sticky>
+                <div *ngIf="!operation_hide; else displayComment">
+                  <mat-form-field appearance="fill" class="comment-field" style="width: 100%;">
+                    <mat-label>Comment</mat-label>
+                    <textarea matInput [(ngModel)]="element.comment"
+                      placeholder="Enter comment" maxlength="3000" 
+                      (input)="onInputChange(i + 1 + ': Comment')">
+                    </textarea>
+                  </mat-form-field>
+                </div>
+                <ng-template #displayComment>
+                  {{ element.comment }}
+                </ng-template>
+              </td>
+            </ng-container> -->
+            
+<!-- 
+            <ng-container matColumnDef="comment">
+              <th mat-header-cell *matHeaderCellDef> Comment </th>
+              <td mat-cell *matCellDef="let element; let i = index"> {{ element.comment }} </td>
+          </ng-container> -->
 
             <!-- Action Column -->
                 <!-- <ng-container *ngIf="!operation_hide && !isView" matColumnDef="action"> -->
@@ -207,6 +231,19 @@
     </mat-form-field>
     </div>
 
+    <!-- <div>
+      <mat-form-field appearance="fill">
+        <mat-label>Comment</mat-label>
+        <textarea
+        matInput
+        [(ngModel)]="newLog.comment"
+          (input)="onInputChange()"
+          [disabled]="isView || operation_hide"
+          placeholder="Enter comment"
+        ></textarea>
+      </mat-form-field>
+    </div> -->
+
 
     <!-- <div>
       <mat-form-field appearance="fill">
@@ -214,7 +251,7 @@
       <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" [(ngModel)]="newLog.loadTime">
      <mat-datepicker-toggle matSuffix [for]="$any(picker)"></mat-datepicker-toggle>
      <ngx-mat-datetime-picker #picker [showSpinners]="true" [showSeconds]="true" [stepHour]="1" [stepMinute]="1" [stepSecond]="1"
-     [enableMeridian]="true" [touchUi]="true">
+     [enableMeridian]="false" [touchUi]="false">
    </ngx-mat-datetime-picker>
     </mat-form-field>
 

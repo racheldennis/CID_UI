@@ -126,3 +126,13 @@ table {
   background-color: lightgray !important; 
   color: darkgray !important;
 } */
+
+.comment-box-section {
+  flex: 1; /* Comment box takes up less space */
+}
+
+.full-width mat-form-field {
+  width: 100%; /* Ensure the textarea takes up full width */
+  height: 100%; /* Ensure the textarea takes up full height */
+  margin-top: 8px; /* Add some spacing above the textarea */
+}

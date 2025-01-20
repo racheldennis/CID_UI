@@ -48,7 +48,7 @@
           </mat-form-field>
       </div>
 
-      <div>
+      <div style="width: 8%;">
         <mat-form-field appearance="fill">
           <mat-label>Oil Flow (l/m)</mat-label>
           <input matInput type="number" [(ngModel)]="oilFlow" placeholder="0.00" 
@@ -61,7 +61,7 @@
         </mat-form-field>
       </div>
       
-      <div>
+      <div style="width: 6%;">
         <mat-form-field appearance="fill">
           <mat-label>Water On</mat-label>
           <mat-select [(ngModel)]="waterOn" placeholder="Select" (selectionChange)="onInputChange('Water On')" [disabled]="operation_hide" required>
@@ -74,7 +74,7 @@
         </mat-form-field>
       </div> 
 
-      <div>
+      <div style="width: 10%;">
         <mat-form-field appearance="fill">
           <mat-label>Bulk Density (lbs/ft³)</mat-label>
           <input matInput type="number" [(ngModel)]="bulkDensity" placeholder="0.00" 
@@ -87,7 +87,7 @@
         </mat-form-field>
       </div>
       
-      <div>
+      <div style="width: 7%;">
         <mat-form-field appearance="fill">
           <mat-label>Moisture (%)</mat-label>
           <input matInput type="number" [(ngModel)]="moisture" placeholder="0.0" 
@@ -100,8 +100,8 @@
           </mat-error>
         </mat-form-field>
       </div>
-      <div style="width: 36%" >
-        <mat-form-field appearance="fill" style="width: 100%">
+      <div style="width: 100%;">
+        <mat-form-field appearance="fill">
           <mat-label>Comment</mat-label>
           <textarea matInput [(ngModel)]="comment" placeholder="Enter comment" maxlength="100" (input)="onInputChange('Comment')" [disabled]="operation_hide"></textarea>
         </mat-form-field>

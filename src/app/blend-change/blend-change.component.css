@@ -22,21 +22,6 @@ table {
     margin: 10px; /* Optional: Add some margin to separate it from the table */
 }
 
-::ng-deep .mat-datepicker-content {
-    box-shadow: 0 2px 4px -1px #0003, 0 4px 5px #00000024, 0 1px 10px #0000001f;
-    background-color: #fff; 
-     color: #000000de;
-  }
-  
-  ::ng-deep .mat-calendar-body-selected {
-    /* background-color: #007f51;
-    color: #fff; */
-  }
-  
-  ::ng-deep .mat-calendar-body-cell-content {
-    border: none !important;
-  }
-
 /* blend-change.component.css */
 .blend-container {
   display: flex; align-items: center; 
@@ -60,11 +45,11 @@ table {
  
 }
 
-.comment-field textarea {
-  width: 100%;  /* Ensures the textarea takes up the full width of the column */
-  min-height: 50px;  /* Sets a minimum height for the textarea */
-  resize: vertical;  /* Allows the user to resize the textarea vertically */
-}
+/* .comment-field textarea {
+  width: 100%;  
+  min-height: 50px;  
+  resize: vertical;  
+} */
 
 /* Add this to your component's CSS or global styles */
 .error-snackbar {
@@ -77,3 +62,4 @@ table {
 .mat-simple-snackbar .mat-button {
   color: white; /* Change the button text color */
 }
+

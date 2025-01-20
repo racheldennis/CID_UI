@@ -108,7 +108,7 @@ COMPLETE
       <mat-card-content class="mat-elevation-z8" [ngStyle]="{ 'padding-top': '25px', 'background-color': '#FFFF' }">
         <!-- <div *ngIf="!operation_hide && !isView; else hAndsDisplay"> -->
         <mat-form-field class="full-width" [ngStyle]="{ 'display': 'inline' }">
-          <textarea matInput [(ngModel)]="comment.hAndS" (input)="onInputChange('H&S Comment')" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for comment/observations/work done/issues recognized regarding H&S'" maxlength="4000" [disabled]="isView || operation_hide"></textarea>
+          <textarea matInput [(ngModel)]="comment.hAndS" (input)="onInputChange('H&S Comment')" style="height: 150px;" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for comment/observations/work done/issues recognized regarding H&S'" maxlength="4000" [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
         <!-- </div>
         <ng-template #hAndsDisplay>
@@ -125,7 +125,7 @@ COMPLETE
       <mat-card-content class="mat-elevation-z8" [ngStyle]="{ 'padding-top': '25px', 'background-color': '#FFFF'  }">
         <!-- <div *ngIf="!operation_hide && !isView; else shiftDisplay"> -->
         <mat-form-field class="full-width" [ngStyle]="{ 'display': 'inline' }">
-          <textarea matInput [(ngModel)]="comment.shift" (input)="onInputChange('Shift Comment')" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for comment/observations/work done/issues in shift that are not covered elsewhere'" maxlength="4000" [disabled]="isView || operation_hide"></textarea>
+          <textarea matInput [(ngModel)]="comment.shift" (input)="onInputChange('Shift Comment')" style="height: 150px;" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for comment/observations/work done/issues in shift that are not covered elsewhere'" maxlength="4000" [disabled]="isView || operation_hide"></textarea>
         </mat-form-field>
       <!-- </div>
       <ng-template #shiftDisplay>
@@ -141,31 +141,31 @@ COMPLETE
   <table mat-table [dataSource]="coalUsage" class="mat-elevation-z8">
     <!-- Coal Column -->
     <ng-container matColumnDef="coal">
-      <th mat-header-cell *matHeaderCellDef> Coal </th>
+      <th mat-header-cell *matHeaderCellDef style="width: 9%"> Coal </th>
       <td mat-cell *matCellDef="let row; let i = index"> {{ row.coal.coalName }} </td>
       <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> <b> Total: </b></td>
     </ng-container>
     <!-- Blend 2CP Column -->
     <ng-container matColumnDef="blend2cp">
-      <th mat-header-cell *matHeaderCellDef> Blend 2CP </th>
+      <th mat-header-cell *matHeaderCellDef style="width: 6%"> Blend 2CP </th>
       <td mat-cell *matCellDef="let row; let i = index"> {{ row.blend2cp.blendPct }} </td>
       <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> {{ totalBlend2cp }} </td>
     </ng-container>
     <!-- Blend 3CP Column -->
     <ng-container matColumnDef="blend3cp">
-      <th mat-header-cell *matHeaderCellDef> Blend 3CP </th>
+      <th mat-header-cell *matHeaderCellDef style="width: 6%"> Blend 3CP </th>
       <td mat-cell *matCellDef="let row; let i = index"> {{ row.blend3cp.blendPct }} </td>
       <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> {{ totalBlend3cp }} </td>
     </ng-container>
     <!-- Scraper Loads Column -->
     <ng-container matColumnDef="scraperLoads">
-      <th mat-header-cell *matHeaderCellDef> Scraper Loads </th>
+      <th mat-header-cell *matHeaderCellDef style="width: 7%;"> Scraper Loads </th>
       <td mat-cell *matCellDef="let row; let i = index"> {{ row.scraperLoads }} </td>
       <td mat-footer-cell *matFooterCellDef class="mat-row-solid-border2"> {{ totalScraperLoads }} </td>
     </ng-container>
     <!-- Bin Column -->
     <ng-container matColumnDef="bin">
-      <th mat-header-cell *matHeaderCellDef> Bin </th>
+      <th mat-header-cell *matHeaderCellDef style="width: 14%"> Bin </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
         <mat-form-field>
@@ -188,7 +188,7 @@ COMPLETE
     </ng-container>
     <!-- Coal Flowability Column -->
     <ng-container matColumnDef="coalFlowability">
-      <th mat-header-cell *matHeaderCellDef> Coal Flowability </th>
+      <th mat-header-cell *matHeaderCellDef style="width: 14%"> Coal Flowability </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
         <mat-form-field>
@@ -217,7 +217,7 @@ COMPLETE
       <th mat-header-cell *matHeaderCellDef> Vibrator/Air Blaster Usage & Comment </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
-        <mat-form-field>
+        <mat-form-field style="width: 100%; height: 100%;">
           <mat-label>Comment</mat-label>
           <textarea matInput [(ngModel)]="row.comment" maxlength="1000" (input)="onInputChange('Coal Usage ' + (i + 1) + ': Vibrator/Air Blaster Usage & Comment')" 
           [disabled]="isView || operation_hide"></textarea>

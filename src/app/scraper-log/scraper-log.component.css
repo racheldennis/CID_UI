@@ -33,17 +33,9 @@
   margin: 10px; /* Optional: Add some margin to separate it from the table */
 }
 
-::ng-deep .mat-datepicker-content {
-  box-shadow: 0 2px 4px -1px #0003, 0 4px 5px #00000024, 0 1px 10px #0000001f;
-  background-color: #fff; 
-   color: #000000de;
+mat-form-field {
+  margin: 0;
+  padding: 0;
+  width: 100%;
 }
 
-::ng-deep .mat-calendar-body-selected {
-  /* background-color: #007f51;
-  color: #fff; */
-}
-
-::ng-deep .mat-calendar-body-cell-content {
-  border: none !important;
-}
