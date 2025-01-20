@@ -34,11 +34,13 @@ interface HistoricalData {
   styleUrls: ['./coal-kpis.component.css']
 })
 export class CoalKpisComponent implements OnInit, OnDestroy {
+  isLoading = true;
   currentuser!: string;
   selectedDate!: string;
   selectedFilterPlants: string[] = [];
   plants: string[] = ['2', '3'];
   selectedPlant!: string;
+  dateUpdater!: any; // To store the interval reference
   oilFlow!: string;
   waterOn: 'Off' | 'On' = 'Off'; // Set default or initial value
   bulkDensity!: string;
@@ -77,6 +79,8 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.comment = null;
+    this.updateSelectedDate(); // Set initial date
+    this.startDateUpdater(); // Start updating the date in a loop
     this.selectedFilterPlant = '0';
     this.getLastTenRecords(); // default displays last ten logs for historical data
     this.getUser();
@@ -101,10 +105,42 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       this.subscription.unsubscribe();
     }
     this.snackBar.dismiss();
+
+    // updates date Input continously
+    if (this.dateUpdater) {
+      clearInterval(this.dateUpdater);
+    }
   }
 
   ngAfterViewInit() {
     this.dataSource.sort = this.sort; // sorts data in table
+  }
+
+  updateSelectedDate(): void {
+    this.selectedDate = new Date()
+      .toLocaleString('sv-SE', { timeZone: 'America/New_York' })
+      .replace(' ', 'T');
+  }
+
+  // updates date input every second
+  startDateUpdater(): void {
+    this.dateUpdater = setInterval(() => {
+      this.updateSelectedDate();
+    }, 1000); // Update every second
+  }
+
+  // stops date updater used when user clicks datepicker
+  stopDateUpdater(): void {
+    if (this.dateUpdater) {
+      clearInterval(this.dateUpdater); // Stop updating the date
+      this.dateUpdater = null;
+    }
+  }
+
+  restartDateUpdater(): void {
+    if (!this.dateUpdater) {
+      this.startDateUpdater(); // Restart the interval
+    }
   }
 
   
@@ -166,6 +202,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
   // gets last ten logs of historical data
   getLastTenRecords(): void {
+    this.isLoading = true;
     this.coalBulkMoistService.getLastTenRecords(+this.selectedFilterPlant)
       .subscribe(
         (data: CoalBulkMoistModel[]) => {
@@ -183,11 +220,14 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
           }));
           // this.updatePagedData();
           this.dataSource.paginator = this.paginator; // Assign the paginator
+          this.isLoading = false;
         },
         error => {
+          this.isLoading = false;
           console.error('Error fetching data:', error);
         }
       );
+      
   }
   
 // saves data for historical data
@@ -195,9 +235,10 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
     const waterOnValue = this.waterOn === 'On' ? 'Y' : 'N';
     const date = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
+    this.selectedDate = new Date(this.selectedDate).toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
 
     const newData: HistoricalData = {
-      date: date,
+      date: this.selectedDate,
       plant: this.selectedPlant,
       oilFlow: this.oilFlow,
       waterOn: this.waterOn,
@@ -210,7 +251,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
     console.log('saveData', newData);
 
-    this.coalBulkMoistService.saveData(this.selectedPlant, date, this.bulkDensity || '', this.moisture || '', this.currentuser, this.oilFlow, waterOnValue, this.comment)
+    this.coalBulkMoistService.saveData(this.selectedPlant, this.selectedDate, this.bulkDensity || '', this.moisture || '', this.currentuser, this.oilFlow, waterOnValue, this.comment)
       .subscribe(
         response => {
           if (response) {
@@ -220,7 +261,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
               horizontalPosition: 'center',
             });
             this.dataSource.data = [newData, ...this.dataSource.data];
-            this.selectedDate = '';
+            this.selectedDate = date;
             this.selectedPlant = '';
             this.oilFlow = '';
             this.waterOn = 'Off';
@@ -247,7 +288,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
   // gets data for historical data 
   requeryData(): void {
-    
+    this.isLoading = true;
     if (!this.dateError) {
       if (!this.endDate && !this.startDate) {
         this.getLastTenRecords();
@@ -275,8 +316,10 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
                 action: ''
               }));
               this.dataSource.paginator = this.paginator; // Reassign paginator after data update
+              this.isLoading = false;
             },
             error => {
+              this.isLoading = false;
               console.error('Error fetching data:', error);
             }
           );
@@ -297,8 +340,10 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
                 action: ''
               }));
               this.dataSource.paginator = this.paginator; // Reassign paginator after data update
+              this.isLoading = false;
             },
             error => {
+              this.isLoading = false;
               console.error('Error fetching data:', error);
             }
           );
@@ -306,6 +351,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       }
   }
   else {
+    this.isLoading = false;
     console.error('Start Date is later than End Date ')
 
   }

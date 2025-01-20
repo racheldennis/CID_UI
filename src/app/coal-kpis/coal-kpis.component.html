@@ -12,29 +12,36 @@
   <div *ngIf="!operation_hide">
     <h2>Coal Bulk Density / Moisture Entry</h2>
     <div class="report" style="  display: flex; align-items: center;  gap: 10px; width: 100%; height: 160px; overflow-x: auto;">
-      <!-- <div>
-        <mat-form-field appearance="fill" style="flex: 1; 
-    display: grid;
-    flex-direction: column; 
-    justify-content: stretch; width: 100%;">
-          <mat-label>Change Date and Time</mat-label>
-          <input
-            matInput
-            [ngxMatDatetimePicker]="picker"
-            placeholder="Choose a date and time"
-            [(ngModel)]="selectedDate" [disabled]="operation_hide" 
-          />
-          <mat-datepicker-toggle matSuffix [for]="$any(picker)" ></mat-datepicker-toggle>
+      <div style="width: 30%;">
+        <mat-form-field
+          appearance="fill"
+          style="flex: 1; display: grid; flex-direction: column; justify-content: stretch; width: 100%;">
+          <mat-label>Date</mat-label>
+          <input 
+            matInput 
+            [ngxMatDatetimePicker]="picker" 
+            placeholder="Choose a date"
+            (ngModelChange)="onInputChange('Date')" 
+            [(ngModel)]="selectedDate" 
+            [disabled]="operation_hide" 
+            readonly 
+            required 
+            (ngModelChange)="stopDateUpdater()">
+          <mat-datepicker-toggle matSuffix [for]="$any(picker)"></mat-datepicker-toggle>
           <ngx-mat-datetime-picker
-            #picker
-            [showSpinners]="true"
-            [showSeconds]="true"
-            [enableMeridian]="true"
-            [touchUi]="true"
-          ></ngx-mat-datetime-picker>
+            #picker 
+            [showSpinners]="true" 
+            [showSeconds]="true" 
+            [stepHour]="1" 
+            [stepMinute]="1" 
+            [stepSecond]="1"
+            [enableMeridian]="false" 
+            [touchUi]="false">
+          </ngx-mat-datetime-picker>
         </mat-form-field>
-      </div> -->
-      <div>
+      </div>
+      
+      <div style="width: 8%;">
         <mat-form-field appearance="fill" style="flex: 1; 
     flex-direction: column; 
     justify-content: stretch; width: 100%;">
@@ -108,7 +115,7 @@
       </div>
       <div style="text-align: right;">
         <button mat-raised-button color="accent" (click)="saveData()" 
-        [disabled]="operation_hide || oilFlowInput.invalid || !selectedPlant || !waterOn || (!bulkDensity && !moisture)">
+        [disabled]="operation_hide || oilFlowInput.invalid || !selectedDate || !selectedPlant || !waterOn || oilFlowInput.invalid || bulkDensityInput.invalid || moistureInput.invalid || (!bulkDensity && !moisture)">
         Save
       </button>
     </div>
