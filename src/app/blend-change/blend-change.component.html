@@ -8,10 +8,10 @@
   <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
     <!-- Changed On Column -->
     <ng-container matColumnDef="changedOn">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header> Changed On </th>
+      <th mat-header-cell *matHeaderCellDef mat-sort-header style="width: 4%;"> Changed On </th>
       <td mat-cell *matCellDef="let element; let i = index">
         <div *ngIf="!operation_hide && isWithin16Hours(element.changedOn); else dateDisplay">
-          <mat-form-field>
+          <mat-form-field class="changedOn-field">
             <mat-label>Changed On</mat-label>
             <input matInput [ngxMatDatetimePicker]="$any(picker)" placeholder="Choose a date and time" [(ngModel)]="element.changedOn" (dateChange)="onDateChange($event, element.changedOn, i + 1 + ': Changed On')" readonly required>
             <mat-datepicker-toggle matSuffix [for]="$any(picker)"></mat-datepicker-toggle>
@@ -33,8 +33,8 @@
     <ng-container matColumnDef="cokePlant">
       <th mat-header-cell *matHeaderCellDef mat-sort-header> Coke Plant </th>
       <td mat-cell *matCellDef="let element; let i = index">
-        <div *ngIf="!operation_hide && isWithin16Hours(element.changedOn); else cpDisplay">
-        <mat-form-field>
+        <div *ngIf="!operation_hide && isWithin16Hours(element.changedOn); else cpDisplay" class="coke-plant-field">
+        <mat-form-field class="coke-plant-field">
           <mat-label>Coke Plant</mat-label>
           <mat-select [(ngModel)]="element.cokePlant" (selectionChange)="onInputChange(i + 1 + ': Coke Plant')" [disabled]="operation_hide" required>
             <mat-option value="2">2</mat-option>
@@ -53,7 +53,7 @@
 
     <!-- Previous Blend Column -->
     <ng-container matColumnDef="previousBlend">
-      <th mat-header-cell *matHeaderCellDef> Previous Blend </th>
+      <th mat-header-cell *matHeaderCellDef style="width: 33%;"> Previous Blend </th>
       <td mat-cell *matCellDef="let element; let i = index">
         <div *ngIf="element.previousBlend">
           <div *ngIf="element.previousBlend.coalAName">
@@ -75,7 +75,7 @@
     <!-- New Blend Column -->
 <ng-container matColumnDef="newBlend">
   <th mat-header-cell *matHeaderCellDef> New Blend </th>
-  <td mat-cell *matCellDef="let element; let i = index">
+  <td mat-cell *matCellDef="let element; let i = index" class="new-blend-column">
     <div *ngIf="!operation_hide; else newBlendDisplay">
       <!-- Display input fields for selecting coal type and entering percent -->
       <div *ngIf="element.newBlend" class="blend-container">
