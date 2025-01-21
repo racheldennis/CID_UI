@@ -386,7 +386,7 @@ COMPLETE
       <div class="section">
       <mat-card-content class="mat-elevation-z8" [ngStyle]="{'background-color': '#FFFF' }">
             Hammermill Chute Cleaning
-            <mat-radio-group [(ngModel)]="hammerMill.chuteCleaning" (change)="onInputChange('Hammermill: Hammermill Chute Cleaning Condition')" [disabled]="isView || operation_hide">
+            <mat-radio-group [(ngModel)]="hammerMill.chuteCleaning" (change)="onInputChange('Hammermill: Hammermill Chute Cleaning Condition')" [disabled]="isView || operation_hide" required>
               <mat-radio-button 
               value="O" 
               (click)="hammerMill.chuteCleaning === 'O' ? hammerMill.chuteCleaning = '' : null"
@@ -468,7 +468,7 @@ COMPLETE
 
       <mat-card-content class="mat-elevation-z8" [ngStyle]="{'padding-bottom': '5px', 'background-color': '#FFFF' }">
         Vac truck Used
-        <mat-radio-group [(ngModel)]="coalBuildUp.vacTruckUsed" (change)="onInputChange('Coal Build Up: Vac Truck Used Flag')" [disabled]="isView || operation_hide">
+        <mat-radio-group [(ngModel)]="coalBuildUp.vacTruckUsed" (change)="onInputChange('Coal Build Up: Vac Truck Used Flag')" [disabled]="isView || operation_hide" required>
           <mat-radio-button 
           value="Y" 
           (click)="coalBuildUp.vacTruckUsed === 'Y' ? coalBuildUp.vacTruckUsed = '' : null"

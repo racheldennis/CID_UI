@@ -796,7 +796,7 @@ console.log('Deleting log:', element);  }
       // Check if build-up condition is required based on checkboxes
     get isBuildUpConditionRequired(): boolean {
       // return (this.hammerMill.chuteCleaning || this.hammerMill.pantLegChuteCleaning) && !this.hammerMill.buildUpCondition;
-      return (this.hammerMill.chuteCleaning !== '') && !this.hammerMill.buildUpCondition;
+      return (this.hammerMill.chuteCleaning !== '' && this.hammerMill.chuteCleaning != 'O') && !this.hammerMill.buildUpCondition;
     }
 
     // Check if Vac Truck condition is required based on checkboxes
@@ -863,6 +863,12 @@ console.log('Deleting log:', element);  }
           } else if (data.BUILD_UP_COND_CD === 'H') {
             this.hammerMill.buildUpCondition = 'Heavy';
           }
+
+          console.log('this.hammerMill.chuteCleaning, this.coalBuildUp.vacTruckUsed', this.hammerMill.chuteCleaning, this.coalBuildUp.vacTruckUsed);
+          if (this.hammerMill.chuteCleaning === '' || this.coalBuildUp.vacTruckUsed === ''){
+            this.onDataChange(true);
+          }
+
 
           console.log('Comment:', this.comment);
           console.log('Comment data: ', data);
@@ -1375,6 +1381,7 @@ getMaintData() {
       console.error(`${'saveCoalUsage'} failed`);
       failedOperations.push('Coal Usage --> Bin OR Coal Flowability values are missing');
     }  
+    this.getComment();
       // Use a slight delay to ensure async operations have time to complete
       setTimeout(() => {
         if (failedOperations.length == 5) {

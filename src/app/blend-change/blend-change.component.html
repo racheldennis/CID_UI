@@ -85,7 +85,7 @@
             [disabled]="!isWithin16Hours(element.changedOn)" required>
             <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{ coal.SHORT_DESC }}</mat-option>
           </mat-select>
-            <mat-label>Coal A Name</mat-label>
+            <!-- <mat-label>Coal A Name</mat-label> -->
           </mat-form-field>
 
           <mat-form-field appearance="fill" class="form-field">
@@ -103,7 +103,7 @@
               [disabled]="!isWithin16Hours(element.changedOn)"
               >
             <span matSuffix>%</span>
-            <mat-label>Coal A Percent</mat-label>
+            <!-- <mat-label>Coal A Percent</mat-label> -->
             
             <mat-error *ngIf="coalAPct.invalid && (coalAPct.dirty || coalAPct.touched)">
               <ng-container *ngIf="coalAPct.value < 0 || coalAPct.value > 100">
@@ -124,7 +124,7 @@
             <mat-select [(ngModel)]="element.newBlend.coalBName" [disabled]="!isWithin16Hours(element.changedOn)" placeholder="Coal B Name" (selectionChange)="onInputChange(i + 1 + ': Coal B Name')"required>
               <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{ coal.SHORT_DESC }}</mat-option>
             </mat-select>
-            <mat-label>Coal B Name</mat-label>
+            <!-- <mat-label>Coal B Name</mat-label> -->
           </mat-form-field>
           
           <mat-form-field appearance="fill" class="form-field">
@@ -143,7 +143,7 @@
 
             >
             <span matSuffix>%</span>
-            <mat-label>Coal B Percent</mat-label>
+            <!-- <mat-label>Coal B Percent</mat-label> -->
             
             <mat-error *ngIf="coalBPct.invalid && (coalBPct.dirty || coalBPct.touched)">
               <!-- <ng-container *ngIf="coalBPct.errors?.['required']"> Required</ng-container>
@@ -160,7 +160,7 @@
             <mat-select [(ngModel)]="element.newBlend.coalCName" [disabled]="!isWithin16Hours(element.changedOn)" placeholder="Coal C Name" (selectionChange)="onInputChange(i + 1 + ': Coal C Name')"required>
               <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{ coal.SHORT_DESC }}</mat-option>
             </mat-select>
-            <mat-label>Coal C Name</mat-label>
+            <!-- <mat-label>Coal C Name</mat-label> -->
           </mat-form-field>
           
           <mat-form-field appearance="fill" class="form-field">
@@ -179,7 +179,7 @@
 
             >
             <span matSuffix>%</span>
-            <mat-label>Coal C Percent</mat-label>
+            <!-- <mat-label>Coal C Percent</mat-label> -->
             
             <mat-error *ngIf="coalCPct.invalid && (coalCPct.dirty || coalCPct.touched)">
               <!-- <ng-container *ngIf="coalCPct.errors?.['required']"> Required</ng-container>
@@ -193,7 +193,7 @@
         
         <div *ngIf="element.newBlend.coalDName !== null">
           <mat-form-field appearance="fill" class="form-field">
-            <mat-label>Coal D Name</mat-label>
+            <!-- <mat-label>Coal D Name</mat-label> -->
             <mat-select [(ngModel)]="element.newBlend.coalDName"
             [disabled]="!isWithin16Hours(element.changedOn)" placeholder="Coal D Name" (selectionChange)="onInputChange(i + 1 + ': Coal D Name')" (selectionChange)="element.newBlend.coalDName === '' ? element.newBlend.coalDPct = 0 : null"
             >
@@ -217,7 +217,7 @@
 
             >
             <span matSuffix>%</span>
-            <mat-label>Coal D Percent</mat-label>
+            <!-- <mat-label>Coal D Percent</mat-label> -->
             
             <mat-error *ngIf="coalDPct.invalid && (coalDPct.dirty || coalDPct.touched)">
               <!-- <ng-container *ngIf="coalDPct.errors?.['required']"> Required</ng-container>

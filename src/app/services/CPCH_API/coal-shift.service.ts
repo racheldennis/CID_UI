@@ -159,6 +159,7 @@ export class CoalShiftService {
       // .set('PANT_LEG_CHUTE_CLEAN_COMNTS', pantLegChuteCleanCmts)
       .set('BUILD_UP_COND_CD', buildUpCondCd)
       .set('HAMMER_MILL_COMNTS', hamMillCmts);
+      console.log('Calling updatehammerMill API with params:', params.toString());
     return this.http.put<boolean>(this.apiUrl + 'updatehammerMill', null, { params });
   }
 
