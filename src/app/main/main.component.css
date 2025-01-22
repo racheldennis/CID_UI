@@ -113,13 +113,35 @@ table {
   font-weight: 500;
 }
 
-.red-card {
-  background-color: mistyrose; /* Light red */
+.invalid-card {
+  background-color: mistyrose; 
+  border: 1px solid red;
+  
+}
+
+::ng-deep .invalid-field .mat-mdc-text-field-wrapper {  
+  background-color: mistyrose !important;
   border: 1px solid red;
 }
 
 .default-card {
   background-color: #FFFF; /* Default white */
+}
+
+/* Style for different selected states */
+::ng-deep .selected-good .mat-mdc-select-trigger {
+  background-color: green !important;
+  color: white !important;
+}
+
+::ng-deep .selected-poor .mat-mdc-select-trigger {
+  background-color: yellow !important;
+  color: black !important;
+}
+
+::ng-deep .selected-bad .mat-mdc-select-trigger {
+  background-color: red !important;
+  color: white !important;
 }
 
 /* .button_field {
@@ -151,28 +173,9 @@ table {
   margin-top: 8px; /* Add some spacing above the textarea */
 }
 
-.mat-mdc-text-field-wrapper {
-    background-color: mistyrose; /* Background color */
-    border: 1px solid red; /* Red border */
-    border-radius: 4px; /* Optional for rounded corners */
-  }
-
-  .mat-mdc-text-field-wrapper .mdc-text-field .mdc-text-field--filled .mdc-text-field--invalid{
-  background-color: mistyrose;
-  border: 1px solid red;
-  }
-
-  .invalid-field {
-
-    .mdc-text-field--filled:not(.mdc-text-field--disabled) {
-      background-color: mistyrose !important;
-    }
-    --mdc-filled-text-field-container-color: red;
-    .mat-mdc-text-field-wrapper {
-      background-color: mistyrose; /* Background color */
-      border: 1px solid red; /* Red border */
-      border-radius: 4px; /* Optional for rounded corners */
-    }
+  .big-snackbar .mdc-snackbar__label {
+    white-space: pre-line !important; /* Enable line breaks */
+    padding: 0px 8px 0px 12px !important; /* Override the padding */
   }
   
 

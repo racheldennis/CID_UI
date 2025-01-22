@@ -481,7 +481,7 @@ selectedCokePlantNo: number = 0;
   }
 
   // checks if all required values are saved for Coal Usage
-  get isBinValid(): boolean {
+  get isBinEmpty(): boolean {
     if (this.binSaved){
       return !(this.coalUsage.every(row => row.coalFlw))
       return !(this.coalUsage.every(row => row.coalFlw))
@@ -1374,10 +1374,10 @@ getMaintData() {
       callWithFailureHandling('Hammer Mill', () => this.saveHammerMill());
       callWithFailureHandling('Coal Build-Up', () => this.saveCoalBuildUp());
       callWithFailureHandling('Conveyor Belts', () => this.saveConveyorBelts());
-    if (!this.isBinValid) {
+    if (!this.isBinEmpty) {
       callWithFailureHandling('Coal Usage', () => this.saveCoalUsage());
     } else {
-      console.warn('saveCoalUsage skipped because isBinValid is true.');
+      console.warn('saveCoalUsage skipped because isBinEmpty is true.');
       console.error(`${'saveCoalUsage'} failed`);
       failedOperations.push('Coal Usage --> Bin OR Coal Flowability values are missing');
     }  

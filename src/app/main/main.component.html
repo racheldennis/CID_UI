@@ -39,7 +39,7 @@ COMPLETE
   class="button_field" 
   [disabled]="isBuildUpConditionRequired || isVacTruckConditionRequired || isRubberSideConditionRequired" 
   [matTooltip]="
-  isBinValid ? 'Save All EXCEPT Coal Usage' :
+  isBinEmpty ? 'Save All EXCEPT Coal Usage' :
   (isBuildUpConditionRequired || isVacTruckConditionRequired || isRubberSideConditionRequired) ? 'Required Values not provided' : 'Save All'"
   color="primary"
   (click)="saveAll()">
@@ -150,7 +150,7 @@ COMPLETE
     </div>
   </div>
 
-  <!-- <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isBinValid" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="saveCoalUsage()"> Save Coal Usage</button> -->
+  <!-- <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isBinEmpty" color="accent" class="add-button" style="float: right; margin-top: 20px;" (click)="saveCoalUsage()"> Save Coal Usage</button> -->
 
   <h3 #h3Element>Coal Usage</h3>
   <table mat-table [dataSource]="coalUsage" class="mat-elevation-z8">
@@ -183,8 +183,11 @@ COMPLETE
       <th mat-header-cell *matHeaderCellDef style="width: 14%"> Bin </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
-        <mat-form-field [ngClass]="{'invalid-field': isBinValid}">
-          <mat-label>Bin</mat-label>
+          <mat-form-field
+          appearance="fill"
+        [ngClass]="{ 'invalid-field': !binSaved && row.bin == ''}">
+        
+        <mat-label>Bin</mat-label>
           <mat-select [(ngModel)]="row.bin" (selectionChange)="onInputChange('Coal Usage ' + (i + 1) + ': Bin')"  [disabled]="isView || operation_hide" required>
             <mat-option *ngFor="let bin of bins" [value]="bin">{{ bin }}</mat-option>
           </mat-select>
@@ -206,9 +209,10 @@ COMPLETE
       <th mat-header-cell *matHeaderCellDef style="width: 14%"> Coal Flowability </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div *ngIf="!operation_hide && !isView; else coalUsageDisplay">
-        <mat-form-field>
+        <mat-form-field [ngClass]="{ 'invalid-field': binSaved && isBinEmpty && row.coalFlw == ''}">
           <mat-label>Coal Flowability</mat-label>
-          <mat-select [(ngModel)]="row.coalFlw" (selectionChange)="onInputChange('Coal Usage ' + (i + 1) + ': Coal Flowability')"  [disabled]="isView || operation_hide" [required]="binSaved">
+          <mat-select [(ngModel)]="row.coalFlw" (selectionChange)="onInputChange('Coal Usage ' + (i + 1) + ': Coal Flowability')"  [disabled]="isView || operation_hide" [required]="binSaved"
+          [ngClass]="{'selected-good': row.coalFlw === 'Good', 'selected-poor': row.coalFlw === 'Somewhat Poor', 'selected-bad': row.coalFlw === 'Very Poor'}">
             <mat-option *ngFor="let flowability of coalFlowabilities"
                         [style.background-color]="flowability === 'Good' ? 'green' : (flowability === 'Somewhat Poor' ? 'yellow' : 'red')"
                         [style.color]="flowability === 'Somewhat Poor' ? 'black' : 'white'"
@@ -220,7 +224,7 @@ COMPLETE
       </div>
       <ng-template #coalUsageDisplay>
         {{ row.coalFlw }}
-        <mat-error *ngIf="row.coalFlw == '' && !operation_hide && !isBinValid" class="error-message">
+        <mat-error *ngIf="row.coalFlw == '' && !operation_hide && !isBinEmpty" class="error-message">
           "Coal Flowability" field is required
         </mat-error>
       </ng-template>
@@ -240,7 +244,7 @@ COMPLETE
       </div>
       <ng-template #coalUsageDisplay>
         {{ row.comment }}
-        <!-- <mat-error *ngIf="row.comment == '' && !operation_hide && !isBinValid" class="error-message">
+        <!-- <mat-error *ngIf="row.comment == '' && !operation_hide && !isBinEmpty" class="error-message">
           "Comment" field is required
         </mat-error> -->
       </ng-template>
@@ -384,8 +388,9 @@ COMPLETE
     <div class="main-flex" >
 
       <div class="section">
-      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'background-color': '#FFFF' }">
-            Hammermill Chute Cleaning
+        <mat-card-content class="mat-elevation-z8" 
+        [ngClass]="{ 'invalid-card': hammerMill.chuteCleaning == '', 'default-card' : hammerMill.chuteCleaning !== ''}">
+        Hammermill Chute Cleaning
             <mat-radio-group [(ngModel)]="hammerMill.chuteCleaning" (change)="onInputChange('Hammermill: Hammermill Chute Cleaning Condition')" [disabled]="isView || operation_hide" required>
               <mat-radio-button 
               value="O" 
@@ -424,9 +429,9 @@ COMPLETE
         </mat-form-field>
       </mat-card-content>
   </div> -->
-      <!-- <div class="section" style="flex: none;" [ngClass]="{ 'red-card': isBuildUpConditionRequired }"> -->
+      <!-- <div class="section" style="flex: none;" [ngClass]="{ 'invalid-card': isBuildUpConditionRequired }"> -->
         <div class="section" style="flex: none;">
-<mat-card-content class="mat-elevation-z8" [ngClass]="{ 'red-card': isBuildUpConditionRequired, 'default-card': !isBuildUpConditionRequired }">
+<mat-card-content class="mat-elevation-z8" [ngClass]="{ 'invalid-card': isBuildUpConditionRequired, 'default-card': !isBuildUpConditionRequired }">
       Build-up condition
         <mat-radio-group class="vertical-radio-group" [(ngModel)]="hammerMill.buildUpCondition" (change)="onInputChange('Hammermill: Build-up Condition')" [disabled]="isView || operation_hide">
           <mat-radio-button 
@@ -466,7 +471,7 @@ COMPLETE
       <!-- <button mat-raised-button *ngIf="!operation_hide" [disabled]="isView || operation_hide || shiftRptNo == null || isVacTruckConditionRequired" color="accent" class="add-button" style="float: right; " (click)="saveCoalBuildUp()"> Save </button> -->
       </h3>
 
-      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'padding-bottom': '5px', 'background-color': '#FFFF' }">
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'padding-bottom': '5px'}"  [ngClass]="{ 'invalid-card': coalBuildUp.vacTruckUsed == '', 'default-card' : coalBuildUp.vacTruckUsed !== ''}">
         Vac truck Used
         <mat-radio-group [(ngModel)]="coalBuildUp.vacTruckUsed" (change)="onInputChange('Coal Build Up: Vac Truck Used Flag')" [disabled]="isView || operation_hide" required>
           <mat-radio-button 
@@ -484,7 +489,7 @@ COMPLETE
 
       <div class="main-flex" style="display: inline-flex; flex-wrap: nowrap;" >
 
-      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '25px', 'padding-top': '10px', 'padding-bottom': '5px', 'width': '60%'}"    [ngClass]="{ 'red-card': isVacTruckConditionRequired, 'default-card': !isVacTruckConditionRequired }">
+      <mat-card-content class="mat-elevation-z8" [ngStyle]="{'margin-top': '25px', 'padding-top': '10px', 'padding-bottom': '5px', 'width': '60%'}"    [ngClass]="{ 'invalid-card': isVacTruckConditionRequired, 'default-card': !isVacTruckConditionRequired }">
          Area(s) Cleaned
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}">
           <textarea matInput [(ngModel)]="coalBuildUp.areasCleaned" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for Comment'" maxlength="4000" (input)="onInputChange('Coal Build Up: Area(s) Cleaned Comment')"  [disabled]="isView || operation_hide"></textarea>
@@ -511,7 +516,7 @@ COMPLETE
     </h3>
 
     <mat-card class="row">
-      <mat-card-content class="mat-elevation-z8"  [ngClass]="{ 'red-card': isRubberSideConditionRequired }" >Any Side Rubber Adjustments
+      <mat-card-content class="mat-elevation-z8"  [ngClass]="{ 'invalid-card': isRubberSideConditionRequired }" >Any Side Rubber Adjustments
         <mat-checkbox [(ngModel)]="conveyorBelts.sideRubberAdjustments" [disabled]="isView || operation_hide"></mat-checkbox>
         <mat-form-field class="full-width" [ngStyle]="{'display': 'inline'}" >
           <textarea matInput [(ngModel)]="conveyorBelts.sideRubberAdjustmentsCmnt" style="height: 80px;" [placeholder]="operation_hide || isView ? 'No Comment' : 'Box for Belt Adjusted and Comments'" maxlength="4000" (input)="onInputChange('Conveyor Belts: Any Side Rubber Adjustments Comment')"  [disabled]="isView || operation_hide"></textarea>
