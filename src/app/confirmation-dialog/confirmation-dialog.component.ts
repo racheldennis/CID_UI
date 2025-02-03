@@ -74,7 +74,7 @@ export class ConfirmationDialogComponent {
     return dialogRef.afterClosed().toPromise();
   }
 
-  static async showIncompleteShiftLogWarning(dialog: MatDialog, shiftRptNo: string, warningComnt: string): Promise<boolean> {
+  static async showIncompleteShiftLogWarning(dialog: MatDialog, shiftRptNo: string, warningComnt?: string): Promise<boolean> {
   // static async showIncompleteShiftLogWarning(dialog: MatDialog, shiftRptNo: string, shiftRptCd: string, warningComnt: string): Promise<boolean> {
   //   //  Build the base message
   // let message = `Shift: ${shiftRptNo} has required fields that are missing data in the following tab(s): ${warningComnt}<br><br>Are you sure you would like to create a new Shift?`;
@@ -86,15 +86,58 @@ export class ConfirmationDialogComponent {
   // else if (shiftRptCd === 'N') {
   //   message += `<br><br>You will continue to receive warnings for missing required data for Shift: ${shiftRptNo} however will not recieve warnings for the new Shift`;
   // }
-    
+
+  // Split warningComnt into an array of sentences
+
+  let warningList: string[] = [];
+
+  if (warningComnt)
+  {
+     warningList = warningComnt
+    .split('.')  // Split the string by periods
+    .map((sentence) => sentence.trim())  // Trim leading and trailing spaces
+    .filter((sentence) => sentence)  // Remove empty sentences
+    .map((sentence) => sentence.replace(/^\s*,/, ''))  // Remove commas at the beginning of each sentence
+    .map((sentence) => sentence.replace(/^\s+/, ''));  // Remove any extra spaces at the beginning of the sentence
+  
+  
+  // Format the warningComnt string
+  const formattedWarnings = warningComnt
+  .split(/(?<!\bTo)\s*:\s*/) // Split sections based on `:` while keeping "To" intact
+  .map((section, index, sections) => {
+    if (index === 0 || sections[index - 1].trim().endsWith(':')) {
+      // Add the category header back for sections
+      return `${sections[index - 1]?.trim() || ''}:\n\n${section.trim()}`;
+    }
+  
+    // Within each section, process items split by commas or `->`
+    return section
+      .split(',')
+      .map((item) => {
+        // Ensure each "->" starts on a new line
+        if (item.includes('->')) {
+          return item.replace(/->/g, ' -> ');
+        }
+        return item.trim();
+      })
+      .join(', ')
+      .replace(/,\s*$/, ''); // Remove trailing commas
+  })
+  .join('\n\n'); // Add double newlines between sections
+  
+  }
+
     const dialogRef = dialog.open(ConfirmationDialogComponent, {
       width: '400px',
       data: {
         dialogType: 'incomplete', // Set the dialog type
-        // message : message,
-        message: `Shift: ${shiftRptNo} has required fields that are missing data in the following tab(s): ${warningComnt}<br><br>Are you sure you would like to create a new Shift?<br><br>You will no longer receive warnings for missing required data for Shift: ${shiftRptNo}.`,
-        confirmButton: 'Continue',
-        cancelButton: 'Cancel',
+        shiftRptNo: shiftRptNo, 
+        warningComnt: warningComnt ? warningList : null,
+        message : `You cannot create a new Shift until the following required data is saved for Shift: ${shiftRptNo}.`,
+        // message: `Shift: ${shiftRptNo} has required fields that are missing data in the following tab(s): ${warningComnt}<br><br>You cannot create a new Shift until the following required data is saved for Shift: ${shiftRptNo}.`,
+        // message: `Shift: ${shiftRptNo} has required fields that are missing data in the following tab(s): ${warningComnt}<br><br>Are you sure you would like to create a new Shift?<br><br>You will no longer receive warnings for missing required data for Shift: ${shiftRptNo}.`,
+        // confirmButton: 'Continue',
+        cancelButton: 'Close',
       },
     });
     return dialogRef.afterClosed().toPromise();
@@ -107,14 +150,13 @@ export class ConfirmationDialogComponent {
         dialogType: 'enableWarn', // Set the dialog type
         message: `The most recent Shift is: ${nShiftRptNo} which is an incomplete shift but you currently have warnings enabled for Shift: ${dShiftRptNo}.
         Would you like to enable warnings for Shift: ${nShiftRptNo}.<br><br>You will no longer receive warnings for missing required data for Shift: ${dShiftRptNo}.`,
-        confirmButton: 'Continue',
         cancelButton: 'Cancel',
       },
     });
     return dialogRef.afterClosed().toPromise();
   }
 
-  static async showCompleteShiftLogWarning(dialog: MatDialog, shiftRptNo: string, warningComnt?: string): Promise<boolean> {
+  static async showCompleteShiftLogWarning(dialog: MatDialog, shiftRptNo: string): Promise<boolean> {
     let message = 'Are you sure you would like to create a new Shift?.';
     let remainingMessage = `You will no longer have access to edit `; 
   
@@ -130,7 +172,7 @@ export class ConfirmationDialogComponent {
       data: {
         dialogType: 'complete', 
         shiftRptNo: shiftRptNo, 
-        warningComnt: warningComnt,
+        // warningComnt: warningComnt,
         message: message,
         remainingMessage: remainingMessage, 
         confirmButton: 'Continue',

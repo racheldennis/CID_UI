@@ -114,6 +114,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
   ngAfterViewInit() {
     this.dataSource.sort = this.sort; // sorts data in table
+    this.dataSource.paginator = this.paginator;
   }
 
   updateSelectedDate(): void {
@@ -214,12 +215,12 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
             bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
             moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
-            user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME,
+            user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME.toUpperCase(),
             comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
             action: ''
           }));
           // this.updatePagedData();
-          this.dataSource.paginator = this.paginator; // Assign the paginator
+          // this.dataSource.paginator = this.paginator; // Assign the paginator
           this.isLoading = false;
         },
         error => {
@@ -251,7 +252,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
     console.log('saveData', newData);
 
-    this.coalBulkMoistService.saveData(this.selectedPlant, this.selectedDate, this.bulkDensity || '', this.moisture || '', this.currentuser, this.oilFlow, waterOnValue, this.comment)
+    this.coalBulkMoistService.saveData(this.selectedPlant, this.selectedDate, this.bulkDensity || '', this.moisture || '', this.currentuser.toUpperCase(), this.oilFlow, waterOnValue, this.comment)
       .subscribe(
         response => {
           if (response) {
@@ -311,11 +312,11 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
                 waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
                 bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
                 moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
-                user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME,
+                user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME.toUpperCase(),
                 comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
                 action: ''
               }));
-              this.dataSource.paginator = this.paginator; // Reassign paginator after data update
+              // this.dataSource.paginator = this.paginator; // Reassign paginator after data update
               this.isLoading = false;
             },
             error => {
@@ -335,11 +336,11 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
                 waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
                 bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
                 moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
-                user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME,
+                user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME.toUpperCase(),
                 comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
                 action: ''
               }));
-              this.dataSource.paginator = this.paginator; // Reassign paginator after data update
+              // this.dataSource.paginator = this.paginator; // Reassign paginator after data update
               this.isLoading = false;
             },
             error => {

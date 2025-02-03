@@ -39,6 +39,21 @@
   background-color:rgb(224, 255, 227)  ; /* Light blue background color */
 }
 
+.highlighted-green-select-row {
+  background-color:rgb(224, 255, 227)  ; /* Light blue background color */
+  border: 2px solid green; /* Add a green border */
+  border-collapse: collapse; /* Ensure proper border appearance */
+  position: relative; /* Required for the pseudo-element */
+  box-shadow: 0 0 0 2px green; /* Simulates a border around the row */
+  z-index: 1; /* Ensures the border stays on top */
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+
   /* Add to your component's CSS or global styles */
 .success-snackbar {
   background-color: #4caf50; /* Green color for success */

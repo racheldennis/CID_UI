@@ -59,6 +59,8 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   private subscription!: Subscription;
   private viewsubscription!: Subscription;
   highlightedAction: number | null = null;
+  highlightedDate: string | null = null;
+  shiftData!: CoalShiftModel[];
 
   newShift = {
     crew: '',
@@ -184,6 +186,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     // this.requiredValuesStatus();
     // this.setTabStatus();
     this.setPageForHighlightedRow();
+    this.highlightedAction !== null ? this.isShiftLogComplete(this.highlightedAction) : '';
    
   }
 
@@ -208,6 +211,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           next: (shift: CoalShiftComplModel) => {
             const isComplete = shift.COMPL_FLG === 'Y' && shift.COMPL_CMNT === 'COMPLETE';
             this.shiftCompleteMap[shiftRptNo].next(isComplete); // Update the BehaviorSubject value
+            console.log('isCOMPLETE', isComplete);
           },
           error: (err) => {
             console.error(`Error fetching shift completion flag for shiftRptNo ${shiftRptNo}`, err);
@@ -264,13 +268,22 @@ export class ShiftsComponent implements OnInit, OnDestroy {
             // if (this.snackBarRef === null){
             //   this.noAccessSnackBar();
             // }
+
+            const warningList = complComnt
+            .split('.')  // Split the string by periods
+            .map((sentence) => sentence.trim())  // Trim leading and trailing spaces
+            .filter((sentence) => sentence)  // Remove empty sentences
+            .map((sentence) => sentence.replace(/^\s*,/, ''))  // Remove commas at the beginning of each sentence
+            .map((sentence) => sentence.replace(/^\s+/, ''));  // Remove any extra spaces at the beginning of the sentence
+
             this.snackBar.open(
-              `Shift Log: ${this.highlightedAction} is not COMPLETE and have required values that are not saved. Click 'Edit' to COMPLETE shift OR save required values in : ${complComnt} tab(s).`,
+              `Shift Log: ${this.highlightedAction} is not COMPLETE and have required values that are not saved. Click 'Edit' to COMPLETE shift after saving the required values for the following field(s):\n\n ` + warningList.join('\n\n'),
               'Close',
               {
                 verticalPosition: 'top',
                 horizontalPosition: 'center',
-                duration: 24000
+                duration: 24000,
+                panelClass: ['big-snackbar']
               }
             );
             // this.noAccessSnackBar();
@@ -301,21 +314,73 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   async openShiftDialog(log?: any): Promise<void> {
     let confirmed = false;
     let confirmed2 = false;
-    if (!this.selectedFlg && this.highlightedAction !== null){
-      confirmed = await ConfirmationDialogComponent.showIncompleteShiftLogWarning(this.dialog,this.highlightedAction.toString(), this.selectedComplComnt);
-      // confirmed = await ConfirmationDialogComponent.showIncompleteShiftLogWarning(this.dialog,this.highlightedAction.toString(), this.usedShiftCd, this.selectedComplComnt);
-    }
 
-    if (confirmed && this.highlightedAction !== null){
-      confirmed2 = await ConfirmationDialogComponent.showCompleteShiftLogWarning(this.dialog,this.highlightedAction.toString(), 'newShift');
+    let recentShiftRptNo = this.shiftData[0].SHIFT_RPT_NO || null; // instead of highlightedAction
+    let recentShiftDate = this.shiftData[0].RPT_DATE_EDT || null; // instead of highlightedDate
+    let recentShiftFlg = this.shiftData[0].COMPL_FLG === 'Y'; // instead of selectedFlg
+    let recentShiftComplComnt = typeof this.shiftData[0].COMPL_CMNT !== 'object' ? this.shiftData[0].COMPL_CMNT : ''; // instead selectedComplComnt
 
-      if (confirmed2){
-        await this.coalShiftService.setShiftCompletedFlag(this.highlightedAction, 'Y', 'COMPLETE').toPromise();
+    // if ((this.highlightedAction == null || this.highlightedAction == 0) && this.isWithin16Hours(this.shiftData[0].RPT_DATE_EDT)){
+    //   this.selectedComplComnt = this.shiftData[0].COMPL_CMNT;
+    //   this.selectedFlg = this.shiftData[0].COMPL_FLG === 'Y';
+    //   this.highlightedAction = +this.shiftData[0].SHIFT_RPT_NO;
+    //   this.highlightedDate = this.shiftData[0].RPT_DATE_EDT;
+    // }
+
+    console.log('checkkkk', this.selectedFlg, recentShiftDate ? this.isWithin16Hours(recentShiftDate) : '');
+
+    // if (this.highlightedAction !== null && this.highlightedAction !== 0)
+    if (recentShiftRptNo !== null && recentShiftDate !== null
+       && this.isWithin16Hours(recentShiftDate))
+    { 
+      if (recentShiftFlg && recentShiftComplComnt == 'COMPLETE'){
+        confirmed = true;
       }
-
+      else if (recentShiftFlg && recentShiftComplComnt == '') {
+        // confirmed2 = await ConfirmationDialogComponent.showCompleteShiftLogWarning(this.dialog,this.highlightedAction.toString());
+        await ConfirmationDialogComponent.showIncompleteShiftLogWarning(this.dialog, recentShiftDate ? recentShiftDate.replace('T', ' ') : recentShiftRptNo.toString());
+      
+      
+        // if (confirmed2){
+        //   await this.coalShiftService.setShiftCompletedFlag(this.highlightedAction, 'Y', 'COMPLETE').toPromise();
+        // }
+      }
+      else if (!recentShiftFlg){
+        await ConfirmationDialogComponent.showIncompleteShiftLogWarning(this.dialog, recentShiftDate ? recentShiftDate.replace('T', ' ') : recentShiftRptNo.toString(), recentShiftComplComnt);
+        // confirmed = await ConfirmationDialogComponent.showIncompleteShiftLogWarning(this.dialog,this.highlightedAction.toString(), this.usedShiftCd, this.selectedComplComnt);
+      }
+      // else {
+      //   confirmed = true;
+      // }
+    }
+    else {
+      confirmed = true;
     }
 
-    if (confirmed || this.selectedFlg){
+    //}
+    // else {
+    //   if (this.isWithin16Hours(this.shiftData[0].RPT_DATE_EDT)){
+    //     this.shiftData[0].COMPL_CMNT == 'COMPLETE' && this.shiftData[0].COMPL_FLG == 'Y' ? confirmed = true : confirmed = false;
+    //   }
+    //   else {
+    //     confimed = false;
+    //   }
+    // }
+
+    // if (confirmed && this.highlightedAction !== null){
+    //   confirmed2 = await ConfirmationDialogComponent.showCompleteShiftLogWarning(this.dialog,this.highlightedAction.toString());
+
+    //   if (confirmed2){
+    //     await this.coalShiftService.setShiftCompletedFlag(this.highlightedAction, 'Y', 'COMPLETE').toPromise();
+    //   }
+
+    // }
+
+    // (this.highlightedAction == null || this.highlightedAction == 0) ? confirmed = true : '';
+
+    recentShiftRptNo == null ? confirmed = true : '';
+
+    if (confirmed){
       this.dialogData = log ? { ...log } : { action: 0, shiftDate: '', comment: '', operator: '' };
       const dialogRef = this.dialog.open(this.shiftDialogTemplate, {
         width: '300px',  // Customize dialog size as needed
@@ -401,7 +466,9 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         // used to only allow user to make two shifts per day ( one day and night)
         this.rowCount = data.length;  // Count the number of rows
         console.log(`Number of rows returned: ${this.rowCount}`);
-        if (this.rowCount == 1){
+        if (this.rowCount > 0){
+          this.highlightedAction = +this.simplifiedCoalShiftData[0].SHIFT_RPT_NO;
+          this.highlightedDate = this.simplifiedCoalShiftData[0].RPT_DATE_EDT;
           this.usedShiftCd = this.simplifiedCoalShiftData[0].SHIFT_CD;
           this.newShift.shiftCd = this.simplifiedCoalShiftData[0].SHIFT_CD == 'D' ? 'N' : 'D'; //if admin deletes day shift when night shift exists
           console.log('usedShiftCd', this.usedShiftCd);
@@ -451,6 +518,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           this.selectedFlg = !this.selectedComplFlg;
           this.setTabStatus();
           this.highlightedAction = +incompleteLog.SHIFT_RPT_NO || null;
+          this.highlightedDate = incompleteLog.RPT_DATE_EDT || null
           // this.tabService.setTabStatus(true, incompleteLog.COMPL_CMNT);
           // this.tabService.setTabsEnabled(false);
           this.addShiftDialogAccess();
@@ -477,7 +545,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         // else{
         //   this.coalShiftService.setSelectedShiftRptNo(this.highlightedAction, false);
         }
-        
+
         // if (this.rowCount == 0){
         //   this.snackBar.open('Exceeded number of shift reports for today', 'Close', {
         //     duration: 3000,
@@ -678,7 +746,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   noAccessSnackBar(){
     if (!this.operation_hide){
       this.snackBar.open(
-        `Shift Access Denied: The following tab(s) for Shift ${this.highlightedAction} have required values that are not saved: ${this.selectedComplComnt}.`,
+        `Shift Access Denied: The following tab(s) for Shift ${this.highlightedDate} have required values that are not saved: ${this.selectedComplComnt}.`,
         'Close',
         {
           verticalPosition: 'top',
@@ -734,6 +802,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   selectedShift(): void {
     this.coalShiftService.getSelectedShiftRptNo().subscribe(selectedShift => {
       this.highlightedAction = selectedShift.shiftRptNo;
+      this.highlightedDate = selectedShift.shiftDate;
       // Check if highlightedAction is 0 or null
       if (this.highlightedAction === null || this.highlightedAction === 0) {
         // Show MatSnackBar prompt
@@ -791,7 +860,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
     this.coalShiftService.getTodayCoalShiftData(today).subscribe(
       (data: CoalShiftModel[]) => {
         const rowCount = data.length;  // Count the number of rows
-        this.disableShiftButton = rowCount === 2; // Disable the button if two shifts already exist
+        this.disableShiftButton = (rowCount === 2 && this.selectedComplComnt == 'COMPLETE'); // Disable the button if two shifts already exist
 
         // this.disableShiftButton = rowCount === 2 && (this.isWithin16Hours(data[0].GEN_EST) && this.isWithin16Hours(data[1].GEN_EST)); // Disable the button if two shifts already exist
         // console.log('differenceInHours[0]', this.isWithin16Hours(this.todayShiftData[0].RPT_DATE_EDT));
@@ -853,6 +922,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
       next: (data: CoalShiftModel[]) => {
         // Map retrieved data to ShiftLog interface properties
         console.log('Shift data:', data);
+        this.shiftData = data;
         this.shiftLogs = data.map(item => ({
           action: +item.SHIFT_RPT_NO, // Assuming 'View' action for fetched data
           shiftDate: item.RPT_DATE_EDT, // Format date as per requirement
@@ -861,6 +931,12 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           // deliveredOn: item.GEN_EST.toLocaleString(), // Format date and time as per requirement
           operator: item.OP_EMPL_NO
         }));
+
+      this.shiftData.sort((a, b) => {
+        const dateA = new Date(a.RPT_DATE_EDT).getTime();
+        const dateB = new Date(b.RPT_DATE_EDT).getTime();
+        return dateB - dateA; // Sort in descending order
+      });
 
       // Sort shiftLogs in descending order by shiftDate
       this.shiftLogs.sort((a, b) => {
@@ -877,7 +953,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         });
 
         this.dataSource.data = this.shiftLogs;
-        this.dataSource.paginator = this.paginator;
+        // this.dataSource.paginator = this.paginator;
       },
       error: error => {
         this.isLoading = false;
@@ -908,7 +984,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
           this.shiftLogs = this.shiftLogs.filter(data => data !== element);
           
           this.dataSource.data = this.shiftLogs;
-          this.dataSource.paginator = this.paginator;
+          // this.dataSource.paginator = this.paginator;
 
           
           // this.getShiftComment();

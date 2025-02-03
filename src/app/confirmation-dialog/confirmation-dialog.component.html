@@ -63,13 +63,60 @@
 
 <ng-template #incompleteShiftLogDialog>
   <h2 mat-dialog-title>Incomplete Shift Log Warning!</h2>
-  <div mat-dialog-content>
+  <!-- <div mat-dialog-content>
     <p [innerHTML]="data.message"></p>
   </div>
   <mat-dialog-actions class="mat-mdc-dialog-actions">
     <button mat-button (click)="onConfirm()">{{ data.confirmButton }}</button>
     <button mat-button (click)="onCancel()">{{ data.cancelButton }}</button>
   </mat-dialog-actions>
+</ng-template> -->
+
+  <!-- <div mat-dialog-content>
+    <p [innerHTML]="data.message"></p>
+  </div>
+  <mat-dialog-actions class="mat-mdc-dialog-actions">
+    <button mat-button (click)="onCancel()">{{ data.cancelButton }}</button>
+  </mat-dialog-actions>
+</ng-template> -->
+
+  <!-- <div mat-dialog-content>
+    <div>
+        <span style="color: red;">
+          Shift: {{ data.shiftRptNo }}
+        </span> 
+        has required fields that are missing data in the following tab(s): 
+        <li *ngFor="let warning of data.warningComnt" style="color: red;">
+          {{ warning }}
+        </li>
+        <br><br>
+          {{ data.message }}<br><br>{{ data.remainingMessage }}
+    </div>
+  </div> -->
+
+  <div mat-dialog-content>
+    <div>
+      <span style="color: red;">
+        Shift: {{ data.shiftRptNo }}
+      </span>
+      <div *ngIf="data.warningComnt">
+      has required fields that are missing data in the following tab(s): 
+      <pre *ngFor="let warning of data.warningComnt" style="color: red; white-space: pre-wrap;">{{ warning }}</pre>
+    </div>
+    <div *ngIf="!data.warningComnt">
+      is not <span style="color: limegreen;">COMPLETE.</span><br><br>
+      Click "Edit" and click the COMPLETE button in the Main Tab to have access to Add New Shift.
+      </div>
+      <br>
+      {{ data.message }}<br><br>
+    </div>
+  </div>
+
+  <mat-dialog-actions class="mat-mdc-dialog-actions">
+    <button mat-button (click)="onCancel()">
+      {{ data.cancelButton }}
+    </button>
+</mat-dialog-actions>
 </ng-template>
 
 <ng-template #enableWarnShiftLogDialog>
@@ -87,46 +134,19 @@
   <h2 mat-dialog-title style="color: limegreen;">Would you like to Complete Shift Log?</h2>
   <div mat-dialog-content>
     <div>
-      <div *ngIf="data.warningComnt && data.warningComnt != 'newShift'">
-        <span style="color: red;">
-          Shift: {{ data.shiftRptNo }}
-        </span> 
-        has required fields that are missing data in the following tab(s): 
-        <span style="color: red;">{{ data.warningComnt }}.</span><br><br>
-      </div>
-      <div *ngIf="data.warningComnt == 'newShift'">
-        {{ data.remainingMessage }}
-      </div>
-        <div *ngIf="data.warningComnt != 'newShift'">
-          {{ data.message }}<br><br>{{ data.remainingMessage }}
-        </div>
-        <div *ngIf="data.warningComnt && data.warningComnt != 'newShift'">
-          this Shift.
-        </div>
-        <div *ngIf="!data.warningComnt || data.warningComnt == 'newShift'">
+      {{ data.message }}<br><br>{{ data.remainingMessage }}
           <span style="color: red;">
             Shift: {{ data.shiftRptNo }}.
           </span>
-        </div>
     </div>
   </div>
   <mat-dialog-actions class="mat-mdc-dialog-actions">
-    <div *ngIf = "data.warningComnt == 'newShift'">
     <button mat-button (click)="onConfirm()">
       Yes
     </button>
     <button mat-button (click)="onCancel()">
       No
     </button>
-  </div>
-  <div *ngIf = "data.warningComnt !== 'newShift'">
-    <button mat-button (click)="onConfirm()">
-      {{ data.confirmButton }}
-    </button>
-    <button mat-button (click)="onCancel()">
-      {{ data.cancelButton }}
-    </button>
-  </div>
 </mat-dialog-actions>
 </ng-template>
 

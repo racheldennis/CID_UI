@@ -131,6 +131,7 @@ ngOnInit(): void {
 
   ngAfterViewInit() {
     this.dataSource.sort = this.sort;
+    this.dataSource.paginator = this.paginator;
   }
 
   // checks if Blend Change log is within 16 hours, if so it will allow the operator to edit the entry
@@ -382,7 +383,7 @@ ngOnInit(): void {
         });
   
         this.dataSource.data = this.blendLogs;
-        this.dataSource.paginator = this.paginator;
+        // this.dataSource.paginator = this.paginator;
 
         
   

@@ -173,10 +173,6 @@ table {
   margin-top: 8px; /* Add some spacing above the textarea */
 }
 
-  .big-snackbar .mdc-snackbar__label {
-    white-space: pre-line !important; /* Enable line breaks */
-    padding: 0px 8px 0px 12px !important; /* Override the padding */
-  }
   
 
 

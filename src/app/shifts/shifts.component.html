@@ -74,8 +74,9 @@
       <tr mat-row *matRowDef="let log; columns: displayedColumns;"
           [class.highlighted-row]="log.action === highlightedAction"
           [class.highlighted-red-row]="log.action === highlightedAction && !this.selectedFlg && !operation_hide && highlightedAction === +this.simplifiedCoalShiftData[0].SHIFT_RPT_NO"
-          [class.highlighted-green-row]="isWithin16Hours(log.shiftDate) && ((isShiftLogComplete(log.action) | async) === true) && log.action !== highlightedAction">
-      </tr>
+          [class.highlighted-green-row]="isWithin16Hours(log.shiftDate) && ((isShiftLogComplete(log.action) | async) === true) && (log.action !== highlightedAction || log.action === highlightedAction && this.disableShiftButton)"
+          [class.highlighted-green-select-row]="isWithin16Hours(log.shiftDate) && ((isShiftLogComplete(log.action) | async) === true) && log.action === highlightedAction && !this.disableShiftButton">
+        </tr>
     </table>
     <div *ngIf="isLoading" class="loading-spinner-container">
       <mat-spinner color="accent"></mat-spinner>

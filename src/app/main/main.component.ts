@@ -111,6 +111,11 @@ selectedCokePlantNo: number = 0;
   binSaved!: boolean;
   isShiftComplete: boolean = false;
   shiftDate!: string | null;
+  warnings = {
+    coalUsage: '',
+    hammerMill: '',
+    coalBuildUp: ''
+  }
 
   operatorColumns: string[] = ['isOperator', 'isHelper', 'employee', 'workHrs'];
   coalUsageColumns: string[] = ['coal', 'blend2cp', 'blend3cp', 'scraperLoads', 'bin', 'coalFlowability', 'comment'];
@@ -207,26 +212,27 @@ selectedCokePlantNo: number = 0;
           this.getOperators();
           this.getComment();
           this.getCoalTreatment();
-        this.getCoalRun();
-        this.getCoalUsage();
+          this.getCoalRun();
+          this.getCoalUsage();
         // this.getMaintData();
       }
       }); 
 
-      // this.coalShiftService.getShiftCompletedFlag(this.shiftRptNo == undefined ? 0 : this.shiftRptNo).subscribe({
-      //   next: (shift: CoalShiftComplModel) => {
-      //     if (shift.COMPL_FLG == 'Y' && shift.COMPL_CMNT == 'COMPLETE'){
-      //       this.isShiftComplete = true;
-      //     }
-      //   }});
+      this.coalShiftService.getShiftCompletedFlag(this.shiftRptNo == undefined ? 0 : this.shiftRptNo).subscribe({
+        next: (shift: CoalShiftComplModel) => {
+          if (shift.COMPL_FLG == 'Y' && shift.COMPL_CMNT == 'COMPLETE'){
+            this.isShiftComplete = true;
+          }
+        }});
 
       // this.coalShiftService.getEmpl().subscribe
 
   }
 
   ngAfterViewInit() {
-    this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort; // Connect MatSort to the dataSource
+    this.dataSource.paginator = this.paginator;
+
     // this.checkIfButtonsDisabled();
 
   
@@ -282,7 +288,15 @@ selectedCokePlantNo: number = 0;
         let complFlg = typeof shiftFlag.COMPL_FLG === 'object' ? 'N' : shiftFlag.COMPL_FLG;
         let complComnt = typeof shiftFlag.COMPL_CMNT === 'object' ? '' : shiftFlag.COMPL_CMNT;
   
-        const confirmed = await ConfirmationDialogComponent.showCompleteShiftLogWarning(this.dialog, this.shiftRptNo.toString(), complComnt);
+        let confirmed = false;  
+
+        if (complComnt != '' && complComnt != 'COMPLETE'){
+          await ConfirmationDialogComponent.showIncompleteShiftLogWarning(this.dialog, this.shiftDate ? this.shiftDate.replace('T', ' ') : this.shiftRptNo.toString(), complComnt);
+
+        }
+        else {
+          confirmed = await ConfirmationDialogComponent.showCompleteShiftLogWarning(this.dialog, this.shiftDate ? this.shiftDate.replace('T', ' ') : this.shiftRptNo.toString());
+        }
   
         if (confirmed) {
           this.saveChangesService.setUnsavedChanges(false);
@@ -864,14 +878,30 @@ console.log('Deleting log:', element);  }
             this.hammerMill.buildUpCondition = 'Heavy';
           }
 
-          console.log('this.hammerMill.chuteCleaning, this.coalBuildUp.vacTruckUsed', this.hammerMill.chuteCleaning, this.coalBuildUp.vacTruckUsed);
-          if (this.hammerMill.chuteCleaning === '' || this.coalBuildUp.vacTruckUsed === ''){
-            this.onDataChange(true);
+          console.log('this.hammerMill.chuteCleaning', this.hammerMill.chuteCleaning);
+          if (this.hammerMill.chuteCleaning === ''){
+            this.warnings.hammerMill = 'Chute Cleaning'
+            // this.onDataChange();
+          }
+          else {
+            this.warnings.hammerMill = '';
+            // this.onDataChange();
           }
 
+          console.log('this.coalBuildUp.vacTruckUsed', this.coalBuildUp.vacTruckUsed);
+          if (this.coalBuildUp.vacTruckUsed === ''){
+            this.warnings.coalBuildUp = 'Vac Truck Used'
+            // this.onDataChange();
+          }
+          else {
+            this.warnings.coalBuildUp = '';
+            // this.onDataChange();
+          }
 
+          
           console.log('Comment:', this.comment);
           console.log('Comment data: ', data);
+          // this.onDataChange();
         },
         error: (error) => {
           console.error('Error fetching comment:', error);
@@ -941,6 +971,7 @@ console.log('Deleting log:', element);  }
               });
               this.saveChangesService.setUnsavedChanges(false);
               console.log('Unsavedchanges false')
+              this.getComment();
             } else {
               // Handle failure scenario
               console.error('Failed to update comment');
@@ -981,6 +1012,7 @@ console.log('Deleting log:', element);  }
               });
               this.saveChangesService.setUnsavedChanges(false);
               console.log('Unsavedchanges false')
+              this.getComment();
             } else {
               // Handle failure scenario
               console.error('Failed to update comment');
@@ -1021,6 +1053,7 @@ console.log('Deleting log:', element);  }
               });
               this.saveChangesService.setUnsavedChanges(false);
               console.log('Unsavedchanges false')
+              this.getComment();
             } else {
               // Handle failure scenario
               console.error('Failed to update comment');
@@ -1166,31 +1199,35 @@ getCoalUsage(): void {
 
           if (!this.operation_hide && !this.isView){
           // Pass the result to setTabStatus
-          this.tabService.setTabStatus(hasEmpty, '/main');
+          // this.tabService.setTabStatus(hasEmpty, '/main');
 
           this.binSaved =  this.coalUsage.every(row => row.bin);
 
           if (this.coalUsage.some(item => item.bin === '')){
-            this.onDataChange(true);
-            this.snackBar.open(`Coal Usage requires values for Bin and at the end of the shift Coal Flowability is required.`, 'Close', {
-              verticalPosition: 'top',
-              horizontalPosition: 'center',
-              duration: 6000
-            });
+            this.warnings.coalUsage = 'Bin, Coal Flowability';
+            // this.onDataChange();
+            // this.snackBar.open(`Coal Usage requires values for Bin and at the end of the shift Coal Flowability is required.`, 'Close', {
+            //   verticalPosition: 'top',
+            //   horizontalPosition: 'center',
+            //   duration: 6000
+            // });
           }
           else{
             if (hasEmpty){
-              this.onDataChange(true);
-              this.snackBar.open(`Coal Usage requires values for Coal Flowability.`, 'Close', {
-                verticalPosition: 'top',
-                horizontalPosition: 'center',
-                duration: 6000
-              });
+              this.warnings.coalUsage = 'Coal Flowability';
+              // this.onDataChange();
+              // this.snackBar.open(`Coal Usage requires values for Coal Flowability.`, 'Close', {
+              //   verticalPosition: 'top',
+              //   horizontalPosition: 'center',
+              //   duration: 6000
+              // });
             }
             else{
-              this.onDataChange(false);
+              this.warnings.coalUsage = '';
+              // this.onDataChange();
             }
           }
+          this.onDataChange();
         }
 
 
@@ -1218,12 +1255,11 @@ getCoalUsage(): void {
 }
 
   // updates COMPL_FLG for Coal shift table if there is still required values needed for this tab
-onDataChange(isDataIncomplete: boolean) {
-  // Update the tab status based on the isDataIncomplete value
+onDataChange() {
 
   if (this.shiftRptNo !== null) {
-    let flag = isDataIncomplete ? 'N' : 'Y';
-    console.log('setshiftcompletedflag', flag);
+    // let flag = isDataIncomplete ? 'N' : 'Y';
+    // console.log('setshiftcompletedflag', flag);
 
     // Subscribe to the Observable to get the shift data
     this.coalShiftService.getShiftCompletedFlag(this.shiftRptNo).subscribe(
@@ -1237,34 +1273,109 @@ onDataChange(isDataIncomplete: boolean) {
           return; // Stop further execution
         }
 
+        // Add warnings for each key based on conditions
+        const warnings = {
+          coalUsage: this.warnings.coalUsage ? `Coal Usage -> ${this.warnings.coalUsage}` : '',
+          hammerMill: this.warnings.hammerMill ? `Hammer Mill -> ${this.warnings.hammerMill}` : '',
+          coalBuildUp: this.warnings.coalBuildUp ? `Coal Build-Up -> ${this.warnings.coalBuildUp}` : '',
+        };
+
+        const isDataIncomplete = !(Object.values(warnings).every((warning) => warning === ''));
+        const flag = isDataIncomplete ? 'N' : 'Y';
+        this.tabService.setTabStatus(isDataIncomplete, '/main'); // Update the tab status based on the isDataIncomplete value
+        
+        console.log('MAIN TAB STATUS', isDataIncomplete, warnings);
+
+
       // If the flag is 'Y', remove 'Main' based on the current format
-      if (flag === 'Y') {
-        if (complComnt === 'Main') {
-          // Remove if it's exactly 'Main'
-          complComnt = '';
-        }
-        // } else if (complComnt.endsWith(', Main')) {
-        //   // Remove ', Main' if it appears at the end
-        //   complComnt = complComnt.replace(', Main', '').trim();
-        else if (complComnt.includes(', Main')) {
-          // Remove ', Main' if it has a preceding comma
-          complComnt = complComnt.replace(', Main', '').trim();
-          flag = complFlg;
-        } else if (complComnt.startsWith('Main, ')) {
-          // Remove 'Main, ' if it appears at the beginning
-          complComnt = complComnt.replace('Main, ', '').trim();
-          flag = complFlg;
-        }
-        else{
-          flag = complFlg;
-        }
-      }
+      // if (flag === 'Y') {
+      //   if (complComnt === 'Main') {
+      //     // Remove if it's exactly 'Main'
+      //     complComnt = '';
+      //   }
+      //   // } else if (complComnt.endsWith(', Main')) {
+      //   //   // Remove ', Main' if it appears at the end
+      //   //   complComnt = complComnt.replace(', Main', '').trim();
+      //   else if (complComnt.includes(', Main')) {
+      //     // Remove ', Main' if it has a preceding comma
+      //     complComnt = complComnt.replace(', Main', '').trim();
+      //     flag = complFlg;
+      //   } else if (complComnt.startsWith('Main, ')) {
+      //     // Remove 'Main, ' if it appears at the beginning
+      //     complComnt = complComnt.replace('Main, ', '').trim();
+      //     flag = complFlg;
+      //   }
+      //   else{
+      //     flag = complFlg;
+      //   }
+      // }
 
       // If the flag is 'N' and 'Main' is not in COMPL_CMNT, add it
-      else if (flag === 'N' && !complComnt.includes('Main')) {
-        complComnt = complComnt !== '' ? `${complComnt}, Main` : 'Main';
+      // else if (flag === 'N' && !complComnt.includes('Main')) {
+      //   complComnt = complComnt !== '' ? `${complComnt}, Main` : 'Main';
+      // }
+
+      const mainRegex = /Main:.*?\./; // Regex to match "Main:" and everything up to the next period
+
+      if (flag === 'Y') {
+        
+        if (mainRegex.test(complComnt)) {
+          // Extract the "Main:" section
+          const mainSection = complComnt.match(mainRegex)?.[0];
+      
+          if (mainSection) {
+            // Perform actions based on the "Main:" content
+            const mainContent = mainSection.replace('Main:', '').trim().slice(0, -1).trim(); // Remove "Main:" and trailing period
+      
+            if (!mainContent) {
+              // If there's no meaningful content, remove the entire "Main:" section
+              complComnt = complComnt.replace(mainRegex, '').trim();
+            } else {
+              // Optionally modify or retain the "Main:" section
+              complComnt = complComnt.replace(mainRegex, '').trim(); // Example: Remove it entirely
+            }
+          }
+        }
+      } else if (flag === 'N') {
+        // Construct the warnings for Main:
+        const warnings = {
+          coalUsage: this.warnings.coalUsage ? `Coal Usage -> ${this.warnings.coalUsage}` : '',
+          hammerMill: this.warnings.hammerMill ? `Hammer Mill -> ${this.warnings.hammerMill}` : '',
+          coalBuildUp: this.warnings.coalBuildUp ? `Coal Build-Up -> ${this.warnings.coalBuildUp}` : '',
+        };
+
+        // const warningsString = Object.values(warnings)
+        // .filter((warning) => warning !== '') // Keep only non-empty values
+        // .join('. ');
+
+        const warningsList = Object.values(warnings)
+        .filter((warning) => warning !== '') // Keep only non-empty values
+        .map((warning) => (warning.endsWith('.') ? warning : `${warning}.`)); // Ensure each item ends with a period
+
+
+        this.snackBar.open(`The following fields are required and are not saved:\n\n ${warningsList.join('\n\n')}`, 'Close', {
+                verticalPosition: 'top',
+                horizontalPosition: 'center',
+                duration: 6000,
+                panelClass: ['big-snackbar']
+              });
+      
+        const mainWarnings = Object.values(warnings)
+          .filter((warning) => warning) // Filter out empty warnings
+          .join(', '); // Combine warnings with commas
+      
+        if (!complComnt.includes('Main:')) {
+          // If "Main:" does not exist, add it
+          complComnt = complComnt
+            ? `${complComnt} Main: ${mainWarnings}.`
+            : `Main: ${mainWarnings}.`;
+        } else {
+          // If "Main:" exists, replace its content with new warnings
+          complComnt = complComnt.replace(mainRegex, `Main: ${mainWarnings}.`);
+        }
       }
 
+      
       // Call setShiftCompletedFlag and handle the response
       if (this.shiftRptNo !== null) {
         this.coalShiftService.setShiftCompletedFlag(this.shiftRptNo, flag, complComnt).subscribe(
@@ -1381,7 +1492,7 @@ getMaintData() {
       console.error(`${'saveCoalUsage'} failed`);
       failedOperations.push('Coal Usage --> Bin OR Coal Flowability values are missing');
     }  
-    this.getComment();
+
       // Use a slight delay to ensure async operations have time to complete
       setTimeout(() => {
         if (failedOperations.length == 5) {
@@ -1407,6 +1518,7 @@ getMaintData() {
           });
         }
       }, 1000); // Adjust timeout based on expected execution time
+      
     } else {
       console.error('Shift Report Number is null. Cannot save updates.');
       this.snackBar.open('Failed to save updates. No Shift Report Number provided.', 'Close', { duration: 3000 });

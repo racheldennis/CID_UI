@@ -421,10 +421,10 @@ addNewLog(): void {
             horizontalPosition: 'center',
           });
           this.dialog.closeAll();
-          this.router.navigate(['/main']);
-          setTimeout(() => {
-            this.router.navigate(['/scraper-log']);
-          }, 1); // Delay of 1 milisecond
+          // this.router.navigate(['/main']);
+          // setTimeout(() => {
+          //   this.router.navigate(['/scraper-log']);
+          // }, 1); // Delay of 1 milisecond
         } else {
           console.error('Failed to save data');
           this.snackBar.open('Failed to save log.', 'Close', {
@@ -486,10 +486,10 @@ addNewLog(): void {
               verticalPosition: 'bottom',
               horizontalPosition: 'center',
             });
-            this.router.navigate(['/main']);
-            setTimeout(() => {
-              this.router.navigate(['/scraper-log']);
-            }, 1); // Delay of 1 milisecond
+            // this.router.navigate(['/main']);
+            // setTimeout(() => {
+            //   this.router.navigate(['/scraper-log']);
+            // }, 1); // Delay of 1 milisecond
           } else {
             console.error('Failed to save data');
             this.snackBar.open('Failed to save log.', 'Close', {
@@ -610,10 +610,10 @@ addNewLog(): void {
               verticalPosition: 'bottom'
             });
             this.scraprLog = this.scraprLog.filter(data => data !== element);
-            this.router.navigate(['/main']);
-            setTimeout(() => {
-              this.router.navigate(['/scraper-log']);
-            }, 1); // Delay of 1 milisecond
+            // this.router.navigate(['/main']);
+            // setTimeout(() => {
+            //   this.router.navigate(['/scraper-log']);
+            // }, 1); // Delay of 1 milisecond
           } else {
             this.snackBar.open('Failed to delete data', 'Close', {
               duration: 4000,
