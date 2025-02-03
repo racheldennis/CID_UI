@@ -490,11 +490,11 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   
       // If the input length is 2 and the second digit is '0', auto-correct it to '0(digit):00'
 
-      if (input.length === 2 && input[0] !== '0' && (input[0] != '1' && input[0] != '2')) {
+      if (input.length === 2 && input[0] !== '0' && (input[0] != '1' && input[0] != '2') && input[1] < 6) {
         input = '0' + input[0] +  + input[1] + '0';
       }
       // else if (input.length === 2 && (input[0] == '1' || input[0] == '2')){
-      else if (input.length === 2) {
+      else if (input.length === 2 && input[0] < 3) {
         input = input + '00';
       }
   
@@ -761,20 +761,20 @@ export class CokePlant2Component implements OnInit, OnDestroy {
   
         // If the flag is 'Y', remove 'Coke Plant 2' based on the current format
         if (flag === 'Y') {
-          if (complComnt === 'Coke Plant 2') {
+          if (complComnt === 'Coke Plant 2: To') {
             // Remove if it's exactly 'Coke Plant 2'
             complComnt = '';
           }
           // } else if (complComnt.endsWith(', Coke Plant 2')) {
           //   // Remove ', Coke Plant 2' if it appears at the end
           //   complComnt = complComnt.replace(', Coke Plant 2', '').trim();
-          else if (complComnt.includes(', Coke Plant 2')) {
+          else if (complComnt.includes(', Coke Plant 2: To')) {
             // Remove ', Coke Plant 2' if it has a preceding comma
-            complComnt = complComnt.replace(', Coke Plant 2', '').trim();
+            complComnt = complComnt.replace(', Coke Plant 2: To', '').trim();
             flag = complFlg;
-          } else if (complComnt.startsWith('Coke Plant 2, ')) {
+          } else if (complComnt.startsWith('Coke Plant 2: To, ')) {
             // Remove 'Coke Plant 2, ' if it appears at the beginning
-            complComnt = complComnt.replace('Coke Plant 2, ', '').trim();
+            complComnt = complComnt.replace('Coke Plant 2: To, ', '').trim();
             flag = complFlg;
           }
           else{
@@ -783,8 +783,8 @@ export class CokePlant2Component implements OnInit, OnDestroy {
         }
   
         // If the flag is 'N' and 'Coke Plant 2' is not in COMPL_CMNT, add it
-        else if (flag === 'N' && !complComnt.includes('Coke Plant 2')) {
-          complComnt = (complComnt !== '' ? `${complComnt}, Coke Plant 2` : 'Coke Plant 2');
+        else if (flag === 'N' && !complComnt.includes('Coke Plant 2: To')) {
+          complComnt = (complComnt !== '' ? `${complComnt}, Coke Plant 2: To` : 'Coke Plant 2: To');
         }
 
         // Call setShiftCompletedFlag and handle the response

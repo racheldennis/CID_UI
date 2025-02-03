@@ -51,7 +51,8 @@
                 (ngModelChange)="onTimeChange($event, element, i + 1 + ': From')"
                 [disableClick]="true"
                 maxlength="5"
-                
+                inputmode="numeric" 
+                oninput="this.value = this.value.replace(/[^0-9:]/g, '')"
               >
               <ngx-material-timepicker-toggle matSuffix [for]="picker"></ngx-material-timepicker-toggle>
               <ngx-material-timepicker #picker></ngx-material-timepicker>
@@ -89,10 +90,10 @@
       </div>
     </ng-container>
         <!-- <ng-container *ngIf="i < combinedDataSource.length - 3; else displayFrom">
-          {{ element.from | date: 'hh:mm a' }}
+          {{ element.from | date: 'HH:mm' }}
         </ng-container> -->
         <ng-template #displayFrom>
-        <span>{{ element.from | date: 'hh:mm a' }}</span>
+        <span>{{ element.from | date: 'HH:mm' }}</span>
       </ng-template>
       </td>
     </ng-container>
@@ -125,7 +126,8 @@
                   (ngModelChange)="onTimeChange($event, element, i + 1 + ': To')"
                   [disableClick]="true"
                   maxlength="5"
-                  
+                  inputmode="numeric" 
+                  oninput="this.value = this.value.replace(/[^0-9:]/g, '')"  
                 >
                 <ngx-material-timepicker-toggle matSuffix [for]="picker"></ngx-material-timepicker-toggle>
                 <ngx-material-timepicker #picker></ngx-material-timepicker>
@@ -142,7 +144,7 @@
       </ng-container>
         <ng-template #displayTo>
           <span [ngClass]="{'bold-16': element.to === 'Running:' || element.to === 'Total Minutes:'}">
-            {{ element.to === 'Running:' || element.to === 'Total Minutes:' ? element.to : (element.to | date: 'hh:mm a') }}
+            {{ element.to === 'Running:' || element.to === 'Total Minutes:' ? element.to : (element.to | date: 'HH:mm') }}
           </span>
         </ng-template>
       
@@ -259,7 +261,8 @@
                 (ngModelChange)="onTimeChange($event, newLog, 'from')"
                 [disableClick]="true"
                 maxlength="5"
-                
+                inputmode="numeric" 
+                oninput="this.value = this.value.replace(/[^0-9:]/g, '')"
               >
               <ngx-material-timepicker-toggle matSuffix [for]="picker"></ngx-material-timepicker-toggle>
               <ngx-material-timepicker #picker></ngx-material-timepicker>
@@ -323,7 +326,8 @@
                 (ngModelChange)="onTimeChange($event, newLog, 'to')"
                 [disableClick]="true"
                 maxlength="5"
-                
+                inputmode="numeric" 
+                oninput="this.value = this.value.replace(/[^0-9:]/g, '')"
               >
               <ngx-material-timepicker-toggle matSuffix [for]="picker"></ngx-material-timepicker-toggle>
               <ngx-material-timepicker #picker></ngx-material-timepicker>
@@ -357,7 +361,7 @@
   <!-- Dialog Actions -->
   <mat-dialog-actions style="justify-content: center; margin-bottom: 10px;">
     <button mat-raised-button color="primary"(click)="onCancelClick()">Cancel</button>
-    <button mat-raised-button color="primary" [disabled]="timeError || isPeriodAccountedFor" (click)="addNewLog()">Save</button>
+    <button mat-raised-button color="primary" [disabled]="timeError || isPeriodAccountedFor || !newLog.from" (click)="addNewLog()">Save</button>
   </mat-dialog-actions>
 </ng-template>
 

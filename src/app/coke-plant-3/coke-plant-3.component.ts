@@ -489,11 +489,11 @@ reformat(event: any): void {
 
     // If the input length is 2 and the second digit is '0', auto-correct it to '0(digit):00'
 
-    if (input.length === 2 && input[0] !== '0' && (input[0] != '1' && input[0] != '2')) {
+    if (input.length === 2 && input[0] !== '0' && (input[0] != '1' && input[0] != '2') && input[1] < 6) {
       input = '0' + input[0] +  + input[1] + '0';
     }
     // else if (input.length === 2 && (input[0] == '1' || input[0] == '2')){
-    else if (input.length === 2) {
+    else if (input.length === 2 && input[0] < 3) {
       input = input + '00';
     }
 
@@ -740,7 +740,7 @@ onTimeChange(event: any, element: any, unsavedData?: string) {
   // updates COMPL_FLG for Coal shift table if there is still required values needed for this tab
   onDataChange(isDataIncomplete: boolean) {
     // Update the tab status based on the isDataIncomplete value
-    this.tabService.setTabStatus(isDataIncomplete, '/coke-plant-2');
+    this.tabService.setTabStatus(isDataIncomplete, '/coke-plant-3');
   
     if (this.shiftRptNo !== null) {
       let flag = isDataIncomplete ? 'N' : 'Y';
@@ -760,20 +760,20 @@ onTimeChange(event: any, element: any, unsavedData?: string) {
   
         // If the flag is 'Y', remove 'Coke Plant 3' based on the current format
         if (flag === 'Y') {
-          if (complComnt === 'Coke Plant 3') {
+          if (complComnt === 'Coke Plant 3: To') {
             // Remove if it's exactly 'Coke Plant 3'
             complComnt = '';
           }
           // } else if (complComnt.endsWith(', Coke Plant 3')) {
           //   // Remove ', Coke Plant 3' if it appears at the end
           //   complComnt = complComnt.replace(', Coke Plant 3', '').trim();
-          else if (complComnt.includes(', Coke Plant 3')) {
+          else if (complComnt.includes(', Coke Plant 3: To')) {
             // Remove ', Coke Plant 3' if it has a preceding comma
-            complComnt = complComnt.replace(', Coke Plant 3', '').trim();
+            complComnt = complComnt.replace(', Coke Plant 3: To', '').trim();
             flag = complFlg;
-          } else if (complComnt.startsWith('Coke Plant 3, ')) {
+          } else if (complComnt.startsWith('Coke Plant 3: To, ')) {
             // Remove 'Coke Plant 3, ' if it appears at the beginning
-            complComnt = complComnt.replace('Coke Plant 3, ', '').trim();
+            complComnt = complComnt.replace('Coke Plant 3: To, ', '').trim();
             flag = complFlg;
           }
           else{
@@ -782,8 +782,8 @@ onTimeChange(event: any, element: any, unsavedData?: string) {
         }
   
         // If the flag is 'N' and 'Coke Plant 3' is not in COMPL_CMNT, add it
-        else if (flag === 'N' && !complComnt.includes('Coke Plant 3')) {
-          complComnt = (complComnt !== '' ? `${complComnt}, Coke Plant 3` : 'Coke Plant 3');
+        else if (flag === 'N' && !complComnt.includes('Coke Plant 3: To')) {
+          complComnt = (complComnt !== '' ? `${complComnt}, Coke Plant 3: To` : 'Coke Plant 3: To');
         }
 
         // Call setShiftCompletedFlag and handle the response
