@@ -135,7 +135,8 @@
     <mat-label>Work Hours:</mat-label>
     <div>
     <mat-form-field appearance="fill" class="full-width">
-      <input matInput type="number" [(ngModel)]="newShift.workHours" min="0" max="12" maxlength="2" required>
+      <input matInput [(ngModel)]="newShift.workHours" min="0" max="12" maxlength="2" required pattern="[0-9]*" 
+      inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9:]/g, '')">
       <mat-error *ngIf="newShift.workHours < 0 || newShift.workHours > 12">Work hours must be between 0 and 12</mat-error>
     </mat-form-field>
   </div>
