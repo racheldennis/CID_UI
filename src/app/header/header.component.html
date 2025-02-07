@@ -24,7 +24,7 @@
     <mat-toolbar>
       <nav mat-tab-nav-bar>
         <ng-container *ngFor="let link of mainNavLinks">
-          <ng-container *ngIf="link.label !== 'Links'; else dropdownMenu">
+          <ng-container *ngIf="link.label !== 'TESYS'; else TESYS">
             <!-- <a mat-tab-link 
                [routerLink]="link.link" 
                routerLinkActive #rla="routerLinkActive" 
@@ -42,24 +42,43 @@
               </span>
             </a>
           </ng-container>
-          <ng-template #dropdownMenu>
-            <!-- <a mat-tab-link
-              [routerLink]="link.link" 
-              routerLinkActive #rla="routerLinkActive" 
-              [active]="rla.isActive || (isShiftTabActive() && highlightedAction)" 
-              (click)="onTabChange(link.link)" [matMenuTriggerFor]="linksMenu" > -->
+        
+          <ng-template #TESYS>
+            <!-- <div class="full-width-dropdown">
               <a mat-tab-link
-              [active]="isActiveMainTab(link.link) || (isShiftTabActive() && highlightedAction)" 
-           (click)="onTabChange(link.link)" [matMenuTriggerFor]="linksMenu">
-              {{ link.label }}
-              <mat-icon>arrow_drop_down</mat-icon>
-            </a>
-            <mat-menu #linksMenu="matMenu">
-              <button mat-menu-item *ngFor="let dropdownLink of dropdownLinks" (click)="redirectTo(dropdownLink.url)">
+                 [active]="isActiveMainTab(link.link) || (isShiftTabActive() && highlightedAction)" 
+                 (click)="onTabChange(link.link)" 
+                 [matMenuTriggerFor]="linksMenu">
+                {{ link.label }}
+                <mat-icon>arrow_drop_down</mat-icon>
+              </a>
+            </div>
+          
+            <mat-menu #linksMenu="matMenu" class="full-width-menu">
+              <button mat-menu-item *ngFor="let dropdownLink of dropdownLinks" 
+                      (click)="redirectTo(dropdownLink.url)" 
+                      class="full-width-button">
                 {{ dropdownLink.label }}
               </button>
-            </mat-menu>
+            </mat-menu> -->
+
+            <a mat-tab-link
+               class="tesys-tab"
+               (click)="redirectTo(link.url)" 
+               [active]="isActiveMainTab(link.url)">
+              {{ link.label }}
+                <!-- <mat-icon>arrow_drop_down</mat-icon> -->
+              </a>
+            
+              <!-- <mat-menu #linksMenu="matMenu">
+                <button mat-menu-item 
+                        (click)="redirectTo(link.url)">
+                  {{ link.label }}
+                </button>
+              </mat-menu> -->
+            
           </ng-template>
+          
         </ng-container>
       </nav>
     </mat-toolbar>

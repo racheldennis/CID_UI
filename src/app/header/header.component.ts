@@ -79,7 +79,7 @@ export class HeaderComponent implements OnInit {
       { label: 'Shifts', link: '/shifts' },
       { label: 'Coal KPI\'s', link: '/coal-kpis' },
       { label: 'Blend Change', link: '/blend-change' },
-      // { label: 'Links'},
+      { label: 'TESYS', url: 'https://dof-vmltsysvip-p.americas.mittalco.com/gui/#/login' },
     ];
 
     // Initialize Sub Tab Links for Shifts
@@ -91,10 +91,10 @@ export class HeaderComponent implements OnInit {
     ];
 
     this.dropdownLinks = [
-      { label: 'Link 1', url: 'https://example.com/link1' },
-      { label: 'Link 2', url: 'https://example.com/link2' },
-      { label: 'Link 3', url: 'https://example.com/link3' },
-      { label: 'Link 4', url: 'https://example.com/link4' },
+      { label: 'TESYS', url: 'https://dof-vmltsysvip-p.americas.mittalco.com/gui/#/login' },
+      // { label: 'Link 2', url: 'https://example.com/link2' },
+      // { label: 'Link 3', url: 'https://example.com/link3' },
+      // { label: 'Link 4', url: 'https://example.com/link4' },
     ];
 
 
