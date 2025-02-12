@@ -222,14 +222,13 @@
         <td mat-cell *matCellDef="let element"> {{ element.comment }} </td>
       </ng-container>
       <ng-container matColumnDef="action">
-        <th mat-header-cell *matHeaderCellDef style="width: 0px;"></th>
-        <td mat-cell *matCellDef="let element" style="text-align: right;">
+        <th mat-header-cell *matHeaderCellDef> Action </th>
+        <td mat-cell *matCellDef="let element">
           <!-- <button mat-button color="accent" (click)="editRow(element)">
             <span *ngIf="element.isEdit">Save</span>
             <span *ngIf="!element.isEdit">Edit</span>
           </button>/ -->
-          <button mat-icon-button color="warn" (click)="deleteRow(element)" [disabled]="operation_hide" matTooltip="Delete" 
-          aria-label="Delete"><mat-icon>delete</mat-icon></button>
+          <button mat-button color="warn" (click)="deleteRow(element)" [disabled]="operation_hide">Delete</button>
         </td>
       </ng-container>
 

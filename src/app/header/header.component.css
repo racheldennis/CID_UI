@@ -176,7 +176,7 @@ mat-toolbar, mat-menu {
     text-align: center;
     background-color: #ff450040;
     transition: border 0.2s ease-in-out; /* Smooth transition */
-    /* border: solid 1px orangered; */
+    border: solid 1px orangered;
 
     &:hover {
       border-bottom: 2px solid orangered; /* Blue border on hover */
