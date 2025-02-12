@@ -207,11 +207,14 @@
 
       <!-- Action Column -->
           <!-- <ng-container *ngIf="!operation_hide && !isView" matColumnDef="action"> -->
-      <ng-container matColumnDef="action">        <th mat-header-cell *matHeaderCellDef> Action </th>
-        <td mat-cell *matCellDef="let log">
+      <ng-container matColumnDef="action">
+        <th mat-header-cell *matHeaderCellDef style="width: 8%;"></th>
+        <td mat-cell *matCellDef="let log" style="text-align: right;">
           <div *ngIf="log.action" class="button-container">
-            <button mat-button color="accent" [disabled]="isView || operation_hide || !log.from || log.from > log.to || calculateDiffInTime(log.from, log.to) > 360 || log.to == ''" (click)="saveLog(log)">Save</button>/ 
-            <button mat-button color="warn" [disabled]="isView || operation_hide" (click)="deleteLog(log)">Delete</button>
+            <button mat-icon-button color="accent" [disabled]="isView || operation_hide || !log.from || log.from > log.to || calculateDiffInTime(log.from, log.to) > 360 || log.to == ''" (click)="saveLog(log)" matTooltip="Save" 
+              aria-label="Save"><mat-icon>save</mat-icon></button>
+            <button mat-icon-button color="warn" [disabled]="isView || operation_hide" (click)="deleteLog(log)" matTooltip="Delete" 
+              aria-label="Delete"><mat-icon>delete</mat-icon></button>
           </div>
         </td>
       </ng-container>
