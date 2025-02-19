@@ -44,8 +44,8 @@
 .dateTime{
     float:left;
     width:162px; 
-    /* margin-top: 20px; */
-    margin-left: 3%;
+    margin-top: 20px;
+    margin-left: 6%;
     /* font-size: 1vw; */
     font-size: 18pt;    
 }
