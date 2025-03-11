@@ -306,13 +306,13 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
           this.coalBulkMoistService.getDataFromStartToEnd(plantNo, this.startDate, this.endDate).subscribe(
             (data: CoalBulkMoistModel[]) => {
               this.dataSource.data = data.map(record => ({
-                date: record.INPUT_EDT,
+                date: typeof record.INPUT_EDT === 'object' ? (typeof record.INPUT_EST === 'object' ? '' : record.INPUT_EST) : record.INPUT_EDT,
                 plant: record.COKE_PLANT_NO,
                 oilFlow: typeof record.OIL_FLW === 'object' ? '' : record.OIL_FLW,
                 waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
                 bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
                 moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
-                user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME.toUpperCase(),
+                user: typeof record.EMPL_NAME === 'object' ? (typeof record.GEN_USER_CD === 'object' ? '' : record.GEN_USER_CD.toUpperCase()) : record.EMPL_NAME.toUpperCase(),
                 comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
                 action: ''
               }));
@@ -330,13 +330,13 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
           this.coalBulkMoistService.getDataFromStart(plantNo, this.startDate).subscribe(
             (data: CoalBulkMoistModel[]) => {
               this.dataSource.data = data.map(record => ({
-                date: record.INPUT_EDT,
+                date: typeof record.INPUT_EDT === 'object' ? (typeof record.INPUT_EST === 'object' ? '' : record.INPUT_EST) : record.INPUT_EDT,
                 plant: record.COKE_PLANT_NO,
                 oilFlow: typeof record.OIL_FLW === 'object' ? '' : record.OIL_FLW,
                 waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
                 bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
                 moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
-                user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME.toUpperCase(),
+                user: typeof record.EMPL_NAME === 'object' ? (typeof record.GEN_USER_CD === 'object' ? '' : record.GEN_USER_CD.toUpperCase()) : record.EMPL_NAME.toUpperCase(),
                 comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
                 action: ''
               }));
