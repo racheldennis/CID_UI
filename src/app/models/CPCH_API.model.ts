@@ -40,7 +40,8 @@ export interface CoalBulkMoistModel {
   GEN_USER_CD: string,
   EMPL_NAME: string,
   H2O_FLG: string,
-  OIL_FLW: string
+  OIL_FLW: string,
+  COAL_DESC: string
 }
 
 export interface CoalEquipNamesModel {

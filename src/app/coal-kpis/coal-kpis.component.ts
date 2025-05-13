@@ -3,7 +3,7 @@ import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { CoalBulkMoistService } from '../services/CPCH_API/coal-bulk-moist.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { CoalBulkMoistModel } from '../models/CPCH_API.model';
+import { CoalBulkMoistModel, CoalsModel } from '../models/CPCH_API.model';
 import moment from 'moment';
 import { Subscription } from 'rxjs';
 import { MatSort } from '@angular/material/sort';
@@ -13,6 +13,7 @@ import { Router } from '@angular/router';
 import { BaseApiUrl } from '../base-api-url';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
+import { CoalBlendsService } from '../services/CPCH_API/coal-blends.service';
 
 interface HistoricalData {
   date: string;
@@ -21,6 +22,7 @@ interface HistoricalData {
   waterOn: string;
   bulkDensity: string;
   moisture: string;
+  coalName: string;
   user: string;
   comment: string | null;
   action: string,
@@ -36,6 +38,8 @@ interface HistoricalData {
 export class CoalKpisComponent implements OnInit, OnDestroy {
   isLoading = true;
   currentuser!: string;
+  coalTypes : CoalsModel[] = [];
+  coalName!: string;
   selectedDate!: string;
   selectedFilterPlants: string[] = [];
   plants: string[] = ['2', '3'];
@@ -51,7 +55,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   selectedFilterPlant!: string;
   pagedCoalKPILogs! : any [];
   dataSource = new MatTableDataSource<HistoricalData>();
-  displayedColumns: string[] = ['date', 'plant', 'oilFlow', 'waterOn', 'bulkDensity', 'moisture', 'user', 'comment'];
+  displayedColumns: string[] = ['date', 'plant', 'oilFlow', 'waterOn', 'bulkDensity', 'moisture', 'coalName', 'user', 'comment'];
   private subscription!: Subscription;
   operation_hide = true;
   dateError: boolean = false;
@@ -69,6 +73,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   
   constructor(
     private coalBulkMoistService: CoalBulkMoistService,
+    private coalBlendsService: CoalBlendsService,
     private snackBar: MatSnackBar,
     private authService: AuthService,
     private saveChangesService: SaveChangesService,
@@ -81,6 +86,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     this.comment = null;
     this.updateSelectedDate(); // Set initial date
     this.startDateUpdater(); // Start updating the date in a loop
+    this.getCoalTypes();
     this.selectedFilterPlant = '0';
     this.getLastTenRecords(); // default displays last ten logs for historical data
     this.getUser();
@@ -215,6 +221,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
             bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
             moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
+            coalName: typeof record.COAL_DESC === 'object' ? '' : record.COAL_DESC,
             user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME.toUpperCase(),
             comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
             action: ''
@@ -230,9 +237,33 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       );
       
   }
+
+    // get all coal types
+    getCoalTypes() {
+      this.coalBlendsService.getCoals().subscribe({
+        next: (coalNames: CoalsModel[]) => {
+          // Sort coalNames by the last two characters of each coalName
+          this.coalTypes = coalNames.sort((a, b) => {
+            const aLastTwo = a.SHORT_DESC.slice(-2).toLowerCase(); // Extract last two characters
+            const bLastTwo = b.SHORT_DESC.slice(-2).toLowerCase();
+            return bLastTwo.localeCompare(aLastTwo); // Compare alphabetically
+          });
+    
+          console.log('Sorted Coal Types:', this.coalTypes);
+        },
+        error: (err) => {
+          console.error('Error fetching coal names:', err);
+        }
+      });
+    }
   
 // saves data for historical data
   saveData(): void {
+
+    const getCoalCd = (coalNameCd: string) => {
+      const coal = this.coalTypes.find(ct => ct.SHORT_DESC == coalNameCd);
+      return coal ? coal.COAL_CD : '';
+    };
 
     const waterOnValue = this.waterOn === 'On' ? 'Y' : 'N';
     const date = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
@@ -245,6 +276,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       waterOn: this.waterOn,
       bulkDensity: this.bulkDensity,
       moisture: this.moisture,
+      coalName: this.coalName,
       user: this.currentuser,
       comment: this.comment,
       action: ''
@@ -252,7 +284,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
     console.log('saveData', newData);
 
-    this.coalBulkMoistService.saveData(this.selectedPlant, this.selectedDate, this.bulkDensity || '', this.moisture || '', this.currentuser.toUpperCase(), this.oilFlow, waterOnValue, this.comment)
+    this.coalBulkMoistService.saveData(this.selectedPlant, this.selectedDate, this.bulkDensity || '', this.moisture || '', this.currentuser.toUpperCase(), this.oilFlow, waterOnValue, this.coalName, this.comment)
       .subscribe(
         response => {
           if (response) {
@@ -268,6 +300,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             this.waterOn = 'Off';
             this.bulkDensity = '';
             this.moisture = '';
+            this.coalName = '';
             this.comment = null;
             this.selectedFilterPlant = '0';
             this.getLastTenRecords();
@@ -312,6 +345,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
                 waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
                 bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
                 moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
+                coalName: typeof record.COAL_DESC === 'object' ? '' : record.COAL_DESC,
                 user: typeof record.EMPL_NAME === 'object' ? (typeof record.GEN_USER_CD === 'object' ? '' : record.GEN_USER_CD.toUpperCase()) : record.EMPL_NAME.toUpperCase(),
                 comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
                 action: ''
@@ -336,6 +370,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
                 waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
                 bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
                 moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
+                coalName: typeof record.COAL_DESC === 'object' ? '' : record.COAL_DESC,
                 user: typeof record.EMPL_NAME === 'object' ? (typeof record.GEN_USER_CD === 'object' ? '' : record.GEN_USER_CD.toUpperCase()) : record.EMPL_NAME.toUpperCase(),
                 comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
                 action: ''
@@ -485,9 +520,9 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
   // helper function to convert to csv
   convertToCSV(data: HistoricalData[]): string {
-    const header = 'Date,Plant #,Oil Flow,Water On,Bulk Density,Moisture,User,Comment\n';
+    const header = 'Date,Plant #,Oil Flow,Water On,Bulk Density,Moisture,Coal Name,User,Comment\n';
     const rows = data.map(row => 
-      `${row.date},${row.plant},${row.oilFlow},${row.waterOn},${row.bulkDensity},${row.moisture},${row.user},${row.comment}`
+      `${row.date},${row.plant},${row.oilFlow},${row.waterOn},${row.bulkDensity},${row.moisture},${row.coalName},${row.user},${row.comment}`
     ).join('\n');
     return header + rows;
   }

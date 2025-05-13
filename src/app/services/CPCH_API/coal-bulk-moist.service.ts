@@ -78,7 +78,7 @@ deleteData(plantNo: number, inputEdt: string): Observable<boolean> {
   }
 
   // Method to save data
-  saveData(plantNo: string, inputEdt: string, bulkDensity: string, moisture: string, emplName: string, oilFlw: string, h20Flg: string, comnt: string | null): Observable<boolean> {
+  saveData(plantNo: string, inputEdt: string, bulkDensity: string, moisture: string, emplName: string, oilFlw: string, h20Flg: string, coalDesc: string, comnt: string | null): Observable<boolean> {
     // console.log("comment value and type (saveData):", comment, typeof(comment));
 
     let params = new HttpParams()
@@ -90,6 +90,7 @@ deleteData(plantNo: number, inputEdt: string): Observable<boolean> {
       .set('EMPL_NAME', emplName)
       .set('OIL_FLW', oilFlw)
       .set('H2O_FLG', h20Flg)
+      .set('COAL_DESC', coalDesc)
       ;
 
     if (comnt !== null) {
