@@ -3,7 +3,7 @@ import { MatTableDataSource } from '@angular/material/table';
 import { Observable, Subscription, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { CoalShiftService } from '../services/CPCH_API/coal-shift.service';
 import { CoalBlendsService } from '../services/CPCH_API/coal-blends.service';
-import { CoalBlendsModel, CoalsModel, EmplModel } from '../models/CPCH_API.model';
+import { CoalBlendsModel, CoalsModel, CoalTypesModel, EmplModel } from '../models/CPCH_API.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { StateService } from '../services/state.service';
@@ -17,6 +17,7 @@ import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { CoalUsageService } from '../services/CPCH_API/coal-usage.service';
 import moment from 'moment';
+import * as _ from 'lodash';
 
 export interface BlendChange {
   changedOn: string;
@@ -48,6 +49,7 @@ export interface BlendData
   providers: [],
 })
 export class BlendChangeComponent implements OnInit {
+  adminAccess: boolean = false;
   isLoading = true;
   operation_hide = true;
   displayedColumns: string[] = ['changedOn', 'cokePlant', 'previousBlend', 'newBlend', 'comment', 'operator'];
@@ -60,10 +62,73 @@ export class BlendChangeComponent implements OnInit {
   shiftRptNo : number | null = null;
   private subscription!: Subscription;
   coalTypes : CoalsModel[] = [];
+  coalAllTypes : CoalsModel[] = [];
   employeeNames!: { emplNo: string, emplName: string }[];
   previousBlendIds: number[] = [];
   operator!: string;
   count! : number;
+
+  prevCoalData : CoalTypesModel[] = [];
+  coalData : CoalTypesModel[] = [];
+
+  // coalData = [
+  //   {
+  //     beltCode: '1',
+  //     coalDesc: 'Affinity Coal \'H\' 2024', // Selected value
+  //     availableCoalDescs: ['Affinity Coal \'H\' 2024', 'Coal Option 2', 'Coal Option 3'], // Sample options
+  //     coalLabCode: 'CLCINT24',
+  //     isActive: true // Checkbox is checked
+  //   },
+  //   {
+  //     beltCode: '1b',
+  //     coalDesc: 'Affinity Coal \'H\' 2024',
+  //     availableCoalDescs: ['Affinity Coal \'H\' 2024', 'Coal Option 2', 'Coal Option 3'],
+  //     coalLabCode: 'CLCARMEN25',
+  //     isActive: false // Checkbox is unchecked
+  //   },
+  //   {
+  //     beltCode: '2',
+  //     coalDesc: 'Affinity Coal \'H\' 2024',
+  //     availableCoalDescs: ['Affinity Coal \'H\' 2024', 'Coal Option 2', 'Coal Option 3'],
+  //     coalLabCode: 'CLCOAL22',
+  //     isActive: true // Checkbox is checked
+  //   },
+  //   {
+  //     beltCode: '2b',
+  //     coalDesc: 'Affinity Coal \'H\' 2024',
+  //     availableCoalDescs: ['Affinity Coal \'H\' 2024', 'Coal Option 2', 'Coal Option 3'],
+  //     coalLabCode: 'CLCARMEN25',
+  //     isActive: false // Checkbox is unchecked
+  //   },
+  //   {
+  //     beltCode: '3',
+  //     coalDesc: 'Affinity Coal \'H\' 2024',
+  //     availableCoalDescs: ['Affinity Coal \'H\' 2024', 'Coal Option 2', 'Coal Option 3'],
+  //     coalLabCode: 'CLCARMEN25',
+  //     isActive: true // Checkbox is checked
+  //   },
+  //   {
+  //     beltCode: '3b',
+  //     coalDesc: 'Affinity Coal \'H\' 2024',
+  //     availableCoalDescs: ['Affinity Coal \'H\' 2024', 'Coal Option 2', 'Coal Option 3'],
+  //     coalLabCode: 'CLCARMEN25',
+  //     isActive: false // Checkbox is unchecked
+  //   },
+  //   {
+  //     beltCode: '4',
+  //     coalDesc: 'Affinity Coal \'H\' 2024',
+  //     availableCoalDescs: ['Affinity Coal \'H\' 2024', 'Coal Option 2', 'Coal Option 3'],
+  //     coalLabCode: 'CLCARMEN25',
+  //     isActive: true // Checkbox is checked
+  //   },
+  //   {
+  //     beltCode: '4b',
+  //     coalDesc: 'Affinity Coal \'H\' 2024',
+  //     availableCoalDescs: ['Affinity Coal \'H\' 2024', 'Coal Option 2', 'Coal Option 3'],
+  //     coalLabCode: 'CLCARMEN25',
+  //     isActive: false // Checkbox is unchecked
+  //   }
+  // ]
 
 
   newBlend = {
@@ -101,6 +166,7 @@ export class BlendChangeComponent implements OnInit {
     ) {}
 
 ngOnInit(): void {
+  this.adminAccess = this.authService.getAdminAccess();
   this.operator = this.authService.username;
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
@@ -117,6 +183,8 @@ ngOnInit(): void {
     });
     this.getBlendChanges();
     this.getCoalTypes();
+    this.getAllCoalTypes();
+    this.getCoalsData();
     this.getEmployeeData();
     this.getUser();
 
@@ -157,8 +225,8 @@ ngOnInit(): void {
   onCoalTypeChange(element: any, unsavedData?: string) {
     const selectedCoalType = this.coalTypes.find(type => type.SHORT_DESC == element.coal.SHORT_DESC);
     if (selectedCoalType) {
-      element.coal.COAL_CD = selectedCoalType.COAL_CD;
-      console.log('onCoalTypeChange', element.coal.SHORT_DESC, selectedCoalType.COAL_CD);
+      element.coal.SAMP_TYPE_CD = selectedCoalType.SAMP_TYPE_CD;
+      console.log('onCoalTypeChange', element.coal.SHORT_DESC, selectedCoalType.SAMP_TYPE_CD);
     }
     
       this.saveChangesService.setUnsavedChanges(true, unsavedData);
@@ -242,7 +310,22 @@ ngOnInit(): void {
     });
   }
 
-  // get all coal types
+  // This method checks if a given string value exists as a SHORT_DESC
+// within the provided coalTypesList.
+public isValueNotInCoalTypes(valueToCheck: string | null | undefined, coalTypesList: any[]): boolean {
+  // Return false if valueToCheck is null/undefined or if coalTypesList is null/undefined/empty
+  if (!valueToCheck || !coalTypesList || coalTypesList.length === 0) {
+    return false;
+  }
+
+  // Check if at least one item in coalTypesList matches the valueToCheck by SHORT_DESC
+  const isFound = coalTypesList.some(coal => coal.SHORT_DESC === valueToCheck);
+
+  // Return true if the value is NOT found, which means we need the separate option
+  return !isFound;
+}
+
+  // get current coal types
   getCoalTypes() {
     this.coalBlendsService.getCoals().subscribe({
       next: (coalNames: CoalsModel[]) => {
@@ -261,6 +344,158 @@ ngOnInit(): void {
     });
   }
 
+    // get current coal types
+    getAllCoalTypes() {
+      this.coalBlendsService.getAllCoals().subscribe({
+        next: (coalNames: CoalsModel[]) => {
+          // Sort coalNames by the last two characters of each coalName
+          // this.coalAllTypes = coalNames.sort((a, b) => {
+          //   const aLastTwo = a.SHORT_DESC.slice(-2).toLowerCase(); // Extract last two characters
+          //   const bLastTwo = b.SHORT_DESC.slice(-2).toLowerCase();
+          //   return bLastTwo.localeCompare(aLastTwo); // Compare alphabetically
+          // });
+
+          coalNames.sort((a, b) =>
+            a.SHORT_DESC.localeCompare(b.SHORT_DESC)
+          );
+  
+          this.coalAllTypes = coalNames;
+    
+          console.log('Sorted All Coal Types:', this.coalAllTypes);
+        },
+        error: (err) => {
+          console.error('Error fetching All coal names:', err);
+        }
+      });
+    }
+    
+
+    onCoalDescSelected(rowData: any, newValue: string | null): void {
+      // Find the coal type object from the full list that matches the selected SHORT_DESC value
+      const selectedCoalType = this.coalAllTypes.find(
+        coal => coal.SHORT_DESC === newValue
+      );
+    
+      // Update the SAMP_TYPE_CD property on the current rowData object
+      // Use null or an empty string if the selected value doesn't match anything (shouldn't happen if options come from the list)
+      if (rowData) {
+        rowData.SAMP_TYPE_CD = selectedCoalType ? selectedCoalType.SAMP_TYPE_CD : null; // Or '';
+      }
+
+      this.onInputChange();
+    
+      // If you had other logic in your original (selectionChange)="onInputChange(...)",
+      // call it here after updating rowData.
+      // Example: this.onInputChange(/* appropriate arguments */);
+    }
+
+    resetFields(){
+      console.log('resetFields', this.coalData, this.prevCoalData);
+      this.coalData = _.cloneDeep(this.prevCoalData);
+    }
+
+      // save all scraper logs (entire table) according to new changes
+    saveCoalsData() {
+    // if (this.shiftRptNo !== null) {
+      // const updateScraprLog = this.convertScraprLogToModel(this.scraprLog, this.shiftRptNo);
+      // console.log(updateScraprLog);
+      this.coalBlendsService.updateAllCoalsData(this.coalData
+      ).subscribe(
+        response => {
+          if (response) {
+            this.snackBar.open('Coal Data updated successfully!', 'Close', { duration: 3000 });
+            this.getCoalsData();
+            this.getCoalTypes();
+            this.saveChangesService.setUnsavedChanges(false);
+            console.log('Unsavedchanges false')
+          } else {
+            console.error('Failed to save data');
+            this.snackBar.open('Failed to update Coal Data!', 'Close', { duration: 3000 });
+          }
+        },
+        error => {
+          // if (element.bin === undefined || element.coalFlw === undefined || element.comment == ""){
+          //   console.error('All values must be filled');
+          //   this.snackBar.open('Error updating log! : All values must be filled', 'Close', { duration: 3000 });
+          // }
+          // else{
+            console.error('Error saving data:', error);
+            this.snackBar.open('Error updating Coal Data!', 'Close', { duration: 3000 });
+          // }
+
+        }
+      );
+    // }
+    console.log('Saving Coal Types:', this.coalTypes);
+  }
+
+  // updates blend change log 
+  // saveCoalTypes() {
+
+  //   for (prevCoalType, coalType in this.prevCoalData, this.coalData)
+  //     if (prevCoalType != coalType){
+  //       this.coalBlendsService.updateCoalsData(
+  //         prevCoalType.COAL_TYPE_CD,
+  //         element.COAL_TYPE_CD,
+  //         element.SAMP_TYPE_CD,
+  //         element.SHORT_DESC,
+  //         element.LONG_DESC,
+  //         element.ACTV_FLG).subscribe(
+  //       response => {
+  //         if (response) {
+  //           // this.dataSource.data = [element, ...this.dataSource.data];
+  //           this.getBlendChanges();
+  //           this.saveChangesService.setUnsavedChanges(false);
+  //           this.snackBar.open('Coal Types saved successfully!', 'Close', {
+  //             duration: 4000,
+  //             verticalPosition: 'bottom',
+  //             horizontalPosition: 'center',
+  //           });
+  //         } else {
+  //           console.error('Failed to save data');
+  //           this.snackBar.open('Failed to save log.', 'Close', {
+  //             duration: 4000,
+  //             verticalPosition: 'bottom',
+  //             horizontalPosition: 'center',
+  //           });
+  //         }
+  //       },
+  //       error => {
+  //         console.error('Error saving data:', error);
+  //         this.snackBar.open('Error occurred while saving log.', 'Close', {
+  //           duration: 4000,
+  //           verticalPosition: 'bottom',
+  //           horizontalPosition: 'center',
+  //         });
+  //       }}}
+  //     );
+  //   // Implement logic to save the log
+  //   console.log('Saving log:', element);
+  //       setTimeout(() => {
+  //         this.getBlendChanges();
+  //       }, 1000); 
+      
+  // }
+
+  getCoalsData() {
+    this.coalBlendsService.getCoalsData().subscribe({
+      next: (coalsData: CoalTypesModel[]) => {
+        // Sort coalNames by COAL_TYPE_CD
+        coalsData.sort((a, b) =>
+          a.COAL_TYPE_CD.localeCompare(b.COAL_TYPE_CD)
+        );
+
+        this.coalData = coalsData;
+        this.prevCoalData = _.cloneDeep(this.coalData);
+  
+        console.log('Sorted Coal Data:', this.coalData);
+      },
+      error: (err) => {
+        console.error('Error fetching coal Data:', err);
+      }
+    });
+  }
+
   formatPercentage(value: string): string {
     // Extract the number part from the string (`xx%`)
     const num = parseInt(value.replace(/[^\d]/g, ''), 10);
@@ -275,7 +510,7 @@ ngOnInit(): void {
   saveLog(element: BlendChange) {
     const getCoalCd = (coalNameCd: string) => {
       const coal = this.coalTypes.find(ct => ct.SHORT_DESC == coalNameCd);
-      return coal ? coal.COAL_CD : '';
+      return coal ? coal.SAMP_TYPE_CD : '';
     };
 
     const {coalAPct, coalBPct, coalCPct, coalDPct} = element.newBlend;
@@ -491,6 +726,30 @@ ngOnInit(): void {
     };
   }
 
+  compareObjects(obj1: any, obj2: any): boolean{
+    // return JSON.stringify(this.editTargt) === JSON.stringify(this.prevEditTargt)
+    return _.isEqual(obj1, obj2)
+  }
+
+    // when user clicks cancel when adding new blend
+    async onCloseCoalTypes(): Promise<void> {
+      // this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
+        if (!this.compareObjects(this.prevCoalData, this.coalData)) { 
+        const confirmed = await ConfirmationDialogComponent.showCancelWarning(this.dialog); // warning that changes will disappear if cancel
+          if (confirmed) {
+            this.dialog.closeAll(); // Proceed with closing the dialog
+            this.getCoalsData();
+            this.saveChangesService.setUnsavedChanges(false); // set changes to false
+            // this.dialogInit();
+          }
+        }
+        else{
+          this.dialog.closeAll();
+          this.getCoalsData();
+        }
+      // });
+    }
+
   // when user clicks cancel when adding new blend
   async onCancelClick(): Promise<void> {
     this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
@@ -509,6 +768,35 @@ ngOnInit(): void {
       }
     });
   }
+
+    // opens Add new blend dialog
+    openCoalTypesDialog(dialogTemplate: TemplateRef<any>): void {
+      // this.saveChangesService.getUnsavedChanges().subscribe(async ({ unsavedChanges, unsavedData }) => {
+      //   if (unsavedChanges) {  // If there are unsaved changes
+      //     // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nPlease choose an option:\n- Click "OK" to save changes.\n- Click "Cancel" to disregard changes and Add New Blend.`);
+      //     // const confirmed = confirm(`You have unsaved changes: "${unsavedData}".\nWould you like to leave this page? Your changes will be discarded if you proceed.\n\nClick "OK" to leave this page and discard changes.\nClick "Cancel" to stay on this page and save your changes.`);
+      //     const confirmed = await ConfirmationDialogComponent.showUnsavedChangesWarning(this.dialog, unsavedData); // warns user that any unsaved changes will be gone if you proceed to open dialog
+  
+      //     if (confirmed) {
+      //       // User clicked "OK" to save changes
+      //       this.getBlendChanges();
+      //       this.dialogInit();
+            this.dialog.open(dialogTemplate);
+        //     this.saveChangesService.setUnsavedChanges(false);
+        //     // console.log(this.newBlend);
+    
+        //   } 
+    
+        // } else {
+        //   this.dialogInit();
+        //   this.dialog.open(dialogTemplate);
+        //   this.saveChangesService.setUnsavedChanges(false);
+        //   // console.log(this.newBlend);
+    
+    
+      //   }
+      // });
+    }
 
   // opens Add new blend dialog
   openAddLogDialog(dialogTemplate: TemplateRef<any>): void {
@@ -543,7 +831,7 @@ ngOnInit(): void {
   addLog(): void {
     const getCoalCd = (coalNameCd: string) => {
       const coal = this.coalTypes.find(ct => ct.SHORT_DESC == coalNameCd);
-      return coal ? coal.COAL_CD : '';
+      return coal ? coal.SAMP_TYPE_CD : '';
     };
 
     const {coal_a_pct, coal_b_pct, coal_c_pct, coal_d_pct} = this.newBlend;

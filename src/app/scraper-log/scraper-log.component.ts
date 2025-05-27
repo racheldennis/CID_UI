@@ -57,7 +57,7 @@ export class ScraperLogComponent implements OnInit {
 
   newLog: ScraperLog = {
     scraperId: 0,
-    coal: { COAL_CD: '', SHORT_DESC: '' },
+    coal: { SAMP_TYPE_CD: '', SHORT_DESC: '' },
     loadTime: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
     equip: { COAL_EQUIP_CD: '', COAL_EQUIP_NAME: '' },
     operator: '',
@@ -188,6 +188,21 @@ export class ScraperLogComponent implements OnInit {
   });
 }
 
+  // This method checks if a given string value exists as a SHORT_DESC
+// within the provided coalTypesList.
+public isValueNotInCoalTypes(valueToCheck: string | null | undefined, coalTypesList: any[]): boolean {
+  // Return false if valueToCheck is null/undefined or if coalTypesList is null/undefined/empty
+  if (!valueToCheck || !coalTypesList || coalTypesList.length === 0) {
+    return false;
+  }
+
+  // Check if at least one item in coalTypesList matches the valueToCheck by SHORT_DESC
+  const isFound = coalTypesList.some(coal => coal.SHORT_DESC === valueToCheck);
+
+  // Return true if the value is NOT found, which means we need the separate option
+  return !isFound;
+}
+
   // gets all coal types for dropdown
   getCoalTypes() {
     this.coalBlendsService.getCoals().subscribe({
@@ -240,8 +255,8 @@ export class ScraperLogComponent implements OnInit {
 onCoalTypeChange(element: any, unsavedData?: string) {
   const selectedCoalType = this.coalTypes.find(type => type.SHORT_DESC === element.coal.SHORT_DESC);
   if (selectedCoalType) {
-    element.coal.COAL_CD = selectedCoalType.COAL_CD;
-    console.log('onCoalTypeChange', element.coal.SHORT_DESC, selectedCoalType.COAL_CD);
+    element.coal.SAMP_TYPE_CD = selectedCoalType.SAMP_TYPE_CD;
+    console.log('onCoalTypeChange', element.coal.SHORT_DESC, selectedCoalType.SAMP_TYPE_CD);
   }
   
     this.saveChangesService.setUnsavedChanges(true, unsavedData);
@@ -292,7 +307,7 @@ private getScrapper(): void {
         this.scraprLog = data.map(item => ({
           scraperId: +item.SCRAPR_LOG_ID,
           coal: {
-            COAL_CD: item.COAL_CD,
+            SAMP_TYPE_CD: item.COAL_CD,
             SHORT_DESC: item.COAL_NAME
           },
           loadTime: item.LOAD_EDT, // Keep loadTime as a string
@@ -408,7 +423,7 @@ addNewLog(): void {
   this.newLog.operator = this.operator;
   console.log(this.newLog);
   if (this.shiftRptNo !== null) {
-    this.coalScraprLogService.addScraprLog(this.shiftRptNo, this.newLog.coal.COAL_CD, this.newLog.loadTime, this.newLog.equip.COAL_EQUIP_CD, this.newLog.operator).subscribe(
+    this.coalScraprLogService.addScraprLog(this.shiftRptNo, this.newLog.coal.SAMP_TYPE_CD, this.newLog.loadTime, this.newLog.equip.COAL_EQUIP_CD, this.newLog.operator).subscribe(
       response => {
         if (response) {
           this.getScrapper();
@@ -474,7 +489,7 @@ addNewLog(): void {
   saveLog(element: ScraperLog) {
     element.loadTime = new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T');
     if (this.shiftRptNo !== null) {
-      this.coalScraprLogService.updateScraprLog(element.scraperId, this.shiftRptNo, element.coal.COAL_CD, element.loadTime
+      this.coalScraprLogService.updateScraprLog(element.scraperId, this.shiftRptNo, element.coal.SAMP_TYPE_CD, element.loadTime
       , element.equip.COAL_EQUIP_CD, element.operator).subscribe(
         response => {
           if (response) {
@@ -519,7 +534,7 @@ addNewLog(): void {
     return scraprLogArray.map(scrapr => ({
       SCRAPR_LOG_ID: scrapr.scraperId.toString(),
       SHIFT_RPT_NO: shiftRptNo.toString(),
-      COAL_CD: scrapr.coal.COAL_CD,
+      COAL_CD: scrapr.coal.SAMP_TYPE_CD,
       COAL_NAME: scrapr.coal.SHORT_DESC,
       LOAD_EDT: this.formatDate(scrapr.loadTime),
       EQUIP_CD: scrapr.equip.COAL_EQUIP_CD,
@@ -566,7 +581,7 @@ addNewLog(): void {
   dialogInit(){
     this.newLog = {
       scraperId: 0,
-      coal: { COAL_CD: '', SHORT_DESC: '' },
+      coal: { SAMP_TYPE_CD: '', SHORT_DESC: '' },
       loadTime: new Date().toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T'),
       equip: { COAL_EQUIP_CD: '', COAL_EQUIP_NAME: '' },
       operator: '',

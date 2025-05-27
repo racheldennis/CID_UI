@@ -201,13 +201,14 @@
   
         <!-- Operator Column -->
         <ng-container matColumnDef="operator">
-          <th mat-header-cell *matHeaderCellDef> Operator </th>
+          <th mat-header-cell *matHeaderCellDef style="width: 9%;"> Operator </th>
           <td mat-cell *matCellDef="let element"> {{ element.operator.emplName }} </td>
         </ng-container>
   
         <!-- Action Column -->
             <!-- <ng-container *ngIf="!operation_hide && !isView" matColumnDef="action"> -->
-        <ng-container matColumnDef="action">        <th mat-header-cell *matHeaderCellDef> Action </th>
+        <ng-container matColumnDef="action">        
+          <th mat-header-cell *matHeaderCellDef> Action </th>
           <td mat-cell *matCellDef="let log">
             <div *ngIf="log.action" class="button-container">
               <button mat-button color="accent" [disabled]="isView || operation_hide || !log.from || log.from > log.to || calculateDiffInTime(log.from, log.to) > 360 || log.to == ''" (click)="saveLog(log)">Save</button>/ 

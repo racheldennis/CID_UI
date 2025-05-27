@@ -1,8 +1,8 @@
 // used for Blends Changes
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { Observable, catchError, map, of } from 'rxjs';
-import { CoalBlendsModel, CoalsModel } from '../../models/CPCH_API.model';
+import { Observable, catchError, forkJoin, map, mergeMap, of } from 'rxjs';
+import { CoalBlendsModel, CoalsModel, CoalTypesModel } from '../../models/CPCH_API.model';
 import { BaseApiUrl } from '../../base-api-url';
 
 @Injectable({
@@ -48,6 +48,83 @@ getCoalNames(): Observable<string[]> {
     )
   );
 
+}
+
+getAllCoals(): Observable<CoalsModel[]> {
+
+  console.log('Making GET request to:', this.apiUrl + 'getallcoals');
+
+  return this.http.get<CoalsModel[]>(this.apiUrl + 'getallcoals');
+}
+
+getAllCoalNames(): Observable<string[]> {
+  console.log('Making GET request to:', this.apiUrl + 'getcoals AND getting ONLY coalNames');
+
+  return this.http.get<CoalsModel[]>(this.apiUrl + 'getallcoals').pipe(
+    map((coalNames: CoalsModel[]) => 
+      coalNames.map(coal => coal.SHORT_DESC).sort() // Sort the list if needed
+    )
+  );
+
+}
+
+getCoalsData(): Observable<CoalTypesModel[]> {
+
+  console.log('Making GET request to:', this.apiUrl + 'getcoalsdata');
+
+  return this.http.get<CoalTypesModel[]>(this.apiUrl + 'getcoalsdata');
+}
+
+updateCoalsData( 
+  coalTypeCd: string, 
+  sampTypeCd: string, 
+  shortDesc?: string, 
+  longDesc?: string, 
+  actvFlg?: string
+): Observable<boolean> {
+  let params = new HttpParams()
+  .set('coalTypeCd', coalTypeCd)
+  .set('sampTypeCd', sampTypeCd);
+
+  if (shortDesc) { params = params.set('shortDesc', shortDesc); }
+  if (longDesc) { params = params.set('longDesc', longDesc); }
+  if (actvFlg) { params = params.set('actvFlg', actvFlg); }
+
+  console.log('Making PUT request to:', this.apiUrl + 'updatecoalsdata');
+  console.log('With parameters:', params.toString());
+// return this.http.put<boolean>(this.apiUrl + 'updateblend', null, { params });
+
+return this.http.put<boolean>(this.apiUrl + 'updatecoalsdata', null, { params });
+
+}
+
+updateAllCoalsData(coalsData: CoalTypesModel[]): Observable<boolean> {
+  const requests = (coalsData).map((coalType) =>
+  this.updateCoalsData(
+    coalType.COAL_TYPE_CD,
+    coalType.SAMP_TYPE_CD,
+    coalType.SHORT_DESC,
+    coalType.LONG_DESC,
+    coalType.ACTV_FLG
+    )
+  );
+  
+  // Use forkJoin to wait for all requests to complete
+  // return forkJoin(requests).pipe(
+  //   mergeMap((responses) => forkJoin(responses)),
+  //   map((flattenedResponses) => {
+  //     // Return true if all flattened responses are true
+  //     return flattenedResponses.every(response => response === true);
+  //   })
+  // );
+
+    // Use forkJoin to wait for all requests to complete
+    return forkJoin(requests).pipe(
+      map((responses) => {
+        // Return true if all responses are true
+        return responses.every(response => response === true);
+      })
+    );
 }
 
 getBlends(): Observable<CoalBlendsModel[]> {

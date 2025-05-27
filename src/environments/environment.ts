@@ -12,7 +12,7 @@ export const environment = {
   //YOU DO NOT NEED TO ADD ANY ATTRIBUTE FOR NG BUILD ro NG SERVE
   //ANGULAR WILL DEFAULT TO THIS FILE
 
-  // serverUrl: 'https://localhost:7033/'//,
+  // serverUrl: 'https://localhost:7033/',
   // serverUrl: 'http://dofpavmwebdev/Launch/LaunchAPI/api/' 
   //serverUrl:  'http://dofpavmwebctrl/Launch/LaunchAPI/api/'
   //serverUrl: 'http://DOFPRDPAAPISRV2/Launch/LaunchAPI/api/'

@@ -22,7 +22,7 @@ interface HistoricalData {
   waterOn: string;
   bulkDensity: string;
   moisture: string;
-  coalName: string;
+  coalType: string;
   user: string;
   comment: string | null;
   action: string,
@@ -39,7 +39,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   isLoading = true;
   currentuser!: string;
   coalTypes : CoalsModel[] = [];
-  coalName!: string;
+  coalType!: string;
   selectedDate!: string;
   selectedFilterPlants: string[] = [];
   plants: string[] = ['2', '3'];
@@ -55,7 +55,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   selectedFilterPlant!: string;
   pagedCoalKPILogs! : any [];
   dataSource = new MatTableDataSource<HistoricalData>();
-  displayedColumns: string[] = ['date', 'plant', 'oilFlow', 'waterOn', 'bulkDensity', 'moisture', 'coalName', 'user', 'comment'];
+  displayedColumns: string[] = ['date', 'plant', 'oilFlow', 'waterOn', 'bulkDensity', 'moisture', 'coalType', 'user', 'comment'];
   private subscription!: Subscription;
   operation_hide = true;
   dateError: boolean = false;
@@ -221,7 +221,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
             bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
             moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
-            coalName: typeof record.COAL_DESC === 'object' ? '' : record.COAL_DESC,
+            coalType: typeof record.COAL_DESC === 'object' ? '' : record.COAL_DESC,
             user: typeof record.EMPL_NAME === 'object' ? '' : record.EMPL_NAME.toUpperCase(),
             comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
             action: ''
@@ -241,9 +241,9 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     // get all coal types
     getCoalTypes() {
       this.coalBlendsService.getCoals().subscribe({
-        next: (coalNames: CoalsModel[]) => {
-          // Sort coalNames by the last two characters of each coalName
-          this.coalTypes = coalNames.sort((a, b) => {
+        next: (coalTypes: CoalsModel[]) => {
+          // Sort coalTypes by the last two characters of each coalType
+          this.coalTypes = coalTypes.sort((a, b) => {
             const aLastTwo = a.SHORT_DESC.slice(-2).toLowerCase(); // Extract last two characters
             const bLastTwo = b.SHORT_DESC.slice(-2).toLowerCase();
             return bLastTwo.localeCompare(aLastTwo); // Compare alphabetically
@@ -257,12 +257,12 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       });
     }
   
-// saves data for historical data
+  // saves data for historical data
   saveData(): void {
 
-    const getCoalCd = (coalNameCd: string) => {
-      const coal = this.coalTypes.find(ct => ct.SHORT_DESC == coalNameCd);
-      return coal ? coal.COAL_CD : '';
+    const getCoalCd = (coalTypeCd: string) => {
+      const coal = this.coalTypes.find(ct => ct.SHORT_DESC == coalTypeCd);
+      return coal ? coal.SAMP_TYPE_CD : '';
     };
 
     const waterOnValue = this.waterOn === 'On' ? 'Y' : 'N';
@@ -276,7 +276,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       waterOn: this.waterOn,
       bulkDensity: this.bulkDensity,
       moisture: this.moisture,
-      coalName: this.coalName,
+      coalType: this.coalType,
       user: this.currentuser,
       comment: this.comment,
       action: ''
@@ -284,7 +284,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
     console.log('saveData', newData);
 
-    this.coalBulkMoistService.saveData(this.selectedPlant, this.selectedDate, this.bulkDensity || '', this.moisture || '', this.currentuser.toUpperCase(), this.oilFlow, waterOnValue, this.coalName, this.comment)
+    this.coalBulkMoistService.saveData(this.selectedPlant, this.selectedDate, this.bulkDensity || '', this.moisture || '', this.currentuser.toUpperCase(), this.oilFlow, waterOnValue, this.coalType, this.comment)
       .subscribe(
         response => {
           if (response) {
@@ -300,7 +300,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             this.waterOn = 'Off';
             this.bulkDensity = '';
             this.moisture = '';
-            this.coalName = '';
+            this.coalType = '';
             this.comment = null;
             this.selectedFilterPlant = '0';
             this.getLastTenRecords();
@@ -345,7 +345,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
                 waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
                 bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
                 moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
-                coalName: typeof record.COAL_DESC === 'object' ? '' : record.COAL_DESC,
+                coalType: typeof record.COAL_DESC === 'object' ? '' : record.COAL_DESC,
                 user: typeof record.EMPL_NAME === 'object' ? (typeof record.GEN_USER_CD === 'object' ? '' : record.GEN_USER_CD.toUpperCase()) : record.EMPL_NAME.toUpperCase(),
                 comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
                 action: ''
@@ -370,7 +370,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
                 waterOn: record.H2O_FLG === 'N' ? 'Off' : record.H2O_FLG === 'Y' ? 'On' : typeof record.H2O_FLG === 'object' ? '' : record.H2O_FLG,
                 bulkDensity: typeof record.BULK_DENS_PCT === 'object' ? '' : record.BULK_DENS_PCT,
                 moisture: typeof record.MOIST_PCT === 'object' ? '' : record.MOIST_PCT,
-                coalName: typeof record.COAL_DESC === 'object' ? '' : record.COAL_DESC,
+                coalType: typeof record.COAL_DESC === 'object' ? '' : record.COAL_DESC,
                 user: typeof record.EMPL_NAME === 'object' ? (typeof record.GEN_USER_CD === 'object' ? '' : record.GEN_USER_CD.toUpperCase()) : record.EMPL_NAME.toUpperCase(),
                 comment: typeof record.COMNT === 'object' ? '' : record.COMNT,
                 action: ''
@@ -522,7 +522,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   convertToCSV(data: HistoricalData[]): string {
     const header = 'Date,Plant #,Oil Flow,Water On,Bulk Density,Moisture,Coal Name,User,Comment\n';
     const rows = data.map(row => 
-      `${row.date},${row.plant},${row.oilFlow},${row.waterOn},${row.bulkDensity},${row.moisture},${row.coalName},${row.user},${row.comment}`
+      `${row.date},${row.plant},${row.oilFlow},${row.waterOn},${row.bulkDensity},${row.moisture},${row.coalType},${row.user},${row.comment}`
     ).join('\n');
     return header + rows;
   }

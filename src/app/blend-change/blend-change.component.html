@@ -1,4 +1,8 @@
 <div class="mainContainer">
+  <button mat-raised-button color="accent" class="add-button" style="float: left; margin: 10px;" 
+  *ngIf = "!operation_hide && adminAccess" (click)="openCoalTypesDialog(coalTypesDialog)"
+  >Coal Types</button>
+
   <button mat-raised-button color="primary" class="add-button" style="float: right; margin: 10px;" (click)="exportData()"
   >Export</button> 
   <button mat-raised-button color="accent" class="add-button" style="float: right; margin: 10px;" 
@@ -80,9 +84,12 @@
       <!-- Display input fields for selecting coal type and entering percent -->
       <div *ngIf="element.newBlend" class="blend-container">
         <div *ngIf="element.newBlend.coalAName">
-          <mat-form-field appearance="fill" class="form-field">
+          <mat-form-field appearance="fill" class="form-field" [matTooltip]="isValueNotInCoalTypes(element.newBlend.coalAName, coalTypes) ? 'Unavailable Coal Type': ''">
             <mat-select [(ngModel)]="element.newBlend.coalAName" placeholder="Coal A Name" (selectionChange)="onInputChange(i + 1 + ': Coal A Name')"
             [disabled]="!isWithin16Hours(element.changedOn)" required>
+            <mat-option *ngIf="element.newBlend?.coalAName && isValueNotInCoalTypes(element.newBlend.coalAName, coalTypes)"
+            [value]="element.newBlend.coalAName" [disabled]="true">  {{ element.newBlend.coalAName }}
+            </mat-option>
             <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{ coal.SHORT_DESC }}</mat-option>
           </mat-select>
             <!-- <mat-label>Coal A Name</mat-label> -->
@@ -120,8 +127,11 @@
         </div>
 
         <div *ngIf="element.newBlend.coalBName">
-          <mat-form-field appearance="fill" class="form-field">
+          <mat-form-field appearance="fill" class="form-field" [matTooltip]="isValueNotInCoalTypes(element.newBlend.coalBName, coalTypes) ? 'Unavailable Coal Type': ''">
             <mat-select [(ngModel)]="element.newBlend.coalBName" [disabled]="!isWithin16Hours(element.changedOn)" placeholder="Coal B Name" (selectionChange)="onInputChange(i + 1 + ': Coal B Name')"required>
+              <mat-option *ngIf="element.newBlend?.coalBName && isValueNotInCoalTypes(element.newBlend.coalBName, coalTypes)"
+              [value]="element.newBlend.coalBName" [disabled]="true">  {{ element.newBlend.coalBName }}
+              </mat-option>
               <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{ coal.SHORT_DESC }}</mat-option>
             </mat-select>
             <!-- <mat-label>Coal B Name</mat-label> -->
@@ -156,9 +166,15 @@
         </div>
         
         <div *ngIf="element.newBlend.coalCName">
-          <mat-form-field appearance="fill" class="form-field">
-            <mat-select [(ngModel)]="element.newBlend.coalCName" [disabled]="!isWithin16Hours(element.changedOn)" placeholder="Coal C Name" (selectionChange)="onInputChange(i + 1 + ': Coal C Name')"required>
-              <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{ coal.SHORT_DESC }}</mat-option>
+          <mat-form-field appearance="fill" class="form-field" [matTooltip]="isValueNotInCoalTypes(element.newBlend.coalCName, coalTypes) ? 'Unavailable Coal Type': ''">
+            <mat-select [(ngModel)]="element.newBlend.coalCName" [disabled]="!isWithin16Hours(element.changedOn)" placeholder="Coal C Name" (selectionChange)="onInputChange(i + 1 + ': Coal C Name')" required>
+              <mat-option *ngIf="element.newBlend?.coalCName && isValueNotInCoalTypes(element.newBlend.coalCName, coalTypes)"
+              [value]="element.newBlend.coalCName" [disabled]="true">  {{ element.newBlend.coalCName }}
+              </mat-option>
+
+              <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">
+                {{ coal.SHORT_DESC }}
+              </mat-option>            
             </mat-select>
             <!-- <mat-label>Coal C Name</mat-label> -->
           </mat-form-field>
@@ -192,12 +208,15 @@
         </div>
         
         <div *ngIf="element.newBlend.coalDName !== null">
-          <mat-form-field appearance="fill" class="form-field">
+          <mat-form-field appearance="fill" class="form-field" [matTooltip]="isValueNotInCoalTypes(element.newBlend.coalDName, coalTypes) ? 'Unavailable Coal Type': ''">
             <!-- <mat-label>Coal D Name</mat-label> -->
             <mat-select [(ngModel)]="element.newBlend.coalDName"
             [disabled]="!isWithin16Hours(element.changedOn)" placeholder="Coal D Name" (selectionChange)="onInputChange(i + 1 + ': Coal D Name')" (selectionChange)="element.newBlend.coalDName === '' ? element.newBlend.coalDPct = 0 : null"
             >
               <mat-option value=''>None</mat-option>
+              <mat-option *ngIf="element.newBlend?.coalDName && isValueNotInCoalTypes(element.newBlend.coalDName, coalTypes)"
+              [value]="element.newBlend.coalDName" [disabled]="true">  {{ element.newBlend.coalDName }}
+              </mat-option>
               <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{ coal.SHORT_DESC }}</mat-option>
             </mat-select>
           </mat-form-field>
@@ -314,6 +333,73 @@
   </mat-paginator> -->
   <!-- </mat-card> -->
 </div>
+
+<ng-template #coalTypesDialog>
+  <div class="dialog-header">  
+    <h2 mat-dialog-title>Coal Types</h2>
+      <button
+        mat-raised-button
+        color="accent"
+        style="margin-right: 24px;
+        margin-top: 13px;"
+        (click)="resetFields()"
+        [matTooltip]="''" >  Reset Fields
+      </button>
+    </div>
+  <mat-dialog-content style="max-height: 800px;">
+    <table>
+      <thead>
+        <tr>
+          <th>Belt Code</th>
+          <th>Coal Desc.</th>
+          <th>Coal Lab Code</th>
+          <th>Active</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let rowData of coalData; let i = index">
+          <td>{{ rowData.COAL_TYPE_CD }}</td>
+
+          <td>
+            <mat-form-field appearance="fill">
+              <mat-select [(ngModel)]="rowData.SHORT_DESC" (selectionChange)="onCoalDescSelected(rowData, $event.value)">
+                <mat-option *ngFor="let desc of coalAllTypes" [value]="desc.SHORT_DESC">
+                  {{ desc.SHORT_DESC }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </td>
+
+          <td>
+            <mat-form-field appearance="fill">
+              <mat-select [(ngModel)]="rowData.SAMP_TYPE_CD" disabled="true">
+                <mat-option *ngFor="let desc of coalAllTypes" [value]="desc.SAMP_TYPE_CD">
+                  {{ desc.SAMP_TYPE_CD }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <!-- {{ rowData.SAMP_TYPE_CD }} -->
+          </td>
+
+          <td>
+            <mat-checkbox
+            [checked]="rowData.ACTV_FLG === 'Y'" 
+            (change)="rowData.ACTV_FLG = $event.checked ? 'Y' : 'N'"
+            (change)="onInputChange()">
+          </mat-checkbox>
+        </td>
+        </tr>
+      </tbody>
+    </table>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-raised-button color="primary" [disabled]="compareObjects(this.prevCoalData, this.coalData)" (click)="saveCoalsData()"
+     >Apply Changes</button>
+    <button mat-raised-button color="primary" (click)="onCloseCoalTypes()">Close</button>
+    <!-- <button mat-raised-button [mat-dialog-close]="onCloseCoalTypes()">Cancel</button> -->
+  </mat-dialog-actions>
+</ng-template>
 
 <ng-template #addBlendDialog>
   <h2 mat-dialog-title style="text-align: center;">Add New Blend</h2>

@@ -83,6 +83,18 @@ table {
   font-weight: 500; /* Medium weight */
 }
 
+.dialog-header {
+  display: flex; /* Enables Flexbox */
+  justify-content: space-between; /* Puts maximum space between the h2 and the button */
+  align-items: center; /* Vertically aligns the items (h2 and button) in the middle */
+}
+
+/* Optional: Remove default margin from h2 inside the header */
+.dialog-header h2 {
+  margin: 0;
+  /* You might need to adjust font-size or line-height if vertical alignment is off */
+}
+
 
 
 

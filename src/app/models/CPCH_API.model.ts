@@ -1,6 +1,6 @@
 export interface CoalTypesModel {
-  COAL_CD: string,
-  BELT_CD: string,
+  COAL_TYPE_CD: string,
+  SAMP_TYPE_CD: string,
   SHORT_DESC: string,
   LONG_DESC: string,
   ACTV_FLG: string,
@@ -8,7 +8,7 @@ export interface CoalTypesModel {
 }
 
 export interface CoalsModel {
-  COAL_CD: string,
+  SAMP_TYPE_CD: string,
   SHORT_DESC: string,
 }
 

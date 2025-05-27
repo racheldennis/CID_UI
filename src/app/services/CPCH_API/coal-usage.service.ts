@@ -56,9 +56,9 @@ export class CoalUsageService {
     return this.http.get<CoalUsageModel[]>(this.apiUrl + 'getdata', { params });
   }
 
-  getCoalName(coalCd: string): Observable<string> {
+  getCoalName(sampTypeCd: string): Observable<string> {
     const params = new HttpParams()
-    .set('coal_cd', coalCd);
+    .set('SAMP_TYPE_CD', sampTypeCd);
 
     console.log('Making GET request to:', this.apiUrl + 'getcoalname', { params });
     console.log('With parameters:', params.toString());
