@@ -166,7 +166,6 @@ export class BlendChangeComponent implements OnInit {
     ) {}
 
 ngOnInit(): void {
-  this.adminAccess = this.authService.getAdminAccess();
   this.operator = this.authService.username;
     this.subscription = this.authService.operationHide$.subscribe({
       next: value => {
@@ -181,6 +180,7 @@ ngOnInit(): void {
         console.error('Error occurred while subscribing to operationHide$: ', err);
       }
     });
+    this.adminAccess = this.authService.getAdminAccess();
     this.getBlendChanges();
     this.getCoalTypes();
     this.getAllCoalTypes();
