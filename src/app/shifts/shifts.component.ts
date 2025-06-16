@@ -46,7 +46,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   adminAccess = false;
   opAccess = false;
   userAccess = false;
-  displayedColumns: string[] = ['action', 'shiftDate', 'shift', 'comment', 'operator'];
+  displayedColumns: string[] = ['action', 'shiftDate', 'shift', 'comment', 'operator', 'shiftRptNo'];
   // , 'delete'];
   // shiftLogs = ELEMENT_DATA;
   shiftLogs: ShiftLog[] = [];
