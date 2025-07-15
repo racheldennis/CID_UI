@@ -31,9 +31,10 @@ interface HistoricalData {
 }
 
 @Component({
-  selector: 'app-coal-kpis',
-  templateUrl: './coal-kpis.component.html',
-  styleUrls: ['./coal-kpis.component.css']
+    selector: 'app-coal-kpis',
+    templateUrl: './coal-kpis.component.html',
+    styleUrls: ['./coal-kpis.component.css'],
+    standalone: false
 })
 export class CoalKpisComponent implements OnInit, OnDestroy {
   isLoading = true;

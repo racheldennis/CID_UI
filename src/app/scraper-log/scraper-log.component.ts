@@ -28,9 +28,10 @@ export interface ScraperLog {
 }
 
 @Component({
-  selector: 'app-scraper-log',
-  templateUrl: './scraper-log.component.html',
-  styleUrl: './scraper-log.component.css'
+    selector: 'app-scraper-log',
+    templateUrl: './scraper-log.component.html',
+    styleUrl: './scraper-log.component.css',
+    standalone: false
 })
 
 export class ScraperLogComponent implements OnInit {

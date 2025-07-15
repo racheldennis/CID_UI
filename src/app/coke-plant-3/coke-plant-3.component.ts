@@ -29,9 +29,10 @@ interface CP3 {
 }
 
 @Component({
-  selector: 'app-coke-plant-3',
-  templateUrl: './coke-plant-3.component.html',
-  styleUrls: ['./coke-plant-3.component.css']
+    selector: 'app-coke-plant-3',
+    templateUrl: './coke-plant-3.component.html',
+    styleUrls: ['./coke-plant-3.component.css'],
+    standalone: false
 })
 export class CokePlant3Component implements OnInit, OnDestroy {
   isLoading = true;

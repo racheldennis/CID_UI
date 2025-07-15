@@ -32,9 +32,11 @@ export interface ShiftLog {
 
 
 @Component({
-  selector: 'app-shifts',
-  templateUrl: './shifts.component.html',
-  styleUrls: ['./shifts.component.css']  // Correct property name is styleUrls
+    selector: 'app-shifts',
+    templateUrl: './shifts.component.html',
+    styleUrls: ['./shifts.component.css'] // Correct property name is styleUrls
+    ,
+    standalone: false
 })
 export class ShiftsComponent implements OnInit, OnDestroy {
 [x: string]: any;

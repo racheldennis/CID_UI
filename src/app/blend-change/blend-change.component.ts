@@ -43,10 +43,11 @@ export interface BlendData
   }
 
 @Component({
-  selector: 'app-blend-change',
-  templateUrl: './blend-change.component.html',
-  styleUrls: ['./blend-change.component.css'],
-  providers: [],
+    selector: 'app-blend-change',
+    templateUrl: './blend-change.component.html',
+    styleUrls: ['./blend-change.component.css'],
+    providers: [],
+    standalone: false
 })
 export class BlendChangeComponent implements OnInit {
   adminAccess: boolean = false;

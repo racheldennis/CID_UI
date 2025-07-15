@@ -29,9 +29,10 @@ interface CP2 {
 }
 
 @Component({
-  selector: 'app-coke-plant-2',
-  templateUrl: './coke-plant-2.component.html',
-  styleUrls: ['./coke-plant-2.component.css']
+    selector: 'app-coke-plant-2',
+    templateUrl: './coke-plant-2.component.html',
+    styleUrls: ['./coke-plant-2.component.css'],
+    standalone: false
 })
 export class CokePlant2Component implements OnInit, OnDestroy {
   isLoading = true;

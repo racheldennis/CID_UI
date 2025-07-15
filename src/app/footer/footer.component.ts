@@ -9,9 +9,10 @@ import { MatDialog } from '@angular/material/dialog';
 
 
 @Component({
-  selector: 'app-footer',
-  templateUrl: './footer.component.html',
-  styleUrls: ['./footer.component.css']
+    selector: 'app-footer',
+    templateUrl: './footer.component.html',
+    styleUrls: ['./footer.component.css'],
+    standalone: false
 })
 export class FooterComponent implements OnInit, OnDestroy {
   @ViewChild('employeeDialogTemplate') employeeDialogTemplate!: TemplateRef<any>; // Reference to the dialog template
