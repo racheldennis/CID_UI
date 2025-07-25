@@ -24,7 +24,7 @@ interface HistoricalData {
   moisture: string;
   coalType: string;
   user: string;
-  comment: string | null;
+  comment: string;
   action: string,
   // [key: string]: any
 
@@ -50,7 +50,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   waterOn: 'Off' | 'On' = 'Off'; // Set default or initial value
   bulkDensity!: string;
   moisture!: string;
-  comment!: string | null;
+  comment!: string;
   startDate!: string;
   endDate!: string;
   selectedFilterPlant!: string;
@@ -66,7 +66,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
-  pageSizeOptions: number[] = [];
+  pageSizeOptions = [5, 10, 50, 100, 250, 500, 1000];
   pageSize: number = 10;
   pageIndex: number = 0;
   totalItems: number = 0;
@@ -84,7 +84,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.comment = null;
+    this.comment = '';
     this.updateSelectedDate(); // Set initial date
     this.startDateUpdater(); // Start updating the date in a loop
     this.getCoalTypes();
@@ -279,7 +279,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
       moisture: this.moisture,
       coalType: this.coalType,
       user: this.currentuser,
-      comment: this.comment,
+      comment: this.comment || '',
       action: ''
     };
 
@@ -302,7 +302,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
             this.bulkDensity = '';
             this.moisture = '';
             this.coalType = '';
-            this.comment = null;
+            this.comment = '';
             this.selectedFilterPlant = '0';
             this.getLastTenRecords();
             this.saveChangesService.setUnsavedChanges(false);
@@ -515,7 +515,7 @@ export class CoalKpisComponent implements OnInit, OnDestroy {
     this.waterOn = 'Off';
     this.bulkDensity = '';
     this.moisture = '';
-    this.comment = null;
+    this.comment = '';
     this.selectedFilterPlant = '0'; // Reset to default
   }
 

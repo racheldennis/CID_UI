@@ -23,7 +23,7 @@ export class FooterComponent implements OnInit, OnDestroy {
   private subscription!: Subscription;
   private cokesubscription!: Subscription;
   employeeData!: any; // To hold the fetched employee data
-  userRole: string = ''; // To store the role (ADMIN, OPERATOR, USER)
+  userRole: string = 'USER'; // To store the role (ADMIN, OPERATOR, USER)
   authenticatedUser: string | null = null;
   adminAccess!: boolean;
   opAccess!: boolean;

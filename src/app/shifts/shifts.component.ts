@@ -48,6 +48,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   adminAccess = false;
   opAccess = false;
   userAccess = false;
+  opName!: string;
   displayedColumns: string[] = ['action', 'shiftDate', 'shift', 'comment', 'operator', 'shiftRptNo'];
   // , 'delete'];
   // shiftLogs = ELEMENT_DATA;
@@ -82,7 +83,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   // @ViewChild('shiftDialog', { static: true }) shiftDialog!: TemplateRef<any>;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
-  pageSizeOptions: number[] = [];
+  pageSizeOptions = [5, 10, 50, 100, 250, 500];
   pageSize: number = 10;
   pageIndex: number = 0;
   totalItems: number = 0;
@@ -162,14 +163,16 @@ export class ShiftsComponent implements OnInit, OnDestroy {
 
 
     this.adminAccess = this.authService.getAdminAccess();
+    this.opAccess = this.authService.getOpAccess();
 
-    if (this.adminAccess) {
+    // if (this.adminAccess || this.opAccess) { // Add delete functionality for operators too
+      if (this.adminAccess) {
       this.displayedColumns.push('delete');
     } else {
       this.displayedColumns = this.displayedColumns.filter(column => column !== 'delete');
     }
 
-    console.log('adminaccess', this.adminAccess);
+    console.log('adminaccess & opaccess', this.adminAccess, this.opAccess);
     // Subscribe to changes in isView$
     this.viewsubscription = this.stateService.isView$.subscribe(isView => {
       this.isView = isView;
@@ -876,12 +879,11 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   }
 
   getUser(): void {
-    let opName = '';
     this.authService.getUserName().subscribe(
       (userData) => {
-        opName = userData[0].OS_User_Name;
-        console.log('opName', opName);
-        this.coalShiftService.getEmployeeDataByUsername(opName.toLowerCase()).subscribe(
+        this.opName = userData[0].OS_User_Name;
+        console.log('opName', this.opName);
+        this.coalShiftService.getEmployeeDataByUsername(this.opName.toLowerCase()).subscribe(
           (userData) => {
             this.currentuser = userData.EMPL_NO;
             console.log('current user: ', this.currentuser);
@@ -955,6 +957,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         });
 
         this.dataSource.data = this.shiftLogs;
+        this.checkMaxRowsAndAdjustPaginator();
         // this.dataSource.paginator = this.paginator;
       },
       error: error => {
@@ -972,7 +975,7 @@ export class ShiftsComponent implements OnInit, OnDestroy {
   // delete shift log (only ADMIN)
   async deleteLog(element: ShiftLog) {
     // warns user if they are sure to delete log
-    const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, 'Shift');
+    const confirmation = await ConfirmationDialogComponent.showDeleteWarning(this.dialog, `${element.shiftDate.replace('T', ' ')} Shift`);
 
     if (confirmation){
     this.coalShiftService.deleteData(element.action)
@@ -1045,6 +1048,25 @@ export class ShiftsComponent implements OnInit, OnDestroy {
         this.paginator.pageIndex = pageIndex;
         this.paginator._changePageSize(this.pageSize); // Refresh paginator
       }, 0);
+    }
+  }
+
+  checkMaxRowsAndAdjustPaginator(): void {
+    if (this.dataSource && this.dataSource.data) {
+      const rowCount = this.dataSource.data.length;
+
+      if (rowCount > 1000) {
+        let currentMax = 1000;
+        this.pageSizeOptions = [...this.pageSizeOptions, currentMax].sort((a, b) => a - b); // Add and sort
+        while(currentMax < rowCount){
+          currentMax += 1000;
+          if (!this.pageSizeOptions.includes(currentMax)) {
+            this.pageSizeOptions = [...this.pageSizeOptions, currentMax].sort((a, b) => a - b); // Add and sort
+          }
+        }
+
+      }
+      this.paginator.pageSizeOptions = this.pageSizeOptions;
     }
   }
 

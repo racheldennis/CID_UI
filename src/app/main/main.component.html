@@ -101,7 +101,7 @@ COMPLETE
 
           <!-- <ng-container *ngIf="!operation_hide && !isView" matColumnDef="action"> -->
       <ng-container matColumnDef="action">
-      <th mat-header-cell *matHeaderCellDef> Action </th>
+      <th mat-header-cell *matHeaderCellDef> </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div class="button-container">
           <button mat-button color="warn" [disabled]="isView || operation_hide || row == opLogs[0]" (click)="deleteOpEmployee(row)">Delete</button>
@@ -255,7 +255,7 @@ COMPLETE
     <!-- Action Column -->
         <!-- <ng-container *ngIf="!operation_hide && !isView" matColumnDef="action"> -->
       <!-- <ng-container matColumnDef="action">
-      <th mat-header-cell *matHeaderCellDef> Action </th>
+      <th mat-header-cell *matHeaderCellDef> </th>
       <td mat-cell *matCellDef="let row; let i = index">
         <div class="button-container">
           <button mat-button color="warn" [disabled]="isView || operation_hide" (click)="deleteUsageLog(row)">Delete</button>
@@ -569,7 +569,7 @@ COMPLETE
   <tr mat-header-row *matHeaderRowDef="maintenanceCallColumns"></tr>
   <tr mat-row *matRowDef="let row; columns: maintenanceCallColumns;"></tr>
 </table>
-<mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]"></mat-paginator>
+<mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons></mat-paginator>
   </div>
   </body>
   

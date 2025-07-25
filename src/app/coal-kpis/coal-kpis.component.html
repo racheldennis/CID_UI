@@ -112,7 +112,7 @@
     flex-direction: column; 
     justify-content: stretch; width: 100%;">
           <mat-label>Coal Type</mat-label>
-          <mat-select [(ngModel)]="coalType" [disabled]="operation_hide" required>
+          <mat-select [(ngModel)]="coalType" [disabled]="operation_hide">
             <mat-option *ngFor="let coal of coalTypes" [value]="coal.SHORT_DESC">{{coal.SHORT_DESC}}</mat-option>
           </mat-select>
           <!-- <mat-error *ngIf="!selectedPlant">
@@ -128,7 +128,7 @@
       </div>
       <div style="text-align: right;">
         <button mat-raised-button color="accent" (click)="saveData()" 
-        [disabled]="operation_hide || oilFlowInput.invalid || !selectedDate || !selectedPlant || !waterOn || oilFlowInput.invalid || bulkDensityInput.invalid || moistureInput.invalid || (!bulkDensity && !moisture) || !coalType">
+        [disabled]="operation_hide || oilFlowInput.invalid || !selectedDate || !selectedPlant || !waterOn || oilFlowInput.invalid || bulkDensityInput.invalid || moistureInput.invalid || (!bulkDensity && !moisture)">
         Save
       </button>
     </div>
@@ -235,11 +235,11 @@
         <td mat-cell *matCellDef="let element"> {{element.user}} </td>
       </ng-container>
       <ng-container matColumnDef="comment">
-        <th mat-header-cell *matHeaderCellDef> Comment </th>
+        <th mat-header-cell *matHeaderCellDef style="width: 39%;"> Comment </th>
         <td mat-cell *matCellDef="let element"> {{ element.comment }} </td>
       </ng-container>
       <ng-container matColumnDef="action">
-        <th mat-header-cell *matHeaderCellDef> Action </th>
+        <th mat-header-cell *matHeaderCellDef> </th>
         <td mat-cell *matCellDef="let element">
           <!-- <button mat-button color="accent" (click)="editRow(element)">
             <span *ngIf="element.isEdit">Save</span>
@@ -255,7 +255,7 @@
     <div *ngIf="isLoading" class="loading-spinner-container">
       <mat-spinner color="accent"></mat-spinner>
     </div>      
-    <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 100, 500, 1000]"></mat-paginator>
+    <mat-paginator [pageSize]="10" [pageSizeOptions]="pageSizeOptions" showFirstLastButtons></mat-paginator>
     <!-- <mat-paginator [length]="totalItems"
                     [pageSizeOptions]="pageSizeOptions"
                    [pageSize]="pageSize"
