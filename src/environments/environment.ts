@@ -12,14 +12,9 @@ export const environment = {
   //YOU DO NOT NEED TO ADD ANY ATTRIBUTE FOR NG BUILD ro NG SERVE
   //ANGULAR WILL DEFAULT TO THIS FILE
 
-  // serverUrl: 'https://localhost:7033/',
-  // serverUrl: 'http://dofpavmwebdev/Launch/LaunchAPI/api/' 
-  //serverUrl:  'http://dofpavmwebctrl/Launch/LaunchAPI/api/'
-  //serverUrl: 'http://DOFPRDPAAPISRV2/Launch/LaunchAPI/api/'
-  //serverUrl: 'http://dof-pavmfinweb/Launch/LaunchAPI/api/'
-
+  // serverUrl: 'https://localhost:7033/'
   serverUrl: 'http://passtg/cml2/coke_apis/CPCH_API/' 
-  // serverUrl: 'http://dof-vml-pasweb/' 
+  // serverUrl: 'http://pasweb/cml2/coke_apis/CPCH_API/' 
 };
 
 
